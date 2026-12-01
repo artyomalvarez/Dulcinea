@@ -6,7 +6,7 @@
  * datos solo toca este archivo; ni componentes ni casos de uso se modifican.
  */
 import { createLocalStorageAdapters, LocalStorageAdapters } from '../adapters/driven/local-storage';
-import { BusinessRuleError } from '../domain/errors';
+import { createHttpAdapters } from '../adapters/driven/http';
 import {
   RegisterProductionBatch,
   CancelBatch,
@@ -39,16 +39,12 @@ export interface AppUseCases {
   clearWorkshop: ClearWorkshop;
 }
 
-function createHttpAdapters(): LocalStorageAdapters {
-  throw new BusinessRuleError(
-    'HTTP_ADAPTER_NOT_IMPLEMENTED',
-    'El adaptador HTTP (VITE_DATA_SOURCE=http) aún no está implementado (fase 7). ' +
-      'Usa VITE_DATA_SOURCE=local o implementa src/adapters/driven/http.'
-  );
+function createHttpAdaptersLocal(): LocalStorageAdapters {
+  return createHttpAdapters();
 }
 
 export function createAdapters(source: DataSource = 'local'): LocalStorageAdapters {
-  if (source === 'http') return createHttpAdapters();
+  if (source === 'http') return createHttpAdaptersLocal();
   return createLocalStorageAdapters();
 }
 
