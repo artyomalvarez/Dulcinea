@@ -7,17 +7,19 @@ import {
   DatabaseBackup,
   Download,
   Upload,
-  CheckCircle2
+  CheckCircle2,
+  Sparkles,
+  RotateCcw
 } from 'lucide-react';
 import { BusinessProfile } from '../entities';
 import { useAppStore } from '../shared/store/useAppStore';
+import { DulcineaBrand, ConfirmDialog, useModalA11y } from '../shared/ui';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   business: BusinessProfile;
   onSaveBusiness: (profile: BusinessProfile) => void;
-  onDataReload: () => void;
   initialTab?: 'settings' | 'backup';
 }
 
@@ -26,10 +28,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   business,
   onSaveBusiness,
-  onDataReload,
   initialTab = 'settings',
 }) => {
   const [activeTab, setActiveTab] = useState<'settings' | 'backup'>(initialTab);
+  const [confirmAction, setConfirmAction] = useState<'reset' | 'clear' | null>(null);
 
   // Form State
   const [businessName, setBusinessName] = useState(business.businessName);
@@ -70,6 +72,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setInvoiceFooterMessage(business.invoiceFooterMessage);
   }, [isOpen, initialTab, business]);
 
+  useModalA11y(isOpen, onClose);
+
+  const exportBackup = useAppStore((s) => s.exportBackup);
+  const importBackup = useAppStore((s) => s.importBackup);
+  const resetToDefaults = useAppStore((s) => s.resetToDefaults);
+  const clearAllData = useAppStore((s) => s.clearAllData);
+
   if (!isOpen) return null;
 
   const handleSave = (e: React.FormEvent) => {
@@ -96,10 +105,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onClose();
   };
 
-  const exportBackup = useAppStore((s) => s.exportBackup);
-  const importBackup = useAppStore((s) => s.importBackup);
-  const resetToDefaults = useAppStore((s) => s.resetToDefaults);
-
   const handleDownloadBackup = () => {
     const jsonStr = exportBackup();
     const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -117,7 +122,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const ok = importBackup(importText.trim());
     if (ok) {
       setImportStatus('success');
-      onDataReload();
       toast.success('Copia de seguridad restaurada con éxito.');
       setTimeout(() => {
         setImportStatus(null);
@@ -129,58 +133,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   };
 
-  const handleResetData = () => {
-    if (
-      window.confirm(
-        '¿Deseas restablecer los datos de ejemplo del taller de repostería? Esto recargará las recetas modelo de pastel, galletas y cupcakes.'
-      )
-    ) {
-      resetToDefaults();
-      onDataReload();
-      toast.info('Datos restablecidos a los ejemplos de fábrica.');
-      onClose();
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 my-auto max-h-[92vh] overflow-y-auto space-y-5">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#fff8f6] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-[#fee2d8] my-auto max-h-[92vh] overflow-y-auto space-y-5"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+        <div className="flex items-center justify-between pb-3 border-b border-[#fee2d8]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#fee2d8] text-[#9e3b37] flex items-center justify-center">
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900 font-serif">Configuración y Datos</h3>
-              <p className="text-xs text-gray-500">
+              <h3 className="text-lg font-bold text-[#271812] font-serif">Configuración y Datos</h3>
+              <p className="text-xs text-[#564240]">
                 Personaliza la información de tu negocio, moneda, impuestos y respalda tu información
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar configuración"
+            className="text-[#564240] hover:text-[#9e3b37] hover:bg-[#fee2d8] p-1.5 rounded-xl transition-colors cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab switch */}
-        <div className="flex space-x-2 border-b border-stone-100 pb-2">
+        <div className="flex space-x-2 border-b border-[#fee2d8] pb-2.5">
           <button
+            type="button"
             onClick={() => setActiveTab('settings')}
             className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-rose-700 text-white shadow-xs'
-                : 'text-stone-600 hover:bg-stone-100'
+                ? 'bg-[#9e3b37] text-white shadow-xs'
+                : 'text-[#564240] hover:bg-[#fee2d8]/60'
             }`}
           >
             Datos del Negocio y Moneda
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('backup')}
             className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'backup'
-                ? 'bg-rose-700 text-white shadow-xs'
-                : 'text-stone-600 hover:bg-stone-100'
+                ? 'bg-[#9e3b37] text-white shadow-xs'
+                : 'text-[#564240] hover:bg-[#fee2d8]/60'
             }`}
           >
             <DatabaseBackup className="w-3.5 h-3.5" />
@@ -191,6 +197,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Tab 1: Settings Form */}
         {activeTab === 'settings' && (
           <form onSubmit={handleSave} className="space-y-4 text-xs">
+            {/* Live Brand Preview Banner */}
+            <div className="p-3.5 rounded-2xl bg-[#fef3f0] border border-[#f8ddd3] flex items-center justify-between shadow-xs">
+              <DulcineaBrand iconSize={40} showSubtitle={true} currencyCode={currencyCode} />
+              <span className="hidden sm:inline-block text-[10px] font-mono font-semibold text-[#805521] bg-white px-2.5 py-1 rounded-lg border border-[#f8ddd3]">
+                Identidad de Marca
+              </span>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Nombre de la Repostería *</label>
@@ -346,17 +360,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#fee2d8]">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-medium"
+                className="px-4 py-2 rounded-xl border border-[#ddc0bd] bg-white text-[#271812] hover:bg-[#fee2d8]/50 font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold shadow-md cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white font-bold shadow-sm cursor-pointer transition-all active:scale-95"
               >
                 Guardar Ajustes
               </button>
@@ -366,20 +380,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Tab 2: Backup & Restore */}
         {activeTab === 'backup' && (
-          <div className="space-y-5 text-xs">
+          <div className="space-y-4 text-xs">
             {/* Export */}
-            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-2">
-              <h4 className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
-                <Download className="w-4 h-4 text-amber-700" />
+            <div className="p-4 bg-white rounded-2xl border border-[#fee2d8] space-y-2 shadow-2xs">
+              <h4 className="font-bold text-[#271812] text-sm flex items-center gap-1.5">
+                <Download className="w-4 h-4 text-[#805521]" />
                 <span>Exportar Copia de Seguridad Completa</span>
               </h4>
-              <p className="text-gray-500 leading-relaxed">
-                Descarga un archivo JSON con todas tus recetas, costos de insumos, historial de lotes horneados, ventas y facturas emitidas. Puedes guardarlo en tu computadora o enviarlo por correo.
+              <p className="text-[#564240] leading-relaxed">
+                Descarga un archivo JSON con todas tus recetas, costos de insumos, historial de lotes horneados, ventas y facturas emitidas.
               </p>
               <button
                 type="button"
                 onClick={handleDownloadBackup}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#805521] hover:bg-[#653e0b] text-white font-bold cursor-pointer shadow-xs transition-all active:scale-95"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Descargar Archivo JSON de Respaldo</span>
@@ -387,12 +401,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             {/* Import */}
-            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-2">
-              <h4 className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
-                <Upload className="w-4 h-4 text-emerald-700" />
+            <div className="p-4 bg-white rounded-2xl border border-[#fee2d8] space-y-2 shadow-2xs">
+              <h4 className="font-bold text-[#271812] text-sm flex items-center gap-1.5">
+                <Upload className="w-4 h-4 text-[#49633e]" />
                 <span>Restaurar Copia de Seguridad</span>
               </h4>
-              <p className="text-gray-500">
+              <p className="text-[#564240]">
                 Pega el contenido del archivo JSON respaldado para restaurar todos tus datos:
               </p>
               <textarea
@@ -400,18 +414,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder='Pega aquí el JSON {"version": "1.0", ...}'
-                className="w-full p-2.5 rounded-xl border border-gray-200 bg-white font-mono text-[11px] focus:outline-none focus:border-amber-500"
+                className="w-full p-2.5 rounded-xl border border-[#fee2d8] bg-[#fff8f6] font-mono text-[11px] text-[#271812] focus:outline-none focus:border-[#9e3b37]"
               />
 
               {importStatus === 'success' && (
-                <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-2 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="p-2.5 rounded-xl bg-[#cdebbc]/40 text-[#092004] border border-[#cdebbc] flex items-center gap-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-[#49633e]" />
                   <span>¡Datos restaurados con éxito!</span>
                 </div>
               )}
 
               {importStatus === 'error' && (
-                <div className="p-2.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 font-bold">
+                <div className="p-2.5 rounded-xl bg-[#ffdad6]/60 text-[#822624] border border-[#ffdad6] font-bold">
                   El texto ingresado no es un archivo de respaldo JSON válido. Verifica el contenido.
                 </div>
               )}
@@ -420,32 +434,80 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 onClick={handleImportBackup}
                 disabled={!importText.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#49633e] hover:bg-[#344d2a] disabled:opacity-50 text-white font-bold cursor-pointer transition-all"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Importar y Aplicar Respaldo</span>
               </button>
             </div>
 
-            {/* Reset to defaults */}
-            <div className="pt-2 border-t border-gray-200 flex items-center justify-between">
-              <div>
-                <strong className="text-gray-800 block">Restablecer Ejemplos de Fábrica</strong>
-                <span className="text-gray-400">
-                  Recarga las recetas modelo (pastel, galletas y cupcakes)
-                </span>
+            {/* Reset / Start Empty Actions */}
+            <div className="p-4 bg-white rounded-2xl border border-[#fee2d8] space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#fee2d8]">
+                <div>
+                  <strong className="text-[#271812] block">Restablecer Ejemplos de Fábrica</strong>
+                  <span className="text-[#564240]">
+                    Recarga las recetas modelo (pastel, galletas y cupcakes)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('reset')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#ddc0bd] bg-[#fff8f6] text-[#271812] hover:bg-[#fee2d8] font-semibold cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#805521]" />
+                  <span>Restablecer Ejemplos</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleResetData}
-                className="px-3.5 py-1.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 font-semibold"
-              >
-                Restablecer Ejemplos
-              </button>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <strong className="text-[#9e3b37] block">Empezar Taller en Blanco</strong>
+                  <span className="text-[#564240]">
+                    Limpia todos los datos de demostración para registrar tu inventario y recetas reales
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('clear')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#ffdad6]/60 hover:bg-[#ffdad6] text-[#ba1a1a] border border-[#ffdad6] font-bold cursor-pointer shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Vaciar Datos</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmAction !== null}
+        title={
+          confirmAction === 'clear'
+            ? 'Empezar taller completamente en blanco'
+            : 'Restablecer datos de demostración'
+        }
+        description={
+          confirmAction === 'clear'
+            ? 'Se eliminarán todos los insumos, recetas, lotes, ventas, facturas y mermas actuales (se conservará el perfil de tu negocio). Te recomendamos exportar un respaldo JSON antes si deseas guardar algo.'
+            : 'Se recargarán las recetas y datos modelo de Dulcinea, reemplazando los cambios actuales.'
+        }
+        confirmLabel={confirmAction === 'clear' ? 'Sí, vaciar taller' : 'Sí, restablecer'}
+        variant={confirmAction === 'clear' ? 'danger' : 'warning'}
+        onConfirm={() => {
+          if (confirmAction === 'clear') {
+            clearAllData();
+            toast.success('Taller vaciado. ¡Listo para comenzar desde cero!');
+            onClose();
+          } else if (confirmAction === 'reset') {
+            resetToDefaults();
+            toast.info('Datos restablecidos a los ejemplos de fábrica.');
+            onClose();
+          }
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 };

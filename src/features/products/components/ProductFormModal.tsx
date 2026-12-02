@@ -3,7 +3,8 @@ import {
   X,
   Plus,
   Trash2,
-  Scale
+  Scale,
+  ImagePlus
 } from 'lucide-react';
 import {
   BusinessProfile,
@@ -19,6 +20,7 @@ import {
   getUnitLabel,
   CostCalculator
 } from '../../../shared/lib';
+import { useModalA11y, PRODUCT_FALLBACK_SVG } from '../../../shared/ui';
 
 interface ProductFormModalProps {
   product: Product | null; // null if creating new
@@ -47,6 +49,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [sellingPrice, setSellingPrice] = useState<number>(12);
   const [targetMarginPercent, setTargetMarginPercent] = useState<number>(55);
   const [notes, setNotes] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+
+  useModalA11y(isOpen, onClose);
 
   // Selected ingredient dropdown temporary state
   const [selectedIngId, setSelectedIngId] = useState<string>('');
@@ -65,6 +70,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSellingPrice(product.sellingPrice);
       setTargetMarginPercent(product.suggestedMarginPercent || 50);
       setNotes(product.notes || '');
+      setImageUrl(product.imageUrl || '');
     } else {
       // Default template for a new product
       setName('');
@@ -76,6 +82,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSellingPrice(12);
       setTargetMarginPercent(55);
       setNotes('');
+      setImageUrl('');
       // If we have default ingredients, pick first as preset
       const firstIngredient = ingredients[0];
       if (firstIngredient) {
@@ -148,6 +155,33 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     }
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result;
+      if (typeof dataUrl !== 'string') return;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 400;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setImageUrl(canvas.toDataURL('image/jpeg', 0.75));
+        } else {
+          setImageUrl(dataUrl);
+        }
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -164,6 +198,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       suggestedMarginPercent: Number(targetMarginPercent),
       sellingPrice: Number(sellingPrice),
       notes: notes.trim(),
+      imageUrl: imageUrl.trim() || undefined,
     };
 
     onSave(savedProduct);
@@ -171,8 +206,16 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[92vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-amber-700 to-rose-700 text-white flex items-center justify-between shrink-0">
           <div>
@@ -221,6 +264,51 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 <option value="Panadería">Panadería</option>
                 <option value="Bocaditos y Tartas">Bocaditos y Tartas</option>
               </select>
+            </div>
+          </div>
+
+          {/* Photo Upload / URL Preview */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3.5 rounded-2xl bg-[#fff8f6] border border-[#fee2d8]">
+            <div className="w-14 h-14 rounded-xl bg-[#fee2d8] overflow-hidden shrink-0 border border-[#f8ddd3]">
+              <img
+                src={imageUrl || PRODUCT_FALLBACK_SVG}
+                alt={name || 'Vista previa'}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = PRODUCT_FALLBACK_SVG;
+                }}
+              />
+            </div>
+            <div className="flex-1 w-full space-y-1.5">
+              <label className="block font-bold text-[#271812]">Fotografía del Producto (opcional)</label>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="Pegar URL de foto o subir archivo..."
+                  className="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-xl border border-[#fee2d8] bg-white focus:outline-none focus:border-[#9e3b37]"
+                />
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white text-xs font-bold cursor-pointer transition-all active:scale-95">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Subir foto</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+                {imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setImageUrl('')}
+                    className="px-2.5 py-1.5 rounded-xl bg-white border border-[#ddc0bd] text-[#564240] hover:text-[#ba1a1a] text-xs font-semibold cursor-pointer"
+                  >
+                    Quitar
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

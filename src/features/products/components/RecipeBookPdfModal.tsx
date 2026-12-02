@@ -15,6 +15,7 @@ import {
   formatPercent,
   CostCalculator
 } from '../../../shared/lib';
+import { DulcineaLogoIcon, useModalA11y } from '../../../shared/ui';
 
 interface RecipeBookPdfModalProps {
   isOpen: boolean;
@@ -32,6 +33,8 @@ export const RecipeBookPdfModal: React.FC<RecipeBookPdfModalProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('todos');
   const [showFinancials, setShowFinancials] = useState<boolean>(true);
   const [includeNotes] = useState<boolean>(true);
+
+  useModalA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -64,8 +67,16 @@ export const RecipeBookPdfModal: React.FC<RecipeBookPdfModalProps> = ({
       : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-6 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-5xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[95vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-6 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-5xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[95vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Controls Bar (Hidden during Print via .no-print) */}
         <div className="px-5 py-4 bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print shrink-0 border-b border-stone-800">
           <div className="flex items-center gap-3">
@@ -143,13 +154,16 @@ export const RecipeBookPdfModal: React.FC<RecipeBookPdfModalProps> = ({
           <div className="border-b-2 border-amber-900/20 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-rose-700 text-white flex items-center justify-center font-serif text-base font-bold shadow-xs">
-                    {(business.businessName || 'Dulcinea').replace(/Dulce Canela/gi, 'Dulcinea').charAt(0)}
+                <div className="flex items-center gap-2.5">
+                  <DulcineaLogoIcon size={34} className="rounded-xl shadow-xs" />
+                  <div className="flex flex-col">
+                    <span className="text-sm font-serif font-bold text-stone-900 leading-tight">
+                      {(business.businessName || 'Dulcinea').replace(/Dulce Canela/gi, 'Dulcinea').replace(/DulceCosto/gi, 'Dulcinea')}
+                    </span>
+                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#a8453a] leading-tight">
+                      Taller de Masas &amp; Obrador
+                    </span>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-800">
-                    {(business.businessName || 'Dulcinea').replace(/Dulce Canela/gi, 'Dulcinea').replace(/DulceCosto/gi, 'Dulcinea')}
-                  </span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-serif tracking-tight">
                   Recetario Maestro y Costeo de Producción

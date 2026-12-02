@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC6B63"/>
+      <stop offset="100%" stop-color="#AA4638"/>
+    </linearGradient>
+    <linearGradient id="goldA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3DAA2"/>
+      <stop offset="100%" stop-color="#D5A363"/>
+    </linearGradient>
+    <g id="bladeA">
+      <rect x="98" y="34" width="4" height="66" rx="2" fill="url(#goldA)"/>
+      <rect x="102" y="38" width="17" height="42" rx="3" fill="#F6E3BE"/>
+    </g>
+  </defs>
+  <rect width="200" height="200" rx="46" fill="url(#bgA)"/>
+  <path d="M76 172L87 114H113L124 172Z" fill="url(#goldA)"/>
+  <path d="M81 115Q84 96 100 86Q116 96 119 115Z" fill="#2B1612"/>
+  <g transform="rotate(45 100 100)"><use href="#bladeA"/></g>
+  <g transform="rotate(135 100 100)"><use href="#bladeA"/></g>
+  <g transform="rotate(225 100 100)"><use href="#bladeA"/></g>
+  <g transform="rotate(315 100 100)"><use href="#bladeA"/></g>
+  <circle cx="100" cy="100" r="7" fill="#2B1612"/>
+</svg>

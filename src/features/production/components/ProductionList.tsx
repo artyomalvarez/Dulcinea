@@ -12,6 +12,7 @@ import {
   formatCurrency,
   CostCalculator
 } from '../../../shared/lib';
+import { ConfirmDialog, useModalA11y } from '../../../shared/ui';
 
 interface ProductionListProps {
   batches: ProductionBatch[];
@@ -33,6 +34,7 @@ interface ProductionBatchModalProps {
   batchesCount: number;
   business: BusinessProfile;
   preselectedProduct?: Product | null;
+  initialTargetYield?: number | null;
   onSaveBatch: (batch: ProductionBatch) => void;
 }
 
@@ -43,26 +45,40 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
   batchesCount,
   business,
   preselectedProduct,
+  initialTargetYield,
   onSaveBatch,
 }) => {
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const [date, setDate] = useState<string>(() => format(new Date(), 'yyyy-MM-dd'));
-  const [numberOfBatches, setNumberOfBatches] = useState<number>(3);
+  const [numberOfBatches, setNumberOfBatches] = useState<number>(1);
   const [unitsPerBatch, setUnitsPerBatch] = useState<number>(5);
-  const [totalSuppliesCost, setTotalSuppliesCost] = useState<number>(75);
-  const [notes, setNotes] = useState<string>('3 bandejas de 5 unidades. Total 15 galletas.');
+  const [totalSuppliesCost, setTotalSuppliesCost] = useState<number>(25);
+  const [notes, setNotes] = useState<string>('');
+
+  useModalA11y(isOpen, onClose);
 
   React.useEffect(() => {
+    if (!isOpen) return;
     if (preselectedProduct) {
       const batchCost = CostCalculator.calculateBatchCost(
         preselectedProduct.ingredients,
         preselectedProduct.otherDirectCosts
       );
+      const baseYield = preselectedProduct.batchYieldUnits || 1;
+      const hasScaledTarget = typeof initialTargetYield === 'number' && initialTargetYield > 0;
+      const factor = hasScaledTarget
+        ? Math.max(0.1, Math.round((initialTargetYield / baseYield) * 100) / 100)
+        : 1;
+
       setSelectedProductId(preselectedProduct.id);
-      setUnitsPerBatch(preselectedProduct.batchYieldUnits || 5);
-      setNumberOfBatches(3);
-      setTotalSuppliesCost(Math.round((batchCost || 25) * 3 * 100) / 100);
-      setNotes(`Elaboración de 3 lotes de ${preselectedProduct.name}.`);
+      setUnitsPerBatch(baseYield);
+      setNumberOfBatches(factor);
+      setTotalSuppliesCost(Math.round((batchCost || 25) * factor * 100) / 100);
+      setNotes(
+        hasScaledTarget
+          ? `Lote escalado (${factor}x) para ${initialTargetYield} ${preselectedProduct.yieldUnitName || 'unidades'} de ${preselectedProduct.name}.`
+          : `Elaboración de 1 lote de ${preselectedProduct.name}.`
+      );
     } else if (!selectedProductId) {
       const first = products[0];
       if (first) {
@@ -72,12 +88,12 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
         );
         setSelectedProductId(first.id);
         setUnitsPerBatch(first.batchYieldUnits || 5);
-        setNumberOfBatches(3);
-        setTotalSuppliesCost(Math.round((batchCost || 25) * 3 * 100) / 100);
+        setNumberOfBatches(1);
+        setTotalSuppliesCost(Math.round((batchCost || 25) * 100) / 100);
         setNotes(`Elaboración de lote para ${first.name}.`);
       }
     }
-  }, [preselectedProduct, isOpen, products]);
+  }, [preselectedProduct, initialTargetYield, isOpen, products]);
 
   if (!isOpen) return null;
 
@@ -109,7 +125,7 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
 
   const safeBatches = numberOfBatches > 0 ? numberOfBatches : 1;
   const safeUnitsPerBatch = unitsPerBatch > 0 ? unitsPerBatch : 1;
-  const totalUnitsProduced = safeBatches * safeUnitsPerBatch;
+  const totalUnitsProduced = Math.max(1, Math.round(safeBatches * safeUnitsPerBatch));
 
   const currentProduct = products.find((p) => p.id === selectedProductId);
   const sellingPrice = currentProduct ? currentProduct.sellingPrice : 0;
@@ -152,25 +168,35 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-stone-100 space-y-4 my-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#fff8f6] rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-[#fee2d8] space-y-4 my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#fee2d8]">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center border border-rose-100">
+            <div className="w-10 h-10 rounded-2xl bg-[#fee2d8] text-[#9e3b37] flex items-center justify-center border border-[#f8ddd3]">
               <ChefHat className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-800 font-serif">
+              <h3 className="text-lg font-bold text-[#271812] font-serif">
                 Elaborar Nuevo Lote de Producción
               </h3>
-              <p className="text-xs text-stone-500">
-                Calcula el costo por unidad dividiendo el gasto total entre las unidades obtenidas
+              <p className="text-xs text-[#564240]">
+                Descuenta insumos del inventario y calcula el costo real por unidad
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 p-1 rounded-lg"
+            aria-label="Cerrar modal"
+            className="text-[#564240] hover:text-[#9e3b37] hover:bg-[#fee2d8] p-1.5 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -178,12 +204,12 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-stone-700 mb-1">Producto a Elaborar *</label>
+            <label className="block font-bold text-[#271812] mb-1">Producto a Elaborar *</label>
             <select
               required
               value={selectedProductId}
               onChange={(e) => handleProductSelect(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#fee2d8] bg-white font-medium text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
             >
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -195,36 +221,37 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-stone-700 mb-1">Fecha de Horneada *</label>
+              <label className="block font-bold text-[#271812] mb-1">Fecha de Horneada *</label>
               <input
                 type="date"
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-stone-200 font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#fee2d8] bg-white font-medium text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-stone-700 mb-1">
-                Cantidad de Recetas / Lotes Horneados *
+              <label className="block font-bold text-[#271812] mb-1">
+                Factor / Lotes Horneados *
               </label>
               <input
                 type="number"
-                min="1"
+                step="0.1"
+                min="0.1"
                 required
                 value={numberOfBatches}
                 onChange={(e) => handleBatchCountChange(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-stone-200 font-mono font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#fee2d8] bg-white font-mono font-bold text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
               />
-              <span className="text-[10px] text-stone-400 mt-0.5 block">Ej: 3 bandejas o 3 recetas</span>
+              <span className="text-[10px] text-[#564240] mt-0.5 block">Ej: 1 lote o 2.5x escalado</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-stone-700 mb-1">
-                Unidades Obtenidas por Receta *
+              <label className="block font-bold text-[#271812] mb-1">
+                Unidades Base por Receta *
               </label>
               <input
                 type="number"
@@ -232,13 +259,13 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
                 required
                 value={unitsPerBatch}
                 onChange={(e) => setUnitsPerBatch(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-stone-200 font-mono font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#fee2d8] bg-white font-mono font-bold text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
               />
-              <span className="text-[10px] text-stone-400 mt-0.5 block">Ej: 5 unidades por bandeja</span>
+              <span className="text-[10px] text-[#564240] mt-0.5 block">Rendimiento original de la fórmula</span>
             </div>
 
             <div>
-              <label className="block font-bold text-stone-700 mb-1">
+              <label className="block font-bold text-[#271812] mb-1">
                 Gasto Total en Insumos ({business.currencySymbol}) *
               </label>
               <input
@@ -248,71 +275,71 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
                 required
                 value={totalSuppliesCost}
                 onChange={(e) => setTotalSuppliesCost(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-stone-200 font-mono font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#fee2d8] bg-white font-mono font-bold text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
               />
-              <span className="text-[10px] text-stone-400 mt-0.5 block">Total gastado en materias primas</span>
+              <span className="text-[10px] text-[#564240] mt-0.5 block">Total invertido en materias primas</span>
             </div>
           </div>
 
-          <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200/80 space-y-3">
-            <span className="text-[10px] font-bold text-stone-600 uppercase tracking-wider block">
+          <div className="bg-white p-4 rounded-2xl border border-[#fee2d8] space-y-3 shadow-2xs">
+            <span className="text-[10px] font-bold text-[#564240] uppercase tracking-wider block">
               Desglose de Costo y Utilidad del Lote:
             </span>
 
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200">
-                <span className="text-[9px] text-stone-400 uppercase font-semibold">Total Unidades</span>
-                <div className="text-sm font-bold text-stone-800 font-mono mt-0.5">
-                  {safeBatches} × {safeUnitsPerBatch} = {totalUnitsProduced} u
+              <div className="bg-[#fff8f6] p-2.5 rounded-xl border border-[#fee2d8]">
+                <span className="text-[9px] text-[#564240] uppercase font-semibold">Total Unidades</span>
+                <div className="text-sm font-bold text-[#271812] font-mono mt-0.5">
+                  {totalUnitsProduced} u
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200">
-                <span className="text-[9px] text-stone-400 uppercase font-semibold">Costo por Unidad</span>
-                <div className="text-sm font-bold text-rose-800 font-mono mt-0.5">
-                  {totalSuppliesCost} ÷ {totalUnitsProduced} = {formatCurrency(costPerUnit, business.currencySymbol)}
+              <div className="bg-[#fff8f6] p-2.5 rounded-xl border border-[#fee2d8]">
+                <span className="text-[9px] text-[#564240] uppercase font-semibold">Costo por Unidad</span>
+                <div className="text-sm font-bold text-[#9e3b37] font-mono mt-0.5">
+                  {formatCurrency(costPerUnit, business.currencySymbol)}
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-emerald-200">
-                <span className="text-[9px] text-emerald-800 uppercase font-semibold">Ganancia / Unidad</span>
-                <div className="text-sm font-bold text-emerald-700 font-mono mt-0.5">
+              <div className="bg-[#cdebbc]/30 p-2.5 rounded-xl border border-[#cdebbc]">
+                <span className="text-[9px] text-[#092004] uppercase font-semibold">Ganancia / Unidad</span>
+                <div className="text-sm font-bold text-[#49633e] font-mono mt-0.5">
                   +{formatCurrency(profitPerUnit, business.currencySymbol)}
                 </div>
               </div>
             </div>
 
-            <p className="text-[11px] text-stone-600 leading-relaxed">
-              Al vender las <strong className="text-stone-800">{totalUnitsProduced} unidades</strong> al precio de{' '}
-              <strong className="text-stone-800">{formatCurrency(sellingPrice, business.currencySymbol)} c/u</strong>, ingresarás{' '}
-              <strong className="text-stone-800">{formatCurrency(totalPotentialRevenue, business.currencySymbol)}</strong>, recuperas tus{' '}
-              <strong className="text-stone-800">{formatCurrency(totalSuppliesCost, business.currencySymbol)}</strong> de insumos y obtienes{' '}
-              <strong className="text-emerald-700">+{formatCurrency(totalPotentialProfit, business.currencySymbol)} de utilidad neta</strong>.
+            <p className="text-[11px] text-[#564240] leading-relaxed">
+              Al vender las <strong className="text-[#271812]">{totalUnitsProduced} unidades</strong> a{' '}
+              <strong className="text-[#271812]">{formatCurrency(sellingPrice, business.currencySymbol)} c/u</strong>, ingresarás{' '}
+              <strong className="text-[#271812]">{formatCurrency(totalPotentialRevenue, business.currencySymbol)}</strong>, recuperas{' '}
+              <strong className="text-[#271812]">{formatCurrency(totalSuppliesCost, business.currencySymbol)}</strong> de insumos y obtienes{' '}
+              <strong className="text-[#49633e]">+{formatCurrency(totalPotentialProfit, business.currencySymbol)} de utilidad neta</strong>.
             </p>
           </div>
 
           <div>
-            <label className="block font-bold text-stone-700 mb-1">Notas / Observaciones del Lote</label>
+            <label className="block font-bold text-[#271812] mb-1">Notas / Observaciones del Lote</label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ej: Salieron perfectas, horneadas a 170°C"
-              className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#fee2d8] bg-white text-[#271812] focus:outline-none focus:ring-2 focus:ring-[#9e3b37]/20 focus:border-[#9e3b37]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#fee2d8]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium"
+              className="px-4 py-2 rounded-xl border border-[#ddc0bd] bg-white text-[#271812] hover:bg-[#fee2d8]/50 font-semibold cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
               Registrar Lote
             </button>
@@ -335,6 +362,8 @@ export const ProductionList: React.FC<ProductionListProps> = ({
   onCloseModal,
   onOpenNewModal,
 }) => {
+  const [batchToDelete, setBatchToDelete] = useState<ProductionBatch | null>(null);
+
   const activeBatchesCount = batches.filter(
     (b) => (b.totalUnitsProduced || 0) > (b.unitsSold || 0)
   ).length;
@@ -349,70 +378,70 @@ export const ProductionList: React.FC<ProductionListProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-dulcinea-copper/25 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#fee2d8] shadow-xs">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-dulcinea-midnight font-serif">
+          <h2 className="text-lg sm:text-xl font-bold text-[#271812] font-serif">
             Producción y Lotes Horneados
           </h2>
-          <p className="text-xs text-dulcinea-muted mt-0.5">
+          <p className="text-xs text-[#564240] mt-0.5">
             Controla los lotes elaborados, las unidades disponibles en vitrina y el costo real de cada tanda.
           </p>
         </div>
 
         <button
           onClick={onOpenNewModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-dulcinea-midnight hover:bg-[#142433] text-dulcinea-cream font-bold text-xs sm:text-sm shadow-sm transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-dulcinea-copper" />
+          <Plus className="w-4 h-4 text-[#fec485]" />
           <span>+ Nuevo lote</span>
         </button>
       </div>
 
       {/* Operational KPI Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs">
-          <span className="text-[11px] font-bold text-dulcinea-muted uppercase tracking-wider block">
+        <div className="bg-white p-4 rounded-2xl border border-[#fee2d8] shadow-xs">
+          <span className="text-[11px] font-bold text-[#564240] uppercase tracking-wider block">
             Lotes Activos
           </span>
-          <span className="text-xl font-bold font-mono text-dulcinea-midnight mt-1 block">
+          <span className="text-xl font-bold font-mono text-[#271812] mt-1 block">
             {activeBatchesCount} de {batches.length}
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs">
-          <span className="text-[11px] font-bold text-dulcinea-muted uppercase tracking-wider block">
+        <div className="bg-white p-4 rounded-2xl border border-[#fee2d8] shadow-xs">
+          <span className="text-[11px] font-bold text-[#564240] uppercase tracking-wider block">
             Unidades Producidas
           </span>
-          <span className="text-xl font-bold font-mono text-dulcinea-midnight mt-1 block">
+          <span className="text-xl font-bold font-mono text-[#271812] mt-1 block">
             {totalProduced} u
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-emerald-200 shadow-2xs">
-          <span className="text-[11px] font-bold text-dulcinea-success uppercase tracking-wider block">
+        <div className="bg-white p-4 rounded-2xl border border-[#cdebbc] shadow-xs">
+          <span className="text-[11px] font-bold text-[#49633e] uppercase tracking-wider block">
             Unidades Disponibles
           </span>
-          <span className="text-xl font-bold font-mono text-dulcinea-success mt-1 block">
+          <span className="text-xl font-bold font-mono text-[#49633e] mt-1 block">
             {totalAvailable} u
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs">
-          <span className="text-[11px] font-bold text-dulcinea-muted uppercase tracking-wider block">
+        <div className="bg-white p-4 rounded-2xl border border-[#fee2d8] shadow-xs">
+          <span className="text-[11px] font-bold text-[#564240] uppercase tracking-wider block">
             Costo de Producción
           </span>
-          <span className="text-xl font-bold font-mono text-dulcinea-midnight mt-1 block">
+          <span className="text-xl font-bold font-mono text-[#9e3b37] mt-1 block">
             {formatCurrency(totalProductionCost, business.currencySymbol)}
           </span>
         </div>
       </div>
 
       {/* Batches Table */}
-      <div className="bg-white rounded-2xl border border-dulcinea-copper/25 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#fee2d8] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-stone-50/80 border-b border-stone-200/80 text-stone-500 font-semibold uppercase text-[10px] tracking-wider">
+              <tr className="bg-[#fff1ec] border-b border-[#fee2d8] text-[#564240] font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-3.5 px-4">Lote / Fecha</th>
                 <th className="py-3.5 px-4">Producto Elaborado</th>
                 <th className="py-3.5 px-4 text-center">Producción</th>
@@ -423,10 +452,10 @@ export const ProductionList: React.FC<ProductionListProps> = ({
                 <th className="py-3.5 px-4 text-center">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-[#fee2d8]/60">
               {batches.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-stone-400">
+                  <td colSpan={8} className="py-10 text-center text-[#564240]">
                     No se han registrado lotes de producción aún.
                   </td>
                 </tr>
@@ -437,46 +466,46 @@ export const ProductionList: React.FC<ProductionListProps> = ({
                   const prod = products.find((p) => p.id === batch.productId);
 
                   return (
-                    <tr key={batch.id} className="hover:bg-stone-50/60 transition-colors">
+                    <tr key={batch.id} className="hover:bg-[#fff1ec]/60 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-mono font-bold text-stone-800">{batch.batchCode}</div>
-                        <div className="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5">
-                          <Calendar className="w-3 h-3" />
+                        <div className="font-mono font-bold text-[#271812]">{batch.batchCode}</div>
+                        <div className="text-[11px] text-[#564240] flex items-center gap-1 mt-0.5">
+                          <Calendar className="w-3 h-3 text-[#9e3b37]" />
                           <span>{batch.date}</span>
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-stone-800">{batch.productName}</div>
+                        <div className="font-bold text-[#271812]">{batch.productName}</div>
                         {batch.notes && (
-                          <div className="text-[10px] text-stone-400 line-clamp-1 mt-0.5">{batch.notes}</div>
+                          <div className="text-[10px] text-[#564240] line-clamp-1 mt-0.5">{batch.notes}</div>
                         )}
                       </td>
 
                       <td className="py-3.5 px-4 text-center">
-                        <div className="font-bold text-stone-800 font-mono">
+                        <div className="font-bold text-[#271812] font-mono">
                           {batch.totalUnitsProduced} unidades
                         </div>
-                        <span className="text-[10px] text-stone-500">
-                          ({batch.numberOfBatches} lotes × {batch.unitsPerBatch} u)
+                        <span className="text-[10px] text-[#564240]">
+                          ({batch.numberOfBatches} lotes &times; {batch.unitsPerBatch} u)
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-stone-800">
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-[#271812]">
                         {formatCurrency(batch.totalSuppliesCost, business.currencySymbol)}
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
-                        <span className="font-mono font-bold text-dulcinea-cherry bg-dulcinea-cream/70 px-2 py-0.5 rounded-lg border border-dulcinea-copper/35">
+                        <span className="font-mono font-bold text-[#9e3b37] bg-[#fff1ec] px-2 py-0.5 rounded-lg border border-[#fee2d8]">
                           {formatCurrency(batch.costPerUnit, business.currencySymbol)} / u
                         </span>
                       </td>
 
                       <td className="py-3.5 px-4 text-center">
-                        <div className="text-stone-800 font-medium font-mono">
+                        <div className="text-[#271812] font-medium font-mono">
                           {batch.unitsSold} / {batch.totalUnitsProduced}
                         </div>
-                        <span className="text-[10px] text-emerald-700 font-bold">
+                        <span className="text-[10px] text-[#49633e] font-bold">
                           {remaining > 0 ? `${remaining} en taller` : 'Agotado'}
                         </span>
                       </td>
@@ -486,7 +515,7 @@ export const ProductionList: React.FC<ProductionListProps> = ({
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             isExhausted
                               ? 'bg-stone-100 text-stone-500'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-[#cdebbc]/60 text-[#092004] border border-[#cdebbc]'
                           }`}
                         >
                           {isExhausted ? 'Agotado' : 'Disponible'}
@@ -498,20 +527,18 @@ export const ProductionList: React.FC<ProductionListProps> = ({
                           {prod && remaining > 0 && onOpenSaleModalForProduct && (
                             <button
                               onClick={() => onOpenSaleModalForProduct(prod, batch)}
-                              className="px-2.5 py-1 rounded-xl bg-dulcinea-midnight hover:bg-[#142433] text-dulcinea-cream font-bold text-[11px] flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
+                              className="px-2.5 py-1 rounded-xl bg-[#fec485]/60 hover:bg-[#fec485] text-[#653e0b] font-bold text-[11px] flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
                               title="Registrar venta de este lote"
                             >
                               <span>Vender</span>
-                              <ArrowRight className="w-3 h-3 text-dulcinea-copper" />
+                              <ArrowRight className="w-3 h-3" />
                             </button>
                           )}
                           <button
-                            onClick={() => {
-                              if (window.confirm(`¿Eliminar registro del ${batch.batchCode}?`)) {
-                                onDeleteBatch(batch.id);
-                              }
-                            }}
-                            className="p-1.5 text-stone-400 hover:text-dulcinea-cherry hover:bg-dulcinea-cherry/10 rounded-lg transition-all active:scale-95 cursor-pointer"
+                            type="button"
+                            onClick={() => setBatchToDelete(batch)}
+                            title="Eliminar lote"
+                            className="p-1.5 text-[#89716f] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/50 rounded-lg transition-all active:scale-95 cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -537,6 +564,20 @@ export const ProductionList: React.FC<ProductionListProps> = ({
           onSaveBatch={onSaveBatch}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(batchToDelete)}
+        title="Eliminar lote de producción"
+        description={`¿Deseas eliminar el registro del ${batchToDelete?.batchCode || ''}? Se restaurarán en el inventario los insumos consumidos por este lote.`}
+        confirmLabel="Sí, eliminar y restaurar insumos"
+        variant="danger"
+        onConfirm={() => {
+          if (batchToDelete) {
+            onDeleteBatch(batchToDelete.id);
+          }
+        }}
+        onCancel={() => setBatchToDelete(null)}
+      />
     </div>
   );
 };

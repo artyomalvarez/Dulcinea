@@ -50,8 +50,8 @@ export class InvalidInputError extends DomainError {
 }
 
 export class BusinessRuleError extends DomainError {
-  constructor(rule: string) {
-    super('BUSINESS_RULE', `Regla de negocio violada: ${rule}`);
+  constructor(code: string, message: string) {
+    super(code, message);
     this.name = 'BusinessRuleError';
   }
 }

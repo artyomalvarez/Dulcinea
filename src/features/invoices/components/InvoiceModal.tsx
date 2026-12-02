@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { BusinessProfile, Invoice, InvoiceItem, InvoiceStatus, Product, Sale } from '../../../entities';
 import { formatCurrency } from '../../../shared/lib';
+import { useModalA11y } from '../../../shared/ui';
 
 interface InvoiceModalProps {
   isOpen: boolean;
@@ -85,6 +86,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
     }
   }, [isOpen, initialSale, business]);
 
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleAddItem = () => {
@@ -154,8 +157,16 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-gray-100 flex flex-col max-h-[92vh] overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-gray-100 flex flex-col max-h-[92vh] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-amber-700 to-rose-700 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">

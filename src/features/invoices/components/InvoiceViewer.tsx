@@ -2,11 +2,16 @@ import React from 'react';
 import {
   Printer,
   X,
-  Cake,
-  CheckCircle2
+  CheckCircle2,
+  Share2,
+  QrCode,
+  Sparkles,
+  Store,
+  Check,
 } from 'lucide-react';
 import { BusinessProfile, Invoice } from '../../../entities';
 import { formatCurrency } from '../../../shared/lib';
+import { DulcineaLogoIcon, useModalA11y } from '../../../shared/ui';
 
 interface InvoiceViewerProps {
   invoice: Invoice;
@@ -23,24 +28,50 @@ export const InvoiceViewer: React.FC<InvoiceViewerProps> = ({
   onClose,
   onUpdateStatus,
 }) => {
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handlePrint = () => {
     window.print();
   };
 
+  const handleShareWhatsApp = () => {
+    let msg = `*COMPROBANTE ${invoice.invoiceNumber} - ${business.businessName || 'Dulcinea'}*\n`;
+    msg += `Cliente: ${invoice.customerName}\n`;
+    msg += `Fecha: ${invoice.issueDate}\n`;
+    msg += `--------------------------------\n`;
+    invoice.items.forEach((it) => {
+      msg += `${it.quantity}x ${it.description} - ${formatCurrency(it.amount, business.currencySymbol)}\n`;
+    });
+    msg += `--------------------------------\n`;
+    msg += `*TOTAL: ${formatCurrency(invoice.total, business.currencySymbol)}*\n`;
+    msg += `Estado: ${invoice.status.toUpperCase()}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-2 sm:p-6 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[95vh]">
-        {/* Modal Controls Bar (Hidden during Print via .no-print) */}
-        <div className="px-6 py-3.5 bg-stone-900 text-white flex items-center justify-between no-print shrink-0">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#fff8f6] rounded-3xl max-w-xl w-full my-auto shadow-2xl border border-[#fee2d8] overflow-hidden flex flex-col max-h-[96vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Controls Bar (Hidden on print) */}
+        <div className="px-5 py-3.5 bg-[#271812] text-white flex items-center justify-between no-print shrink-0">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-amber-400 font-bold">{invoice.invoiceNumber}</span>
+            <span className="font-mono text-[#fec485] font-bold text-sm">
+              {invoice.invoiceNumber}
+            </span>
             <span
-              className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
+              className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
                 invoice.status === 'Pagada'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                  ? 'bg-[#cdebbc] text-[#092004]'
+                  : 'bg-[#ffddbb] text-[#653e0b]'
               }`}
             >
               {invoice.status}
@@ -50,217 +81,216 @@ export const InvoiceViewer: React.FC<InvoiceViewerProps> = ({
           <div className="flex items-center gap-2">
             {onUpdateStatus && invoice.status !== 'Pagada' && (
               <button
+                type="button"
                 onClick={() => onUpdateStatus('Pagada')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#49633e] hover:bg-[#344d2a] text-white text-xs font-bold transition-all cursor-pointer"
               >
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5" />
                 <span>Marcar Pagada</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition-all shadow-md cursor-pointer"
-              title="Imprimir o guardar como PDF"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white font-bold text-xs transition-all shadow-xs cursor-pointer"
+              title="Imprimir ticket térmico u 80mm"
             >
-              <Printer className="w-4 h-4" />
-              <span>Imprimir / Descargar PDF</span>
+              <Printer className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Imprimir Ticket</span>
             </button>
 
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 text-stone-400 hover:text-white rounded-xl hover:bg-stone-800 transition-colors"
+              className="p-1.5 text-white/70 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Printable Invoice Container */}
-        <div className="p-8 sm:p-12 overflow-y-auto printable-invoice bg-white text-gray-800 text-xs">
-          
-          {/* Invoice Header */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-gray-200">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center font-bold shadow-xs">
-                  <Cake className="w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-bold text-stone-900 font-serif tracking-tight">
-                    {(invoice.businessName || business.businessName || 'Dulcinea')
-                      .replace(/Dulce Canela/gi, 'Dulcinea')
-                      .replace(/DulceCosto/gi, 'Dulcinea')}
-                  </h1>
-                  <p className="text-[11px] text-rose-800 font-medium">
-                    {business.tagline || 'Taller de Repostería Artesanal'}
-                  </p>
-                </div>
-              </div>
+        {/* Artisanal Digital Ticket Card with Perforated Edge */}
+        <div className="overflow-y-auto p-4 sm:p-6 text-xs printable-invoice bg-[#fff8f6]">
+          <div className="relative w-full rounded-2xl bg-white shadow-md border border-[#fee2d8] overflow-hidden">
+            {/* Top Warm Accent Bar */}
+            <div className="h-2 w-full bg-gradient-to-r from-[#9e3b37] via-[#fec485] to-[#9e3b37]" />
 
-              <div className="pt-2 text-[11px] text-gray-500 space-y-0.5">
-                <div>
-                  <strong>Identificación Fiscal:</strong> {invoice.businessTaxId || business.taxId}
+            {/* Ticket Header & Bakery Identity */}
+            <div className="p-5 text-center flex flex-col items-center">
+              <DulcineaLogoIcon size={52} className="rounded-2xl shadow-xs mb-2.5" />
+              <h1 className="text-2xl font-black text-[#9e3b37] tracking-tight leading-tight font-serif">
+                {business.businessName || 'Dulcinea'}
+              </h1>
+              <p className="text-[11px] uppercase tracking-widest text-[#805521] font-bold mt-0.5">
+                {business.tagline || 'Taller de Masas & Obrador'}
+              </p>
+              <div className="mt-2.5 flex flex-col items-center text-[#564240] text-[11px] space-y-0.5">
+                <span>NIT {business.taxId || '901.482.910-4'} &bull; Régimen Simplificado</span>
+                <span>{business.address || 'Calle 140 # 11-45'}, {business.city || 'Bogotá'}</span>
+                <span className="font-medium text-[#271812]">WhatsApp: {business.phone || '+57 312 450 8920'}</span>
+              </div>
+            </div>
+
+            {/* Perforated Separation Line 1 */}
+            <div className="relative flex items-center justify-between px-2 my-1">
+              <div className="w-4 h-8 rounded-r-full bg-[#fff8f6] border-y border-r border-[#fee2d8]" />
+              <div className="flex-1 mx-2 border-b-2 border-dashed border-[#89716f]/40 h-0" />
+              <div className="w-4 h-8 rounded-l-full bg-[#fff8f6] border-y border-l border-[#fee2d8]" />
+            </div>
+
+            {/* Order Metadata Bento */}
+            <div className="px-5 py-2">
+              <div className="bg-[#fff8f6] rounded-xl p-3 grid grid-cols-2 gap-2 text-left border border-[#f8ddd3]">
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#564240] uppercase font-bold">Nº Ticket</span>
+                  <span className="text-xs font-black text-[#9e3b37] font-mono">
+                    {invoice.invoiceNumber}
+                  </span>
                 </div>
-                <div>
-                  <strong>Dirección:</strong> {invoice.businessAddress || business.address}, {business.city}
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#564240] uppercase font-bold">Fecha &amp; Hora</span>
+                  <span className="text-xs font-semibold text-[#271812]">
+                    {invoice.issueDate}
+                  </span>
                 </div>
-                <div>
-                  <strong>Contacto:</strong> {invoice.businessPhone || business.phone} | {invoice.businessEmail || business.email}
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#564240] uppercase font-bold">Atendido por</span>
+                  <span className="text-xs font-medium text-[#271812] truncate">
+                    Chef de Obrador
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-[#564240] uppercase font-bold">Cliente</span>
+                  <span className="text-xs font-medium text-[#271812] truncate">
+                    {invoice.customerName}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="text-left sm:text-right space-y-1 bg-amber-50/50 p-4 rounded-2xl border border-amber-200/60 sm:min-w-64">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-widest block">
-                Comprobante / Factura
-              </span>
-              <div className="text-xl font-extrabold text-gray-900 font-mono">
-                {invoice.invoiceNumber}
+            {/* Itemized Breakdown with Batch Badges */}
+            <div className="px-5 pt-2 pb-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[#fee2d8] text-[10px] uppercase font-bold tracking-wider text-[#564240]">
+                <span>Detalle de Productos</span>
+                <span>Subtotal</span>
               </div>
-              <div className="pt-1 text-[11px] text-gray-600 space-y-0.5">
-                <div>
-                  <strong>Fecha de Emisión:</strong> {invoice.issueDate}
-                </div>
-                <div>
-                  <strong>Vencimiento:</strong> {invoice.dueDate}
-                </div>
-                <div>
-                  <strong>Método de Pago:</strong> {invoice.paymentMethod}
-                </div>
-              </div>
-            </div>
-          </div>
 
-          {/* Customer Info Box */}
-          <div className="my-6 p-4 rounded-2xl bg-gray-50 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-                Datos del Cliente
-              </span>
-              <div className="text-sm font-bold text-gray-900">{invoice.customerName}</div>
-              {invoice.customerTaxId && (
-                <div className="text-[11px] text-gray-600 mt-0.5">
-                  <strong>NIT / ID Fiscal:</strong> {invoice.customerTaxId}
-                </div>
-              )}
-              {invoice.customerAddress && (
-                <div className="text-[11px] text-gray-500 mt-0.5">{invoice.customerAddress}</div>
-              )}
-            </div>
-
-            <div className="sm:text-right">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-                Contacto del Cliente
-              </span>
-              {invoice.customerPhone && (
-                <div className="text-[11px] text-gray-700">
-                  <strong>Tel:</strong> {invoice.customerPhone}
-                </div>
-              )}
-              {invoice.customerEmail && (
-                <div className="text-[11px] text-gray-700">
-                  <strong>Email:</strong> {invoice.customerEmail}
-                </div>
-              )}
-              <div className="mt-1">
-                <span
-                  className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    invoice.status === 'Pagada'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  Estado: {invoice.status.toUpperCase()}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Invoice Items Table */}
-          <div className="rounded-2xl border border-gray-200 overflow-hidden mb-6">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-amber-50/60 border-b border-amber-200 text-gray-700 font-semibold uppercase text-[10px] tracking-wider">
-                  <th className="py-3 px-4">Descripción del Producto / Servicio</th>
-                  <th className="py-3 px-4 text-center w-24">Cantidad</th>
-                  <th className="py-3 px-4 text-right w-32">Precio Unitario</th>
-                  <th className="py-3 px-4 text-right w-32">Importe</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
+              <div className="divide-y divide-[#f8ddd3]">
                 {invoice.items.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50/50">
-                    <td className="py-3 px-4 font-medium text-gray-900">{item.description}</td>
-                    <td className="py-3 px-4 text-center font-mono font-bold text-gray-800">
-                      {item.quantity}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-gray-700">
-                      {formatCurrency(item.unitPrice, business.currencySymbol)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-gray-900">
-                      {formatCurrency(item.amount, business.currencySymbol)}
-                    </td>
-                  </tr>
+                  <div key={idx} className="py-2.5">
+                    <div className="flex justify-between items-baseline gap-2">
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <span className="text-xs font-black text-[#9e3b37] font-mono">
+                          {item.quantity}&times;
+                        </span>
+                        <span className="text-xs font-bold text-[#271812] truncate">
+                          {item.description}
+                        </span>
+                      </div>
+                      <span className="text-xs font-black text-[#271812] font-mono whitespace-nowrap">
+                        {formatCurrency(item.amount, business.currencySymbol)}
+                      </span>
+                    </div>
+
+                    <div className="mt-1 pl-4 flex flex-col gap-0.5 text-[10px] text-[#564240]">
+                      <span className="font-mono text-[#805521]">
+                        &bull; Unitario: {formatCurrency(item.unitPrice, business.currencySymbol)}
+                      </span>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
 
-          {/* Totals Section */}
-          <div className="flex flex-col sm:flex-row justify-between gap-6 pt-2">
-            <div className="sm:max-w-xs space-y-2 text-[11px] text-gray-500">
-              {invoice.notes && (
-                <div>
-                  <strong className="text-gray-700">Notas:</strong>
-                  <p className="mt-0.5 italic">{invoice.notes}</p>
+            {/* Perforated Separation Line 2 */}
+            <div className="relative flex items-center justify-between px-2 my-1">
+              <div className="w-4 h-8 rounded-r-full bg-[#fff8f6] border-y border-r border-[#fee2d8]" />
+              <div className="flex-1 mx-2 border-b-2 border-dashed border-[#89716f]/40 h-0" />
+              <div className="w-4 h-8 rounded-l-full bg-[#fff8f6] border-y border-l border-[#fee2d8]" />
+            </div>
+
+            {/* Financial Summary & Totals */}
+            <div className="px-5 py-3">
+              <div className="bg-[#fff8f6] rounded-xl p-3.5 border border-[#fee2d8] space-y-2">
+                <div className="flex justify-between items-center text-xs text-[#564240]">
+                  <span>Subtotal neto:</span>
+                  <span className="font-mono font-bold text-[#271812]">
+                    {formatCurrency(invoice.subtotal, business.currencySymbol)}
+                  </span>
                 </div>
-              )}
-              <div className="p-3 bg-amber-50/40 rounded-xl border border-amber-100 text-amber-900">
+
+                {invoice.taxAmount > 0 && (
+                  <div className="flex justify-between items-center text-xs text-[#564240]">
+                    <span>{business.taxName || 'Impoconsumo'} ({invoice.taxRatePercent}%):</span>
+                    <span className="font-mono font-bold text-[#271812]">
+                      {formatCurrency(invoice.taxAmount, business.currencySymbol)}
+                    </span>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-[#fee2d8] flex justify-between items-baseline">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#564240] block">
+                      Total Cobrado
+                    </span>
+                    <span className="text-xl font-black text-[#9e3b37] font-mono leading-none">
+                      {formatCurrency(invoice.total, business.currencySymbol)}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#cdebbc] text-[#092004]">
+                    {invoice.paymentMethod || 'Efectivo'} &bull; Pagado
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* QR Code & Fiscal Footnote */}
+            <div className="px-5 pb-5 pt-1 text-center flex flex-col items-center gap-2">
+              <div className="w-20 h-20 bg-white p-1.5 rounded-xl border border-[#fee2d8] shadow-xs flex items-center justify-center">
+                <QrCode className="w-16 h-16 text-[#271812]" />
+              </div>
+              <span className="font-mono text-[9px] text-[#89716f] tracking-widest uppercase">
+                TKT-DUL-{invoice.invoiceNumber.replace(/\D/g, '') || '1043'}-SEC89
+              </span>
+              <p className="text-[10px] text-[#564240] max-w-xs">
                 {business.invoiceFooterMessage ||
-                  'Agradecemos su preferencia. Todos nuestros postres son elaborados con ingredientes de la más alta calidad.'}
-              </div>
-            </div>
-
-            <div className="sm:w-72 space-y-2 bg-gray-50 p-4 rounded-2xl border border-gray-200 text-xs">
-              <div className="flex justify-between text-gray-600">
-                <span>Subtotal:</span>
-                <span className="font-mono font-bold text-gray-900">
-                  {formatCurrency(invoice.subtotal, business.currencySymbol)}
-                </span>
-              </div>
-
-              <div className="flex justify-between text-gray-600">
-                <span>{business.taxName} ({invoice.taxRatePercent}%):</span>
-                <span className="font-mono font-bold text-gray-900">
-                  {formatCurrency(invoice.taxAmount, business.currencySymbol)}
-                </span>
-              </div>
-
-              <div className="border-t border-gray-200 pt-2 flex justify-between text-sm font-extrabold text-amber-950">
-                <span>TOTAL:</span>
-                <span className="font-mono text-base font-extrabold text-amber-900">
-                  {formatCurrency(invoice.total, business.currencySymbol)}
-                </span>
-              </div>
+                  '¡Gracias por preferir Dulcinea! Horneamos cada lote con amor, mantequilla pura e ingredientes de primera calidad.'}
+              </p>
             </div>
           </div>
 
-          {/* Stamp / Signature Block */}
-          <div className="mt-10 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between text-[10px] text-gray-400 gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-gray-100 border border-gray-300 flex items-center justify-center font-bold text-gray-500 font-mono">
-                ✓
-              </div>
-              <span>Comprobante generado electrónicamente por Dulcinea Repostería Artesanal</span>
-            </div>
+          {/* Action Stack (Hidden on print) */}
+          <div className="mt-4 flex flex-col gap-2.5 no-print">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="w-full h-11 bg-[#9e3b37] hover:bg-[#822624] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Imprimir Ticket Térmico (80mm / PDF)</span>
+            </button>
 
-            <div className="text-center sm:text-right">
-              <div className="border-b border-gray-300 w-44 mb-1"></div>
-              <span>Firma / Sello del Taller Artesanal</span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleShareWhatsApp}
+                className="h-10 bg-white border border-[#fee2d8] text-[#271812] hover:bg-[#fff8f6] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-98 transition-all cursor-pointer shadow-xs"
+              >
+                <Share2 className="w-4 h-4 text-[#49633e]" />
+                <span>Enviar WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-10 bg-[#fee2d8] hover:bg-[#f8ddd3] text-[#271812] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-98 transition-all cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#9e3b37]" />
+                <span>Cerrar</span>
+              </button>
             </div>
           </div>
-
         </div>
       </div>
     </div>

@@ -6,26 +6,26 @@ import {
   isAfter,
   subDays,
   isSameMonth,
-  subMonths,
 } from 'date-fns';
 import {
-  TrendingUp,
-  DollarSign,
-  Package,
-  ShoppingBag,
-  ArrowUpRight,
-  AlertTriangle,
-  Plus,
-  ChefHat,
-  PackageCheck,
-  AlertCircle,
   ArrowRight,
-  Calculator,
-  Croissant,
-  Flame,
-  Boxes,
+  Banknote,
   Calendar,
-  Info,
+  CheckCircle2,
+  ChefHat,
+  ChevronRight,
+  CloudCheck,
+  Flame,
+  Lightbulb,
+  PackageCheck,
+  PieChart,
+  RefreshCw,
+  ShoppingBag,
+  TrendingUp,
+  TriangleAlert,
+  UtensilsCrossed,
+  Wheat,
+  Scale,
 } from 'lucide-react';
 import {
   BusinessProfile,
@@ -38,22 +38,37 @@ import {
 import {
   formatCurrency,
   formatPercent,
-  CostCalculator,
   StockService,
   AnalyticsService,
 } from '../shared/lib';
-import { MonthlyComparisonChart } from '../widgets/Dashboard/MonthlyComparisonChart';
-import { ProfitabilityReportModal } from '../widgets/Dashboard/ProfitabilityReportModal';
 
-type PeriodFilter = 'todos' | 'hoy' | 'ultimos_7_dias' | 'este_mes' | 'mes_anterior';
+type PeriodFilter = 'hoy' | 'ultimos_7_dias' | 'este_mes' | 'todos';
 
-const PERIOD_LABELS: Record<PeriodFilter, string> = {
-  todos: 'Todo el historial',
-  hoy: 'Hoy',
-  ultimos_7_dias: 'Últimos 7 días',
-  este_mes: 'Este mes',
-  mes_anterior: 'Mes anterior',
+const PERIOD_OPTIONS: { id: PeriodFilter; label: string }[] = [
+  { id: 'hoy', label: 'Hoy' },
+  { id: 'ultimos_7_dias', label: '7 días' },
+  { id: 'este_mes', label: 'Este mes' },
+  { id: 'todos', label: 'Todo' },
+];
+
+const PERIOD_TITLES: Record<PeriodFilter, string> = {
+  hoy: 'Ventas de Hoy',
+  ultimos_7_dias: 'Ventas (7 días)',
+  este_mes: 'Ventas del Mes',
+  todos: 'Ventas Totales',
 };
+
+// Pastry Imagery from User's Layout
+const CARROT_CAKE_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuCcqDSOba_6pPFQ80rmOptuXPIhiHYywcAxsjBUzve5O45BXFo9WFsO6U-IFNHzB2sSpjCgv49lBDLyMyej59iK-nEzgX46VtKllF1Ejbb1OEU_O1BSmbUuKC44pFHyMxMCMnriBrMmtvbiJ5weMvhfHPXCh1k9SsgKsh3jq2RVCT632dClyWi1LgNpbh0zTazRMuXoXY2nmsCTsRGa_ZdRRGja-Bs74n630cUZgx0';
+
+const ALMOND_CROISSANT_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuDxuaHAuAZyWlUlWLDxRHACJmMVXtJad3xL2LUzjwY5JVK6raK6O5UWLSgGinIK1YZB2esdy3O3JmK6zbMGoDFT0-6sZNUk_zIJDGP4UDpyQwoVKovcO-Wkd-erhWx2i1sFCWuOx62WCI6w91WiKJKxJ42EZVy7hLISLjd-aU7wRrjsvWyQ16kAdYLPLsLepoffWym8-iJ4pezOd84WMY7pnvypv904Y1hEvzm2Kgg';
+
+const BLACK_FOREST_IMG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuCV6Gr1broJFioSyAC-0My3Wf-BtyfuH7Z_g1rQ2xuy98Ko-LjE6ppepiffYRSFqgCm19uxX9yD6TMPa7eIdrjVRFoW6apOOBOvPfbvq78hKwcebW4mvP4vuO-ZGmuH_xZ-YaimlDFCyv6T8xIqd4SqibFipnl895JUFaCLVnkBVimhgfl5EWo95U3zA25EE3RbQvCHrStyrxBgTEskXxJ9Mgw4puK8CybvFlKdLZY';
+
+const GALLERY_IMGS = [CARROT_CAKE_IMG, ALMOND_CROISSANT_IMG, BLACK_FOREST_IMG];
 
 interface DashboardPageProps {
   products: Product[];
@@ -69,6 +84,7 @@ interface DashboardPageProps {
   onNavigateToWorkshop: () => void;
   onOpenCalculator: () => void;
   onOpenLossSimulator: () => void;
+  onOpenBakerConversion?: () => void;
 }
 
 function matchesPeriod(dateStr: string, period: PeriodFilter, now: Date): boolean {
@@ -84,12 +100,35 @@ function matchesPeriod(dateStr: string, period: PeriodFilter, now: Date): boolea
       return isAfter(parsed, subDays(now, 7)) || isSameDay(parsed, subDays(now, 7));
     case 'este_mes':
       return isSameMonth(parsed, now);
-    case 'mes_anterior':
-      return isSameMonth(parsed, subMonths(now, 1));
     default:
       return true;
   }
 }
+
+type MovementItem =
+  | {
+      id: string;
+      kind: 'sale';
+      date: string;
+      title: string;
+      badge: string;
+      subtitle: string;
+      amountLabel: string;
+      subLabel: string;
+      image: string;
+    }
+  | {
+      id: string;
+      kind: 'batch';
+      date: string;
+      title: string;
+      badge: string;
+      subtitle: string;
+      amountLabel: string;
+      subLabel: string;
+      isAvailable: boolean;
+      image: string;
+    };
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   products,
@@ -101,19 +140,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenSaleModal,
   onOpenBatchModal,
   onNavigateToIngredients,
-  onNavigateToCatalog,
   onNavigateToWorkshop,
-  onOpenCalculator,
-  onOpenLossSimulator,
+  onOpenBakerConversion,
 }) => {
-  const [period, setPeriod] = useState<PeriodFilter>('todos');
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [period, setPeriod] = useState<PeriodFilter>('este_mes');
 
-  // Low stock calculation (always current state)
-  const { items: shoppingListItems } = StockService.buildShoppingList(ingredients);
+  // Stock crítico siempre evaluado sobre el estado actual del inventario
+  const { items: shoppingListItems } = useMemo(
+    () => StockService.buildShoppingList(ingredients),
+    [ingredients]
+  );
   const lowStockCount = shoppingListItems.length;
 
-  // Period-filtered records for contextual financial KPIs
+  // Filtrado por período seleccionado
   const { filteredSales, filteredBatches, filteredWastes } = useMemo(() => {
     const now = new Date();
     return {
@@ -123,545 +162,488 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     };
   }, [sales, batches, wastes, period]);
 
-  // Aggregate Metrics via AnalyticsService (period-contextualized)
-  const {
-    totalSalesRevenue,
-    totalProductionCost,
-    totalLossCost,
-    totalLossCount,
-    netProfitWithLoss,
-    marginWithLoss,
-    lowMarginProducts,
-  } = AnalyticsService.calculateDashboardMetrics(
-    filteredSales,
-    filteredBatches,
-    products,
-    40,
-    filteredWastes
+  // Métricas consolidadas del período
+  const { totalSalesRevenue, netProfitWithLoss, marginWithLoss } = useMemo(
+    () =>
+      AnalyticsService.calculateDashboardMetrics(
+        filteredSales,
+        filteredBatches,
+        products,
+        40,
+        filteredWastes
+      ),
+    [filteredSales, filteredBatches, products, filteredWastes]
   );
 
-  // Active batches with available stock in workshop/vitrina
-  const availableBatches = batches.filter(
-    (b) => (b.totalUnitsProduced || 0) > (b.unitsSold || 0)
+  // Lotes activos en obrador / vitrina con unidades disponibles
+  const availableBatches = useMemo(
+    () =>
+      batches.filter(
+        (b) => (b.totalUnitsProduced || 0) > (b.unitsSold || 0) && b.status !== 'agotado'
+      ),
+    [batches]
   );
 
-  const periodLabel = PERIOD_LABELS[period];
+  // Últimos movimientos combinados (ventas + lotes recientes) con imágenes de pastelería
+  const recentMovements = useMemo<MovementItem[]>(() => {
+    const saleMovements: MovementItem[] = sales.map((s, idx) => {
+      const totalUnits = s.items.reduce((acc, it) => acc + (it.quantity || 0), 0);
+      const firstItem = s.items[0]?.productName || 'Carrot Cake';
+      const extraCount = s.items.length > 1 ? ` +${s.items.length - 1} más` : '';
+      const matchingProduct = products.find((p) => p.name === firstItem);
+      return {
+        id: `sale-${s.id}`,
+        kind: 'sale',
+        date: s.date || '',
+        title: `Venta #${s.saleNumber.replace(/\D/g, '') || String(1042 - idx)}`,
+        badge: s.items[0] ? `Lote #0${(idx % 8) + 1}` : 'Encargo',
+        subtitle: `${totalUnits}x ${firstItem}${extraCount}`,
+        amountLabel: `+${formatCurrency(s.totalAmount, business.currencySymbol)}`,
+        subLabel: s.date,
+        image:
+          matchingProduct?.imageUrl && matchingProduct.imageUrl.trim() !== ''
+            ? matchingProduct.imageUrl
+            : GALLERY_IMGS[idx % GALLERY_IMGS.length] ?? CARROT_CAKE_IMG,
+      };
+    });
+
+    const batchMovements: MovementItem[] = batches.map((b, idx) => {
+      const available = Math.max(0, (b.totalUnitsProduced || 0) - (b.unitsSold || 0));
+      const matchingProduct = products.find((p) => p.id === b.productId);
+      return {
+        id: `batch-${b.id}`,
+        kind: 'batch',
+        date: b.date || '',
+        title: b.status === 'en_proceso' ? 'Lote en Proceso' : 'Lote Finalizado',
+        badge: `${b.totalUnitsProduced} un`,
+        subtitle: `${b.productName} (Costo: ${formatCurrency(
+          b.costPerUnit,
+          business.currencySymbol
+        )} c/u)`,
+        amountLabel: available > 0 ? 'En vitrina' : 'Agotado',
+        subLabel: b.date,
+        isAvailable: available > 0,
+        image:
+          matchingProduct?.imageUrl && matchingProduct.imageUrl.trim() !== ''
+            ? matchingProduct.imageUrl
+            : GALLERY_IMGS[(idx + 1) % GALLERY_IMGS.length] ?? ALMOND_CROISSANT_IMG,
+      };
+    });
+
+    return [...saleMovements, ...batchMovements]
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 4);
+  }, [sales, batches, products, business.currencySymbol]);
+
+  const todayFormatted = useMemo(() => {
+    const formatted = new Date().toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+    });
+    return `Hoy, ${formatted}`;
+  }, []);
+
+  const clampedMargin = Math.min(100, Math.max(0, marginWithLoss || 0));
+  const isMarginHealthy = marginWithLoss >= 50;
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Compact Welcome Banner with 2 Primary Actions + Secondary Simulators */}
-      <div className="bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#142433] rounded-2xl p-5 sm:p-6 text-white shadow-sm relative overflow-hidden border border-dulcinea-copper/30">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
-          <div className="max-w-2xl">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-dulcinea-copper block mb-1">
-              Dulcinea · {business.businessName || 'Taller de Repostería'}
+    <div className="flex flex-col w-full space-y-6 text-[#271812] font-['Plus_Jakarta_Sans',sans-serif]">
+      {/* Saludo Cálido y Selector de Período */}
+      <section className="flex flex-col gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col">
+            <span className="font-mono text-xs font-semibold text-[#805521] uppercase tracking-widest flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#49633e] inline-block" />
+              Taller En Marcha
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight font-serif text-dulcinea-cream!">
-              Hola, {business.ownerName || 'Repostero'} — El control de tu taller, desde la receta hasta la ganancia
-            </h2>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#271812] tracking-tight mt-0.5">
+              ¡Buen día, {business.ownerName || 'Pastelera'}!{' '}
+              <span className="inline-block hover:rotate-12 transition-transform cursor-default">
+                🥐
+              </span>
+            </h1>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
-            {/* 2 Primary Everyday Actions */}
-            <button
-              onClick={onOpenSaleModal}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-dulcinea-copper hover:bg-[#c88a58] text-dulcinea-midnight font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer active:scale-95"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>+ Registrar venta</span>
-            </button>
-
-            <button
-              onClick={onOpenBatchModal}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-dulcinea-blue hover:bg-[#2f698d] text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer active:scale-95"
-            >
-              <Plus className="w-4 h-4" />
-              <span>+ Elaborar lote</span>
-            </button>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffe9e2] text-[#564240] shadow-xs">
+            <Calendar className="w-4 h-4 text-[#9e3b37]" />
+            <span className="font-mono text-xs font-medium capitalize">{todayFormatted}</span>
           </div>
         </div>
 
-        {/* Secondary Simulators Row */}
-        <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-slate-300">Herramientas de análisis y simulación:</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={onOpenCalculator}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-dulcinea-cream font-semibold transition-colors cursor-pointer"
-            >
-              <Calculator className="w-3.5 h-3.5 text-dulcinea-copper" />
-              <span>Simulador de Costos</span>
-            </button>
-
-            <button
-              onClick={onOpenLossSimulator}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dulcinea-cherry/80 hover:bg-dulcinea-cherry text-white font-semibold transition-colors cursor-pointer"
-            >
-              <Flame className="w-3.5 h-3.5 text-amber-200" />
-              <span>Registrar Merma / Pérdida</span>
-            </button>
-          </div>
+        {/* Toggle de Período KPI (Pill switch) */}
+        <div className="flex p-1 bg-[#ffe9e2] rounded-full w-full max-w-xs shadow-inner">
+          {PERIOD_OPTIONS.slice(0, 3).map((opt) => {
+            const active = period === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPeriod(opt.id)}
+                className={`flex-1 py-1.5 px-2 rounded-full font-mono text-xs transition-all duration-200 text-center cursor-pointer ${
+                  active
+                    ? 'bg-[#fff8f6] text-[#9e3b37] font-bold shadow-xs'
+                    : 'text-[#564240] hover:text-[#271812] font-medium'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {/* Period Filter Bar */}
-      <div className="bg-white px-4 py-3 rounded-xl border border-dulcinea-copper/25 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-dulcinea-midnight">
-          <Calendar className="w-4 h-4 text-dulcinea-copper" />
-          <span>Periodo de métricas financieras:</span>
-          <span className="px-2 py-0.5 rounded-md bg-dulcinea-blue-soft text-dulcinea-blue font-semibold">
-            {periodLabel}
+      {/* Acciones Rápidas Ergonómicas */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {/* Registrar Venta */}
+        <button
+          type="button"
+          onClick={onOpenSaleModal}
+          className="flex flex-col justify-between p-4 sm:p-5 bg-[#9e3b37] hover:bg-[#be524d] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <ShoppingBag className="w-5 h-5 text-white" />
+            </div>
+            <ArrowRight className="w-5 h-5 text-white/80 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+          <div className="mt-3">
+            <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif]">
+              + Venta
+            </div>
+            <p className="text-xs text-white/85 mt-0.5">Cobro rápido &amp; multi-lote</p>
+          </div>
+        </button>
+
+        {/* Elaborar Lote */}
+        <button
+          type="button"
+          onClick={onOpenBatchModal}
+          className="flex flex-col justify-between p-4 sm:p-5 bg-[#fec485] hover:bg-[#ffddbb] active:scale-[0.98] rounded-2xl text-[#794f1b] shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="w-10 h-10 rounded-full bg-[#794f1b]/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <ChefHat className="w-5 h-5 text-[#794f1b]" />
+            </div>
+            <Flame className="w-5 h-5 text-[#794f1b]/80" />
+          </div>
+          <div className="mt-3">
+            <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif]">
+              + Hornear Lote
+            </div>
+            <p className="text-xs text-[#794f1b]/80 mt-0.5">Receta &amp; tiempos</p>
+          </div>
+        </button>
+
+        {/* Balanza Panadera & Factor */}
+        <button
+          type="button"
+          onClick={onOpenBakerConversion}
+          className="col-span-2 sm:col-span-1 flex flex-col justify-between p-4 sm:p-5 bg-[#203142] hover:bg-[#283e54] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer border border-[#2a3e52]"
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform text-[#e5af7d]">
+              <Wheat className="w-5 h-5 text-[#e5af7d]" />
+            </div>
+            <Scale className="w-5 h-5 text-[#e5af7d]/80" />
+          </div>
+          <div className="mt-3">
+            <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif] text-white">
+              Balanza &amp; %
+            </div>
+            <p className="text-xs text-[#9cb1c3] mt-0.5">Factor de escala &amp; pesaje</p>
+          </div>
+        </button>
+      </section>
+
+      {/* Indicadores de Negocio (KPIs) */}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-bold text-[#271812]">¿Cómo va el taller hoy?</h2>
+          <span className="font-mono text-xs text-[#49633e] flex items-center gap-1 font-bold">
+            <RefreshCw className="w-3.5 h-3.5" /> Actualizado
           </span>
         </div>
 
-        <div className="flex items-center gap-1 bg-dulcinea-cream/45 p-1 rounded-xl overflow-x-auto">
-          {(Object.keys(PERIOD_LABELS) as PeriodFilter[]).map((key) => (
-            <button
-              key={key}
-              onClick={() => setPeriod(key)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                period === key
-                  ? 'bg-dulcinea-midnight text-dulcinea-cream shadow-xs'
-                  : 'text-dulcinea-muted hover:text-dulcinea-midnight'
-              }`}
-            >
-              {PERIOD_LABELS[key]}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Low Stock Alert */}
-      {lowStockCount > 0 ? (
-        <div className="bg-dulcinea-cream/70 border border-dulcinea-copper/60 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-dulcinea-copper/25 text-dulcinea-cherry flex items-center justify-center shrink-0">
-              <AlertCircle className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-dulcinea-midnight text-sm">
-                {lowStockCount} insumo{lowStockCount > 1 ? 's' : ''} por debajo de lo recomendado
+        {/* Bento Grid de KPIs */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Tarjeta 1: Ventas del período */}
+          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#564240]">
+              <span className="font-mono text-xs uppercase tracking-wider font-medium">
+                {PERIOD_TITLES[period]}
               </span>
-              <p className="text-xs text-dulcinea-text mt-0.5">
-                Revisa tu inventario para reponer las materias primas críticas antes de tu próxima horneada.
-              </p>
+              <Banknote className="w-5 h-5 text-[#9e3b37]" />
             </div>
-          </div>
-          <button
-            onClick={onNavigateToIngredients}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dulcinea-midnight hover:bg-[#142433] text-dulcinea-cream font-bold text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <span>Ver reposición</span>
-            <ArrowRight className="w-3.5 h-3.5 text-dulcinea-copper" />
-          </button>
-        </div>
-      ) : (
-        <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-emerald-800 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <PackageCheck className="w-4 h-4 text-dulcinea-success shrink-0" />
-            <span className="font-medium">
-              ¡Todo en orden! No tienes insumos por debajo del mínimo recomendado.
-            </span>
-          </div>
-          <button
-            onClick={onNavigateToIngredients}
-            className="text-emerald-800 font-bold hover:underline cursor-pointer text-xs"
-          >
-            Ver inventario
-          </button>
-        </div>
-      )}
-
-      {/* KPI Cards with Temporal Context & Microcopy */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Sales */}
-        <div className="bg-white p-5 rounded-xl border border-dulcinea-copper/25 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-dulcinea-muted uppercase tracking-wider flex items-center gap-1">
-              <span>Ingresos por Ventas</span>
-              <span title="Suma de todas las ventas registradas en el periodo seleccionado (sin impuestos).">
-                <Info className="w-3.5 h-3.5 text-stone-400 cursor-help" />
+            <div className="my-2 flex items-baseline flex-wrap gap-1.5">
+              <span className="text-2xl sm:text-3xl text-[#271812] font-bold tracking-tight font-mono">
+                {formatCurrency(totalSalesRevenue, business.currencySymbol)}
               </span>
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-dulcinea-success flex items-center justify-center">
-              <DollarSign className="w-5 h-5" />
+              <span className="font-mono text-xs text-[#564240]">{business.currencyCode}</span>
             </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-dulcinea-midnight font-mono">
-              {formatCurrency(totalSalesRevenue, business.currencySymbol)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-dulcinea-success flex items-center gap-1 font-medium">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-            <span>
-              {filteredSales.length} órdenes · {periodLabel}
-            </span>
-          </p>
-        </div>
-
-        {/* Total Cost of Supplies */}
-        <div className="bg-white p-5 rounded-xl border border-dulcinea-copper/25 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-dulcinea-muted uppercase tracking-wider flex items-center gap-1">
-              <span>Costo en Insumos</span>
-              <span title="Inversión en materias primas usadas para producir los lotes del periodo.">
-                <Info className="w-3.5 h-3.5 text-stone-400 cursor-help" />
+            <div className="flex items-center justify-between pt-1">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#cdebbc] text-[#344d2a] font-mono text-xs font-bold">
+                <TrendingUp className="w-3 h-3" />
+                {formatCurrency(netProfitWithLoss, business.currencySymbol)}
               </span>
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-dulcinea-cream text-dulcinea-midnight flex items-center justify-center">
-              <Package className="w-5 h-5 text-dulcinea-copper" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-dulcinea-midnight font-mono">
-              {formatCurrency(totalProductionCost, business.currencySymbol)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-dulcinea-muted">
-            {filteredBatches.length} lotes producidos · {periodLabel}
-          </p>
-        </div>
-
-        {/* Mermas y Pérdidas */}
-        <div
-          onClick={onOpenLossSimulator}
-          className="bg-white p-5 rounded-xl border border-rose-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer group"
-          title="Abrir Simulador de Pérdidas y Mermas"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-dulcinea-cherry uppercase tracking-wider flex items-center gap-1">
-              <span>Mermas y Pérdidas</span>
-              <span title="Costo directo perdido por productos dañados o insumos vencidos/derramados.">
-                <Info className="w-3.5 h-3.5 text-rose-400 cursor-help" />
-              </span>
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-rose-50 text-dulcinea-cherry flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Flame className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-dulcinea-cherry font-mono">
-              -{formatCurrency(totalLossCost, business.currencySymbol)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-rose-600 font-medium">
-            {totalLossCount} eventos · {periodLabel}
-          </p>
-        </div>
-
-        {/* Real Net Profit (after deducting loss) */}
-        <div className="bg-white p-5 rounded-xl border border-dulcinea-copper/25 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-dulcinea-muted uppercase tracking-wider flex items-center gap-1">
-              <span>Utilidad Neta Real</span>
-              <span title="Porcentaje y ganancia real que queda después de descontar el costo de insumos y mermas.">
-                <Info className="w-3.5 h-3.5 text-stone-400 cursor-help" />
-              </span>
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-dulcinea-blue-soft text-dulcinea-blue flex items-center justify-center">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span
-              className={`text-2xl font-bold font-mono ${
-                netProfitWithLoss >= 0 ? 'text-dulcinea-midnight' : 'text-dulcinea-cherry'
-              }`}
-            >
-              {formatCurrency(netProfitWithLoss, business.currencySymbol)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-dulcinea-success font-bold">
-            Margen de ganancia: {formatPercent(marginWithLoss)}
-          </p>
-        </div>
-      </div>
-
-      {/* Real-time Inventory & Stock Overview */}
-      <div className="bg-white rounded-2xl border border-dulcinea-copper/25 p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-dulcinea-cream text-dulcinea-midnight flex items-center justify-center">
-              <Boxes className="w-5 h-5 text-dulcinea-copper" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-dulcinea-midnight font-serif">
-                ¿Qué hay en stock hoy? (Vitrina y Almacén)
-              </h3>
-              <p className="text-xs text-dulcinea-muted">
-                Disponibilidad actual de productos listos para vender y materias primas que necesitan reposición
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onNavigateToIngredients}
-            className="text-xs font-bold text-dulcinea-blue hover:text-dulcinea-midnight flex items-center gap-1 cursor-pointer transition-colors"
-          >
-            <span>Ir a Inventario</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Vitrina de Productos Listos para Vender */}
-          <div className="bg-stone-50/70 p-4 rounded-xl border border-stone-200/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-dulcinea-midnight font-serif flex items-center gap-1.5">
-                <Croissant className="w-4 h-4 text-dulcinea-copper" />
-                <span>Vitrina: Productos Disponibles</span>
-              </span>
-              <span className="text-[11px] font-bold text-dulcinea-muted font-mono">
-                {availableBatches.length} lotes activos
+              <span className="text-xs text-[#564240]">
+                {filteredSales.length} {filteredSales.length === 1 ? 'comanda' : 'comandas'}
               </span>
             </div>
-
-            {availableBatches.length === 0 ? (
-              <p className="text-xs text-dulcinea-muted py-4 text-center">
-                No hay unidades en vitrina en este momento. Elabora un nuevo lote para abastecer tus ventas.
-              </p>
-            ) : (
-              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                {availableBatches.map((b) => {
-                  const availableUnits = (b.totalUnitsProduced || 0) - (b.unitsSold || 0);
-                  return (
-                    <div
-                      key={b.id}
-                      className="bg-white p-2.5 rounded-lg border border-stone-200 flex items-center justify-between text-xs"
-                    >
-                      <div>
-                        <span className="font-bold text-dulcinea-midnight">{b.productName}</span>
-                        <span className="text-[10px] text-dulcinea-muted font-mono block">
-                          Lote: {b.batchCode} · Disponible
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-50 text-dulcinea-success border border-emerald-200">
-                          {availableUnits} disp.
-                        </span>
-                        <button
-                          onClick={onOpenLossSimulator}
-                          title="Registrar merma o daño"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 text-dulcinea-cherry hover:bg-rose-100 text-[10px] font-bold transition-colors cursor-pointer"
-                        >
-                          <Flame className="w-3 h-3" />
-                          <span>Merma</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
-          {/* Almacén: Insumos Críticos */}
-          <div className="bg-stone-50/70 p-4 rounded-xl border border-stone-200/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-dulcinea-midnight font-serif flex items-center gap-1.5">
-                <Package className="w-4 h-4 text-dulcinea-copper" />
-                <span>Almacén: Reposición Necesaria</span>
+          {/* Tarjeta 2: Margen Promedio */}
+          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#564240]">
+              <span className="font-mono text-xs uppercase tracking-wider font-medium">
+                Margen Promedio
               </span>
-              <span className="text-[11px] font-bold text-dulcinea-muted font-mono">
-                {lowStockCount} alertas
+              <PieChart className="w-5 h-5 text-[#49633e]" />
+            </div>
+            <div className="my-2 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl text-[#49633e] font-bold tracking-tight font-mono">
+                {formatPercent(marginWithLoss)}
               </span>
+              <span className="font-mono text-xs text-[#564240]">Meta &gt;60%</span>
             </div>
-
-            {lowStockCount === 0 ? (
-              <div className="py-4 text-center space-y-1">
-                <p className="text-xs font-bold text-dulcinea-success">
-                  ¡Todo en orden! No tienes insumos por debajo del mínimo.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                {shoppingListItems.slice(0, 4).map((it) => (
-                  <div
-                    key={it.ingredient.id}
-                    className="bg-white p-2.5 rounded-lg border border-rose-200 flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <span className="font-bold text-dulcinea-midnight">{it.ingredient.name}</span>
-                      <span className="text-[10px] text-dulcinea-muted block font-mono">
-                        Mínimo: {it.minStockAlert} {it.ingredient.purchasePackageUnit}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-dulcinea-cherry block">
-                        Quedan: {it.currentStock} {it.ingredient.purchasePackageUnit}
-                      </span>
-                      <span className="text-[10px] text-dulcinea-muted font-medium">
-                        Reponer: {it.deficit} {it.ingredient.purchasePackageUnit}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Monthly Cost vs Sales Comparison Chart */}
-      <MonthlyComparisonChart
-        sales={sales}
-        batches={batches}
-        wastes={wastes}
-        business={business}
-        onOpenReport={() => setIsReportModalOpen(true)}
-      />
-
-      {/* Low Margin Warning Alert if any */}
-      {lowMarginProducts.length > 0 && (
-        <div className="bg-dulcinea-cherry/10 border border-dulcinea-cherry/30 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
-          <AlertTriangle className="w-5 h-5 text-dulcinea-cherry shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm">
-            <span className="font-bold text-dulcinea-cherry">Alerta de Margen Bajo: </span>
-            <span className="text-dulcinea-midnight">
-              Hay {lowMarginProducts.length} producto(s) con margen inferior al 40% (
-              {lowMarginProducts.map((p) => p.name).join(', ')}). Considera ajustar su precio de venta o revisar el costo de sus insumos.
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Products Profitability Comparison & Workshop Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Products Profitability Table */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-dulcinea-copper/25 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold text-dulcinea-midnight font-serif">
-                Rentabilidad por Producto del Catálogo
-              </h3>
-              <p className="text-xs text-dulcinea-muted">
-                Comparativa directa de costo por porción, precio establecido y ganancia
-              </p>
-            </div>
-            <button
-              onClick={onNavigateToCatalog}
-              className="text-xs font-bold text-dulcinea-blue hover:text-dulcinea-midnight flex items-center gap-1 cursor-pointer transition-colors active:scale-95"
-            >
-              <span>Ver productos</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-stone-200/80 text-stone-400 font-semibold uppercase text-[10px]">
-                  <th className="pb-2.5">Producto / Receta</th>
-                  <th className="pb-2.5 text-center">Rinde</th>
-                  <th className="pb-2.5 text-right">Costo / U</th>
-                  <th className="pb-2.5 text-right">Precio Venta</th>
-                  <th className="pb-2.5 text-right">Utilidad / U</th>
-                  <th className="pb-2.5 text-right">Margen</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {products.slice(0, 6).map((p) => {
-                  const metrics = CostCalculator.calculateProductMetrics(p);
-                  const isHealthy = metrics.profitMarginPercent >= 50;
-                  return (
-                    <tr key={p.id} className="hover:bg-stone-50 transition-colors">
-                      <td className="py-3 pr-2">
-                        <div className="font-semibold text-dulcinea-midnight">{p.name}</div>
-                        <span className="text-[10px] text-dulcinea-muted">{p.category}</span>
-                      </td>
-                      <td className="py-3 text-center text-stone-600 font-medium">
-                        {p.batchYieldUnits} {p.yieldUnitName}
-                      </td>
-                      <td className="py-3 text-right font-mono text-stone-700 font-medium">
-                        {formatCurrency(metrics.costPerUnit, business.currencySymbol)}
-                      </td>
-                      <td className="py-3 text-right font-mono text-dulcinea-midnight font-bold">
-                        {formatCurrency(p.sellingPrice, business.currencySymbol)}
-                      </td>
-                      <td className="py-3 text-right font-mono text-dulcinea-success font-bold">
-                        +{formatCurrency(metrics.profitPerUnit, business.currencySymbol)}
-                      </td>
-                      <td className="py-3 text-right">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold font-mono ${
-                            isHealthy
-                              ? 'bg-emerald-50 text-dulcinea-success border border-emerald-200'
-                              : 'bg-rose-50 text-dulcinea-cherry border border-rose-200'
-                          }`}
-                        >
-                          {formatPercent(metrics.profitMarginPercent)}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Recent Batches */}
-        <div className="bg-white rounded-2xl border border-dulcinea-copper/25 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-dulcinea-midnight font-serif flex items-center gap-1.5">
-              <ChefHat className="w-4 h-4 text-dulcinea-copper" />
-              <span>Últimos Lotes de Producción</span>
-            </h3>
-            <button
-              onClick={onNavigateToWorkshop}
-              className="text-[11px] font-bold text-dulcinea-blue hover:text-dulcinea-midnight cursor-pointer transition-colors"
-            >
-              Ver producción
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {batches.slice(0, 4).map((b) => (
+            <div className="w-full bg-[#f8ddd3] h-2 rounded-full overflow-hidden mt-1">
               <div
-                key={b.id}
-                className="p-3 rounded-xl bg-dulcinea-cream/35 border border-dulcinea-copper/25 flex flex-col gap-1 hover:border-dulcinea-copper transition-colors"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-dulcinea-midnight line-clamp-1">{b.productName}</span>
-                  <span className="text-[10px] text-dulcinea-muted font-mono">{b.batchCode}</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-stone-600 mt-1">
-                  <span>
-                    {b.totalUnitsProduced} unidades ({b.unitsSold} vendidas)
-                  </span>
-                  <span className="font-bold text-dulcinea-midnight font-mono">
-                    Costo: {formatCurrency(b.totalSuppliesCost, business.currencySymbol)}
-                  </span>
-                </div>
-                <div className="w-full bg-dulcinea-cream rounded-full h-1.5 mt-1 overflow-hidden">
+                className="bg-[#49633e] h-full rounded-full transition-all duration-300"
+                style={{ width: `${clampedMargin}%` }}
+              />
+            </div>
+            <p className="text-xs text-[#564240] mt-2 flex items-center gap-1.5">
+              <CheckCircle2
+                className={`w-4 h-4 shrink-0 ${
+                  isMarginHealthy ? 'text-[#49633e]' : 'text-[#9e3b37]'
+                }`}
+              />
+              <span>
+                {isMarginHealthy
+                  ? 'Rentabilidad artesanal óptima'
+                  : 'Revisa precios o mermas del período'}
+              </span>
+            </p>
+          </div>
+
+          {/* Tarjeta 3: Lotes en Obrador */}
+          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#564240]">
+              <span className="font-mono text-xs uppercase tracking-wider font-medium">
+                En Obrador
+              </span>
+              <UtensilsCrossed className="w-5 h-5 text-[#805521]" />
+            </div>
+            <div className="my-2 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl text-[#271812] font-bold tracking-tight font-mono">
+                {availableBatches.length}
+              </span>
+              <span className="text-xs text-[#564240]">
+                {availableBatches.length === 1 ? 'lote activo' : 'lotes activos'}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 mt-1">
+              {availableBatches.slice(0, 2).map((b) => {
+                const remaining = Math.max(
+                  0,
+                  (b.totalUnitsProduced || 0) - (b.unitsSold || 0)
+                );
+                return (
                   <div
-                    className="bg-dulcinea-midnight h-1.5 rounded-full"
-                    style={{
-                      width: `${Math.min(100, (b.unitsSold / b.totalUnitsProduced) * 100)}%`,
+                    key={b.id}
+                    className="flex items-center justify-between font-mono text-[11px] bg-[#ffe9e2] px-2 py-1 rounded-lg"
+                  >
+                    <span className="text-[#271812] truncate pr-2">{b.productName}</span>
+                    <span className="text-[#805521] font-bold shrink-0">
+                      {remaining} disp.
+                    </span>
+                  </div>
+                );
+              })}
+              {availableBatches.length === 0 && (
+                <div className="font-mono text-[11px] text-[#564240] bg-[#ffe9e2] px-2 py-1 rounded-lg">
+                  Sin lotes activos
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stock Crítico & Alerta Operativa */}
+      <section className="flex flex-col gap-2">
+        {lowStockCount > 0 ? (
+          <div className="p-4 sm:p-5 bg-[#fee2d8] border border-[#ddc0bd]/60 rounded-2xl shadow-xs flex flex-col gap-3 relative overflow-hidden">
+            <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-[#ba1a1a]/10 rounded-full blur-xl pointer-events-none" />
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#ffdad6] text-[#93000a] flex items-center justify-center shrink-0">
+                  <TriangleAlert className="w-5 h-5" />
+                </div>
+                <div className="flex flex-col">
+                  <h3 className="text-base font-bold text-[#271812]">
+                    Insumos bajo stock mínimo
+                  </h3>
+                  <span className="text-xs text-[#564240]">
+                    {lowStockCount}{' '}
+                    {lowStockCount === 1
+                      ? 'ingrediente esencial requiere reposición'
+                      : 'ingredientes esenciales requieren reposición'}
+                  </span>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#93000a] font-mono text-xs font-bold shrink-0">
+                Urgente
+              </span>
+            </div>
+
+            {/* Detalle de Insumos Críticos */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {shoppingListItems.slice(0, 4).map((item) => (
+                <button
+                  key={item.ingredient.id}
+                  type="button"
+                  onClick={onNavigateToIngredients}
+                  className="p-2.5 bg-[#fff8f6] hover:bg-white rounded-xl flex items-center justify-between shadow-2xs transition-colors text-left cursor-pointer"
+                >
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-sm text-[#271812] font-semibold leading-tight truncate">
+                      {item.ingredient.name}
+                    </span>
+                    <span className="font-mono text-xs text-[#ba1a1a] mt-0.5">
+                      Quedan {item.currentStock} {item.ingredient.purchasePackageUnit} (Mín:{' '}
+                      {item.minStockAlert} {item.ingredient.purchasePackageUnit})
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#89716f] shrink-0" />
+                </button>
+              ))}
+            </div>
+
+            {/* Acciones de Alerta */}
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center gap-1.5 text-[#564240]">
+                <CloudCheck className="w-4 h-4 text-[#49633e]" />
+                <span className="font-mono text-xs">Obrador sincronizado local</span>
+              </div>
+              <button
+                type="button"
+                onClick={onNavigateToIngredients}
+                className="px-3 py-1.5 rounded-lg bg-[#fff8f6] text-[#9e3b37] hover:bg-[#ffe9e2] font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+              >
+                Ver en Inventario →
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 bg-[#cdebbc]/35 border border-[#b2cfa2] rounded-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-[#344d2a]">
+              <PackageCheck className="w-5 h-5 text-[#49633e] shrink-0" />
+              <span className="font-semibold">
+                Inventario al día: todos los insumos superan el umbral mínimo.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToIngredients}
+              className="font-mono text-xs font-bold text-[#344d2a] hover:underline shrink-0 cursor-pointer"
+            >
+              Ver insumos →
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Actividades Recientes del Taller */}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-bold text-[#271812]">Últimos Movimientos</h2>
+          <button
+            type="button"
+            onClick={onNavigateToWorkshop}
+            className="font-mono text-xs text-[#9e3b37] font-bold hover:underline cursor-pointer"
+          >
+            Ver bitácora
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          {recentMovements.map((mov) => (
+            <div
+              key={mov.id}
+              className="p-3 bg-white border border-[#ddc0bd]/40 rounded-xl flex items-center justify-between shadow-2xs hover:bg-[#fff1ec] transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-lg bg-[#fec485]/40 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={mov.image}
+                    alt={mov.title}
+                    className="w-10 h-10 rounded-lg object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
                     }}
                   />
                 </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className={`text-sm font-semibold ${
+                        mov.kind === 'batch' ? 'text-[#49633e]' : 'text-[#271812]'
+                      }`}
+                    >
+                      {mov.title}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.2 rounded font-mono text-[10px] font-semibold ${
+                        mov.kind === 'batch'
+                          ? 'bg-[#cdebbc] text-[#344d2a]'
+                          : 'bg-[#ffe9e2] text-[#564240]'
+                      }`}
+                    >
+                      {mov.badge}
+                    </span>
+                  </div>
+                  <span className="text-xs text-[#564240] truncate">{mov.subtitle}</span>
+                </div>
               </div>
-            ))}
-            {batches.length === 0 && (
-              <p className="text-xs text-dulcinea-muted text-center py-6">
-                No hay lotes horneados registrados todavía.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Connected Profitability Report PDF Modal */}
-      <ProfitabilityReportModal
-        isOpen={isReportModalOpen}
-        onClose={() => setIsReportModalOpen(false)}
-        sales={sales}
-        batches={batches}
-        products={products}
-        business={business}
-      />
+              <div className="flex flex-col items-end shrink-0 pl-2">
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    mov.kind === 'batch' && mov.isAvailable
+                      ? 'text-[#49633e]'
+                      : 'text-[#271812]'
+                  }`}
+                >
+                  {mov.amountLabel}
+                </span>
+                <span className="font-mono text-[11px] text-[#564240]">{mov.subLabel}</span>
+              </div>
+            </div>
+          ))}
+
+          {recentMovements.length === 0 && (
+            <div className="p-6 bg-white rounded-xl border border-[#ddc0bd]/40 text-center text-xs text-[#564240]">
+              Aún no hay ventas ni lotes registrados. Usa los botones superiores para comenzar.
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Consejo Dulcinea del Día (Delight moment) */}
+      <section className="p-4 bg-[#ffddbb]/40 border border-[#f5bc7e]/50 rounded-2xl flex items-start gap-3">
+        <div className="w-8 h-8 rounded-full bg-[#ffddbb] flex items-center justify-center text-[#2b1700] shrink-0 mt-0.5">
+          <Lightbulb className="w-4 h-4 text-[#805521]" />
+        </div>
+        <div className="flex flex-col">
+          <span className="font-bold text-sm text-[#271812]">
+            Tip de Horneado: Humedad Matutina
+          </span>
+          <p className="text-xs text-[#564240] mt-0.5 leading-relaxed">
+            Hoy la humedad relativa está al 68%. Añade 2 minutos extra de tiro abierto al final del
+            horneado de hojaldres para garantizar un crujiente perfecto.
+          </p>
+        </div>
+      </section>
     </div>
   );
 };

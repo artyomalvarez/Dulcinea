@@ -2,7 +2,7 @@ import { Id } from './Id';
 import { Currency } from './Money';
 
 export interface BusinessProfile {
-  readonly id?: Id;
+  readonly id: Id;
   readonly businessName: string;
   readonly tagline: string;
   readonly taxId: string; // RFC / RUT / NIT

@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
 import {
   BusinessProfile,
   Ingredient,
@@ -18,27 +19,158 @@ import { useAppStore } from '../shared/store/useAppStore';
 import { StockService } from '../shared/lib';
 import { Header, ActiveTab } from '../widgets/Header';
 import { Sidebar } from '../widgets/Sidebar';
-import { SettingsModal } from '../widgets/SettingsModal';
-import { ProductList } from '../features/products/components/ProductList';
-import { ProductFormModal } from '../features/products/components/ProductFormModal';
-import { ProductionList, ProductionBatchModal } from '../features/production/components/ProductionList';
-import { SalesList, SaleFormModal } from '../features/sales/components/SalesList';
-import { InvoiceList } from '../features/invoices/components/InvoiceList';
-import { InvoiceModal } from '../features/invoices/components/InvoiceModal';
-import { InvoiceViewer } from '../features/invoices/components/InvoiceViewer';
-import { ProfitabilityCalculatorModal } from '../features/profitability/components/ProfitabilityCalculatorModal';
-import { LossSimulatorModal } from '../features/loss-simulator/components/LossSimulatorModal';
-import {
-  DashboardPage,
-  InventoryPage,
-  FinancesPage,
-} from '../pages';
+import { DulcineaLogoIcon } from '../shared/ui';
+
+// Lazy-loaded pages & modules for optimal bundle splitting
+const DashboardPage = lazy(() =>
+  import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const InventoryPage = lazy(() =>
+  import('../pages/InventoryPage').then((m) => ({ default: m.InventoryPage }))
+);
+const FinancesPage = lazy(() =>
+  import('../pages/FinancesPage').then((m) => ({ default: m.FinancesPage }))
+);
+const ProductList = lazy(() =>
+  import('../features/products/components/ProductList').then((m) => ({ default: m.ProductList }))
+);
+const ProductionList = lazy(() =>
+  import('../features/production/components/ProductionList').then((m) => ({
+    default: m.ProductionList,
+  }))
+);
+const ProductionBatchModal = lazy(() =>
+  import('../features/production/components/ProductionList').then((m) => ({
+    default: m.ProductionBatchModal,
+  }))
+);
+const SalesList = lazy(() =>
+  import('../features/sales/components/SalesList').then((m) => ({ default: m.SalesList }))
+);
+const SaleFormModal = lazy(() =>
+  import('../features/sales/components/SaleFormModal').then((m) => ({ default: m.SaleFormModal }))
+);
+const InvoiceList = lazy(() =>
+  import('../features/invoices/components/InvoiceList').then((m) => ({ default: m.InvoiceList }))
+);
+const InvoiceModal = lazy(() =>
+  import('../features/invoices/components/InvoiceModal').then((m) => ({ default: m.InvoiceModal }))
+);
+const InvoiceViewer = lazy(() =>
+  import('../features/invoices/components/InvoiceViewer').then((m) => ({
+    default: m.InvoiceViewer,
+  }))
+);
+const ProductFormModal = lazy(() =>
+  import('../features/products/components/ProductFormModal').then((m) => ({
+    default: m.ProductFormModal,
+  }))
+);
+const LossSimulatorModal = lazy(() =>
+  import('../features/loss-simulator/components/LossSimulatorModal').then((m) => ({
+    default: m.LossSimulatorModal,
+  }))
+);
+const BakerConversionModal = lazy(() =>
+  import('../features/baker-math/components/BakerConversionModal').then((m) => ({
+    default: m.BakerConversionModal,
+  }))
+);
+const SettingsModal = lazy(() =>
+  import('../widgets/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+
+const TAB_TO_HASH: Record<ActiveTab, string> = {
+  dashboard: '#/inicio',
+  products: '#/productos',
+  inventory: '#/inventario',
+  production: '#/produccion',
+  sales: '#/ventas',
+  finances: '#/finanzas',
+  invoicing: '#/facturacion',
+};
+
+const HASH_TO_TAB: Record<string, ActiveTab> = {
+  '#/inicio': 'dashboard',
+  '#/productos': 'products',
+  '#/inventario': 'inventory',
+  '#/produccion': 'production',
+  '#/ventas': 'sales',
+  '#/finanzas': 'finances',
+  '#/facturacion': 'invoicing',
+};
+
+function getTabFromHash(): ActiveTab {
+  if (typeof window === 'undefined') return 'dashboard';
+  const cleanHash = window.location.hash.split('?')[0] || '';
+  return HASH_TO_TAB[cleanHash] || 'dashboard';
+}
+
+const PageLoader: React.FC = () => (
+  <div className="flex flex-col items-center justify-center py-20 text-[#564240] gap-3">
+    <Loader2 className="w-7 h-7 animate-spin text-[#9e3b37]" />
+    <span className="text-xs font-mono font-medium">Cargando módulo del obrador...</span>
+  </div>
+);
 
 export default function App() {
-  // Navigation
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  // Navigation synced with URL Hash
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(getTabFromHash);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [inventorySubTab, setInventorySubTab] = useState<'existencias' | 'reposicion' | 'movimientos'>('existencias');
   const [financesSubTab, setFinancesSubTab] = useState<'rentabilidad' | 'costos' | 'mermas'>('rentabilidad');
+
+  const navigateToTab = useCallback((tab: ActiveTab) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined') {
+      const targetHash = TAB_TO_HASH[tab];
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !window.location.hash) {
+      window.location.hash = TAB_TO_HASH.dashboard;
+    }
+    const handleHashChange = () => {
+      setActiveTabState(getTabFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Desktop Sidebar Collapsible State
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('dulcinea_sidebar_desktop_open');
+      if (saved !== null) return saved === 'true';
+    }
+    return true;
+  });
+
+  const toggleDesktopSidebar = useCallback(() => {
+    setIsDesktopSidebarOpen((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('dulcinea_sidebar_desktop_open', String(next));
+      }
+      return next;
+    });
+  }, []);
+
+  // Keyboard shortcut Ctrl+B or Cmd+B to toggle desktop sidebar
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleDesktopSidebar();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleDesktopSidebar]);
 
   // Global Zustand Store
   const {
@@ -72,6 +204,7 @@ export default function App() {
 
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
   const [preselectedProductForBatch, setPreselectedProductForBatch] = useState<Product | null>(null);
+  const [targetYieldForBatch, setTargetYieldForBatch] = useState<number | null>(null);
 
   const [isSaleModalOpen, setIsSaleModalOpen] = useState(false);
   const [preselectedProductForSale, setPreselectedProductForSale] = useState<Product | null>(null);
@@ -85,8 +218,21 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<'settings' | 'backup'>('settings');
 
-  const [isCalculatorModalOpen, setIsCalculatorModalOpen] = useState(false);
   const [isLossSimulatorOpen, setIsLossSimulatorOpen] = useState(false);
+
+  // Baker Math & Conversion Modal
+  const [isBakerModalOpen, setIsBakerModalOpen] = useState(false);
+  const [bakerModalProduct, setBakerModalProduct] = useState<Product | null>(null);
+  const [bakerModalMode, setBakerModalMode] = useState<'factor' | 'bakers' | 'units'>('factor');
+
+  const handleOpenBakerConversion = (
+    product?: Product | null,
+    mode: 'factor' | 'bakers' | 'units' = 'factor'
+  ) => {
+    setBakerModalProduct(product || null);
+    setBakerModalMode(mode);
+    setIsBakerModalOpen(true);
+  };
 
   const handleSaveProduct = (prod: Product) => {
     saveProduct(prod);
@@ -115,12 +261,12 @@ export default function App() {
 
   const handleSaveBatch = (batch: ProductionBatch) => {
     saveBatch(batch);
-    toast.success(`Lote ${batch.batchCode} registrado.`);
+    toast.success(`Lote ${batch.batchCode} registrado e insumos descontados.`);
   };
 
   const handleDeleteBatch = (id: string) => {
     deleteBatch(id);
-    toast.info('Lote eliminado.');
+    toast.info('Lote eliminado y stock de insumos restaurado.');
   };
 
   const handleSaveSale = (sale: Sale) => {
@@ -170,11 +316,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-dulcinea-dots text-dulcinea-text flex flex-col font-sans selection:bg-dulcinea-copper/30 selection:text-dulcinea-midnight">
-      <Sidebar
+      {/* Top Navbar: Full-width YouTube style */}
+      <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
         business={business}
         lowStockCount={lowStockCount}
+        onOpenMobileDrawer={() => setIsMobileDrawerOpen((prev) => !prev)}
+        isDesktopSidebarOpen={isDesktopSidebarOpen}
+        onToggleDesktopSidebar={toggleDesktopSidebar}
+        onNavigateToInventory={() => {
+          setInventorySubTab('reposicion');
+          navigateToTab('inventory');
+        }}
         onOpenSettings={() => {
           setSettingsInitialTab('settings');
           setIsSettingsOpen(true);
@@ -185,167 +338,195 @@ export default function App() {
         }}
       />
 
-      <div className="flex-1 flex flex-col md:pl-64 min-w-0">
-        <Header
-          activeTab={activeTab}
-          business={business}
-          lowStockCount={lowStockCount}
-          onNavigateToInventory={() => {
-            setInventorySubTab('reposicion');
-            setActiveTab('inventory');
-          }}
-          onOpenSettings={() => {
-            setSettingsInitialTab('settings');
-            setIsSettingsOpen(true);
-          }}
-          onOpenBackup={() => {
-            setSettingsInitialTab('backup');
-            setIsSettingsOpen(true);
-          }}
-        />
+      {/* Sidebar: Docked directly below top navbar (top-16) */}
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={navigateToTab}
+        business={business}
+        lowStockCount={lowStockCount}
+        productsCount={products.length}
+        isDrawerOpen={isMobileDrawerOpen}
+        onCloseDrawer={() => setIsMobileDrawerOpen(false)}
+        isDesktopOpen={isDesktopSidebarOpen}
+        onToggleDesktopSidebar={toggleDesktopSidebar}
+        onOpenSaleModal={() => {
+          setPreselectedProductForSale(null);
+          setIsSaleModalOpen(true);
+        }}
+        onOpenShoppingList={() => {
+          setInventorySubTab('reposicion');
+          navigateToTab('inventory');
+        }}
+        onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
+        onOpenSettings={() => {
+          setSettingsInitialTab('settings');
+          setIsSettingsOpen(true);
+        }}
+        onOpenBackup={() => {
+          setSettingsInitialTab('backup');
+          setIsSettingsOpen(true);
+        }}
+      />
 
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-          {activeTab === 'dashboard' && (
-            <DashboardPage
-              products={products}
-              batches={batches}
-              sales={sales}
-              ingredients={ingredients}
-              wastes={wastes}
-              business={business}
-              onOpenSaleModal={() => {
-                setPreselectedProductForSale(null);
-                setIsSaleModalOpen(true);
-              }}
-              onOpenBatchModal={() => {
-                setPreselectedProductForBatch(null);
-                setIsBatchModalOpen(true);
-              }}
-              onNavigateToIngredients={() => {
-                setInventorySubTab('reposicion');
-                setActiveTab('inventory');
-              }}
-              onNavigateToCatalog={() => {
-                setActiveTab('products');
-              }}
-              onNavigateToWorkshop={() => {
-                setActiveTab('production');
-              }}
-              onOpenCalculator={() => {
-                setFinancesSubTab('costos');
-                setActiveTab('finances');
-              }}
-              onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
-            />
-          )}
+      {/* Main Content Area: Padded pt-16 for header and dynamic md:pl-52 for sidebar */}
+      <div
+        className={`flex-1 flex flex-col min-w-0 pt-16 transition-[padding] duration-300 ease-in-out ${
+          isDesktopSidebarOpen ? 'md:pl-52 lg:pl-52' : 'md:pl-0'
+        }`}
+      >
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-12">
+          <Suspense fallback={<PageLoader />}>
+            {activeTab === 'dashboard' && (
+              <DashboardPage
+                products={products}
+                batches={batches}
+                sales={sales}
+                ingredients={ingredients}
+                wastes={wastes}
+                business={business}
+                onOpenSaleModal={() => {
+                  setPreselectedProductForSale(null);
+                  setIsSaleModalOpen(true);
+                }}
+                onOpenBatchModal={() => {
+                  setPreselectedProductForBatch(null);
+                  setTargetYieldForBatch(null);
+                  setIsBatchModalOpen(true);
+                }}
+                onNavigateToIngredients={() => {
+                  setInventorySubTab('reposicion');
+                  navigateToTab('inventory');
+                }}
+                onNavigateToCatalog={() => {
+                  navigateToTab('products');
+                }}
+                onNavigateToWorkshop={() => {
+                  navigateToTab('production');
+                }}
+                onOpenCalculator={() => {
+                  setFinancesSubTab('costos');
+                  navigateToTab('finances');
+                }}
+                onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
+                onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
+              />
+            )}
 
-          {activeTab === 'products' && (
-            <ProductList
-              products={products}
-              onOpenCreateModal={() => {
-                setEditingProduct(null);
-                setIsProductModalOpen(true);
-              }}
-              onEditProduct={(product) => {
-                setEditingProduct(product);
-                setIsProductModalOpen(true);
-              }}
-              onDeleteProduct={handleDeleteProduct}
-              onMakeBatch={(product) => {
-                setPreselectedProductForBatch(product);
-                setIsBatchModalOpen(true);
-              }}
-              business={business}
-            />
-          )}
+            {activeTab === 'products' && (
+              <ProductList
+                products={products}
+                onOpenCreateModal={() => {
+                  setEditingProduct(null);
+                  setIsProductModalOpen(true);
+                }}
+                onEditProduct={(product) => {
+                  setEditingProduct(product);
+                  setIsProductModalOpen(true);
+                }}
+                onDeleteProduct={handleDeleteProduct}
+                onMakeBatch={(product) => {
+                  setPreselectedProductForBatch(product);
+                  setTargetYieldForBatch(null);
+                  setIsBatchModalOpen(true);
+                }}
+                onOpenBakerConversion={handleOpenBakerConversion}
+                business={business}
+              />
+            )}
 
-          {activeTab === 'inventory' && (
-            <InventoryPage
-              ingredients={ingredients}
-              batches={batches}
-              wastes={wastes}
-              business={business}
-              initialSubTab={inventorySubTab}
-              onSaveIngredient={handleSaveIngredient}
-              onDeleteIngredient={handleDeleteIngredient}
-              onUpdateIngredientStock={handleUpdateIngredientStock}
-              onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
-            />
-          )}
+            {activeTab === 'inventory' && (
+              <InventoryPage
+                ingredients={ingredients}
+                products={products}
+                batches={batches}
+                wastes={wastes}
+                business={business}
+                initialSubTab={inventorySubTab}
+                onSaveIngredient={handleSaveIngredient}
+                onDeleteIngredient={handleDeleteIngredient}
+                onUpdateIngredientStock={handleUpdateIngredientStock}
+                onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
+              />
+            )}
 
-          {activeTab === 'production' && (
-            <ProductionList
-              batches={batches}
-              products={products}
-              business={business}
-              onSaveBatch={handleSaveBatch}
-              onDeleteBatch={handleDeleteBatch}
-              onOpenSaleModalForProduct={(product) => {
-                setPreselectedProductForSale(product);
-                setIsSaleModalOpen(true);
-              }}
-              onOpenNewModal={() => {
-                setPreselectedProductForBatch(null);
-                setIsBatchModalOpen(true);
-              }}
-            />
-          )}
+            {activeTab === 'production' && (
+              <ProductionList
+                batches={batches}
+                products={products}
+                business={business}
+                onSaveBatch={handleSaveBatch}
+                onDeleteBatch={handleDeleteBatch}
+                onOpenSaleModalForProduct={(product) => {
+                  setPreselectedProductForSale(product);
+                  setIsSaleModalOpen(true);
+                }}
+                onOpenNewModal={() => {
+                  setPreselectedProductForBatch(null);
+                  setTargetYieldForBatch(null);
+                  setIsBatchModalOpen(true);
+                }}
+              />
+            )}
 
-          {activeTab === 'sales' && (
-            <SalesList
-              sales={sales}
-              products={products}
-              batches={batches}
-              business={business}
-              onSaveSale={handleSaveSale}
-              onDeleteSale={handleDeleteSale}
-              onGenerateInvoiceFromSale={(sale) => {
-                setSaleForInvoice(sale);
-                setIsInvoiceModalOpen(true);
-              }}
-              onOpenNewModal={() => {
-                setPreselectedProductForSale(null);
-                setIsSaleModalOpen(true);
-              }}
-            />
-          )}
+            {activeTab === 'sales' && (
+              <SalesList
+                sales={sales}
+                products={products}
+                batches={batches}
+                business={business}
+                onSaveSale={handleSaveSale}
+                onDeleteSale={handleDeleteSale}
+                onGenerateInvoiceFromSale={(sale) => {
+                  setSaleForInvoice(sale);
+                  setIsInvoiceModalOpen(true);
+                }}
+                onOpenNewModal={() => {
+                  setPreselectedProductForSale(null);
+                  setIsSaleModalOpen(true);
+                }}
+              />
+            )}
 
-          {activeTab === 'finances' && (
-            <FinancesPage
-              products={products}
-              batches={batches}
-              sales={sales}
-              wastes={wastes}
-              business={business}
-              initialSubTab={financesSubTab}
-              onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
-              onDeleteWaste={handleDeleteWaste}
-            />
-          )}
+            {activeTab === 'finances' && (
+              <FinancesPage
+                products={products}
+                batches={batches}
+                sales={sales}
+                wastes={wastes}
+                business={business}
+                initialSubTab={financesSubTab}
+                onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
+                onDeleteWaste={handleDeleteWaste}
+              />
+            )}
 
-          {activeTab === 'invoicing' && (
-            <InvoiceList
-              invoices={invoices}
-              business={business}
-              onOpenCreateModal={() => {
-                setSaleForInvoice(null);
-                setIsInvoiceModalOpen(true);
-              }}
-              onViewInvoice={(inv) => {
-                setViewingInvoice(inv);
-                setIsViewerOpen(true);
-              }}
-              onDeleteInvoice={handleDeleteInvoice}
-              onUpdateInvoiceStatus={handleUpdateInvoiceStatus}
-            />
-          )}
+            {activeTab === 'invoicing' && (
+              <InvoiceList
+                invoices={invoices}
+                business={business}
+                onOpenCreateModal={() => {
+                  setSaleForInvoice(null);
+                  setIsInvoiceModalOpen(true);
+                }}
+                onViewInvoice={(inv) => {
+                  setViewingInvoice(inv);
+                  setIsViewerOpen(true);
+                }}
+                onDeleteInvoice={handleDeleteInvoice}
+                onUpdateInvoiceStatus={handleUpdateInvoiceStatus}
+              />
+            )}
+          </Suspense>
         </main>
 
         <footer className="bg-white/90 backdrop-blur-xs border-t border-dulcinea-copper/25 py-4 text-center text-xs text-stone-500 no-print">
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span className="font-semibold text-dulcinea-midnight font-serif">
-              {business.businessName || 'Dulcinea'} &bull; El control de tu taller, desde la receta hasta la ganancia
-            </span>
+            <div className="flex items-center gap-2">
+              <DulcineaLogoIcon size={22} className="rounded-md shadow-2xs" />
+              <span className="font-semibold text-dulcinea-midnight font-serif">
+                {business.businessName || 'Dulcinea'} &bull; Taller de Masas &amp; Obrador
+              </span>
+            </div>
             <span className="font-mono text-[11px] text-stone-500 bg-dulcinea-cream/50 px-3 py-1 rounded-full border border-dulcinea-copper/20">
               Costo Unitario = Insumos ÷ Rendimiento | Utilidad = Venta - Costo
             </span>
@@ -353,95 +534,121 @@ export default function App() {
         </footer>
       </div>
 
-      <ProductFormModal
-        isOpen={isProductModalOpen}
-        onClose={() => {
-          setIsProductModalOpen(false);
-          setEditingProduct(null);
-        }}
-        product={editingProduct}
-        ingredients={ingredients}
-        business={business}
-        onSave={handleSaveProduct}
-      />
+      {/* Lazy-Loaded Modals */}
+      <Suspense fallback={null}>
+        {isProductModalOpen && (
+          <ProductFormModal
+            isOpen={isProductModalOpen}
+            onClose={() => {
+              setIsProductModalOpen(false);
+              setEditingProduct(null);
+            }}
+            product={editingProduct}
+            ingredients={ingredients}
+            business={business}
+            onSave={handleSaveProduct}
+          />
+        )}
 
-      <ProductionBatchModal
-        isOpen={isBatchModalOpen}
-        onClose={() => {
-          setIsBatchModalOpen(false);
-          setPreselectedProductForBatch(null);
-        }}
-        onSaveBatch={handleSaveBatch}
-        products={products}
-        batchesCount={batches.length}
-        business={business}
-        preselectedProduct={preselectedProductForBatch}
-      />
+        {isBatchModalOpen && (
+          <ProductionBatchModal
+            isOpen={isBatchModalOpen}
+            onClose={() => {
+              setIsBatchModalOpen(false);
+              setPreselectedProductForBatch(null);
+              setTargetYieldForBatch(null);
+            }}
+            onSaveBatch={handleSaveBatch}
+            products={products}
+            batchesCount={batches.length}
+            business={business}
+            preselectedProduct={preselectedProductForBatch}
+            initialTargetYield={targetYieldForBatch}
+          />
+        )}
 
-      <SaleFormModal
-        isOpen={isSaleModalOpen}
-        onClose={() => {
-          setIsSaleModalOpen(false);
-          setPreselectedProductForSale(null);
-        }}
-        onSaveSale={handleSaveSale}
-        products={products}
-        salesCount={sales.length}
-        business={business}
-        preselectedProduct={preselectedProductForSale}
-      />
+        {isSaleModalOpen && (
+          <SaleFormModal
+            isOpen={isSaleModalOpen}
+            onClose={() => {
+              setIsSaleModalOpen(false);
+              setPreselectedProductForSale(null);
+            }}
+            onSaveSale={handleSaveSale}
+            products={products}
+            batches={batches}
+            salesCount={sales.length}
+            business={business}
+            preselectedProduct={preselectedProductForSale}
+          />
+        )}
 
-      <InvoiceModal
-        isOpen={isInvoiceModalOpen}
-        onClose={() => {
-          setIsInvoiceModalOpen(false);
-          setSaleForInvoice(null);
-        }}
-        onSaveInvoice={handleSaveInvoice}
-        business={business}
-        products={products}
-        initialSale={saleForInvoice}
-      />
+        {isInvoiceModalOpen && (
+          <InvoiceModal
+            isOpen={isInvoiceModalOpen}
+            onClose={() => {
+              setIsInvoiceModalOpen(false);
+              setSaleForInvoice(null);
+            }}
+            onSaveInvoice={handleSaveInvoice}
+            business={business}
+            products={products}
+            initialSale={saleForInvoice}
+          />
+        )}
 
-      {viewingInvoice && (
-        <InvoiceViewer
-          isOpen={isViewerOpen}
-          onClose={() => setIsViewerOpen(false)}
-          invoice={viewingInvoice}
-          business={business}
-          onUpdateStatus={(st) => handleUpdateInvoiceStatus(viewingInvoice.id, st)}
-        />
-      )}
+        {isViewerOpen && viewingInvoice && (
+          <InvoiceViewer
+            isOpen={isViewerOpen}
+            onClose={() => setIsViewerOpen(false)}
+            invoice={viewingInvoice}
+            business={business}
+            onUpdateStatus={(st) => handleUpdateInvoiceStatus(viewingInvoice.id, st)}
+          />
+        )}
 
-      {isCalculatorModalOpen && (
-        <ProfitabilityCalculatorModal
-          business={business}
-          products={products}
-          isOpen={isCalculatorModalOpen}
-          onClose={() => setIsCalculatorModalOpen(false)}
-          isStandaloneTab={false}
-        />
-      )}
+        {isLossSimulatorOpen && (
+          <LossSimulatorModal
+            isOpen={isLossSimulatorOpen}
+            onClose={() => setIsLossSimulatorOpen(false)}
+            products={products}
+            ingredients={ingredients}
+            wastes={wastes}
+            business={business}
+            onSaveWaste={handleSaveWaste}
+            onDeleteWaste={handleDeleteWaste}
+          />
+        )}
 
-      <LossSimulatorModal
-        isOpen={isLossSimulatorOpen}
-        onClose={() => setIsLossSimulatorOpen(false)}
-        products={products}
-        ingredients={ingredients}
-        wastes={wastes}
-        business={business}
-        onSaveWaste={handleSaveWaste}
-        onDeleteWaste={handleDeleteWaste}
-      />
+        {isBakerModalOpen && (
+          <BakerConversionModal
+            isOpen={isBakerModalOpen}
+            onClose={() => {
+              setIsBakerModalOpen(false);
+              setBakerModalProduct(null);
+            }}
+            products={products}
+            initialProduct={bakerModalProduct}
+            initialMode={bakerModalMode}
+            business={business}
+            onStartBatchWithScaled={(product, targetYield) => {
+              setPreselectedProductForBatch(product);
+              setTargetYieldForBatch(targetYield);
+              setIsBatchModalOpen(true);
+            }}
+          />
+        )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        business={business}
-        onSaveBusiness={handleSaveBusiness}
-        onDataReload={() => {}}
-        initialTab={settingsInitialTab}
-      />
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            business={business}
+            onSaveBusiness={handleSaveBusiness}
+            initialTab={settingsInitialTab}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

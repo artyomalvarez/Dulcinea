@@ -10,6 +10,7 @@ import {
   UnitOfMeasureSchema,
 } from '../../../entities';
 import { formatCurrency, CostCalculator, normalizeCategoryName } from '../../../shared/lib';
+import { useModalA11y } from '../../../shared/ui';
 import { CATEGORY_DEFINITIONS } from './ingredientCategories';
 
 const IngredientFormSchema = z.object({
@@ -87,6 +88,8 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
     }
   }, [isOpen, editingIngredient, reset]);
 
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const purchasePackageQuantity = watch('purchasePackageQuantity') || 0;
@@ -115,8 +118,16 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-dulcinea-copper/30 space-y-4 my-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-dulcinea-copper/30 space-y-4 my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-dulcinea-cream text-dulcinea-midnight flex items-center justify-center">

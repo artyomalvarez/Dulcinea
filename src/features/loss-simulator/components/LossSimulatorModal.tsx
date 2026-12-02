@@ -21,6 +21,7 @@ import {
   CostCalculator,
   calculateIngredientRecipeCost
 } from '../../../shared/lib';
+import { useModalA11y } from '../../../shared/ui';
 
 interface LossSimulatorModalProps {
   isOpen: boolean;
@@ -128,6 +129,8 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
     return Math.round(wastes.reduce((sum, w) => sum + (w.directCostLost || 0), 0) * 100) / 100;
   }, [wastes]);
 
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleRegisterProductLoss = () => {
@@ -173,8 +176,16 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-dulcinea-midnight/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-dulcinea-copper/30 flex flex-col">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-dulcinea-midnight/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-dulcinea-copper/30 flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-gray-100 flex items-start justify-between bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#142433] text-white rounded-t-3xl">
           <div>
