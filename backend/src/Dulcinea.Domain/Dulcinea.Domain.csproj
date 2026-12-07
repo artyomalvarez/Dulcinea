@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Dulcinea.Domain</RootNamespace>
+    <AssemblyName>Dulcinea.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>

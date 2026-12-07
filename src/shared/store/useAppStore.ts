@@ -20,7 +20,12 @@ import {
   INITIAL_WASTES,
 } from '../api/initialData';
 import { storageAdapter } from '../api/localStorage';
-import { applySaleToBatches, revertSaleFromBatches } from '../lib';
+import {
+  applySaleToBatches,
+  revertSaleFromBatches,
+  deductIngredientsForBatch,
+  restoreIngredientsForBatch,
+} from '../lib';
 
 export interface AppStoreState {
   business: BusinessProfile;
@@ -56,6 +61,7 @@ export interface AppStoreState {
   exportBackup: () => string;
   importBackup: (json: string) => boolean;
   resetToDefaults: () => void;
+  clearAllData: () => void;
 }
 
 export const useAppStore = create<AppStoreState>()(
@@ -110,13 +116,27 @@ export const useAppStore = create<AppStoreState>()(
           const batches = exists
             ? state.batches.map((b) => (b.id === newBatch.id ? newBatch : b))
             : [newBatch, ...state.batches];
-          return { batches };
+
+          let ingredients = state.ingredients;
+          if (!exists) {
+            const product = state.products.find((p) => p.id === newBatch.productId);
+            ingredients = deductIngredientsForBatch(newBatch, product, state.ingredients);
+          }
+
+          return { batches, ingredients };
         }),
 
       deleteBatch: (id) =>
-        set((state) => ({
-          batches: state.batches.filter((b) => b.id !== id),
-        })),
+        set((state) => {
+          const batchToDelete = state.batches.find((b) => b.id === id);
+          if (!batchToDelete) return state;
+
+          const product = state.products.find((p) => p.id === batchToDelete.productId);
+          const ingredients = restoreIngredientsForBatch(batchToDelete, product, state.ingredients);
+          const batches = state.batches.filter((b) => b.id !== id);
+
+          return { batches, ingredients };
+        }),
 
       saveSale: (newSale) =>
         set((state) => {
@@ -187,9 +207,27 @@ export const useAppStore = create<AppStoreState>()(
         }),
 
       deleteWaste: (id) =>
-        set((state) => ({
-          wastes: state.wastes.filter((w) => w.id !== id),
-        })),
+        set((state) => {
+          const wasteToDelete = state.wastes.find((w) => w.id === id);
+          if (!wasteToDelete) return state;
+
+          let updatedIngredients = state.ingredients;
+          if (wasteToDelete.type === 'insumo_vencido' && wasteToDelete.itemId) {
+            updatedIngredients = state.ingredients.map((ing) => {
+              if (ing.id === wasteToDelete.itemId) {
+                const current = ing.currentStock ?? 0;
+                const updatedStock = Math.round((current + wasteToDelete.quantity) * 100) / 100;
+                return { ...ing, currentStock: updatedStock };
+              }
+              return ing;
+            });
+          }
+
+          return {
+            wastes: state.wastes.filter((w) => w.id !== id),
+            ingredients: updatedIngredients,
+          };
+        }),
 
       saveBusiness: (profile) => set({ business: profile }),
 
@@ -244,6 +282,16 @@ export const useAppStore = create<AppStoreState>()(
           sales: INITIAL_SALES,
           invoices: INITIAL_INVOICES,
           wastes: INITIAL_WASTES,
+        }),
+
+      clearAllData: () =>
+        set({
+          ingredients: [],
+          products: [],
+          batches: [],
+          sales: [],
+          invoices: [],
+          wastes: [],
         }),
     }),
     {

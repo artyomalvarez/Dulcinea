@@ -12,6 +12,7 @@ import {
   AnalyticsService,
   CostCalculator
 } from '../../shared/lib';
+import { useModalA11y } from '../../shared/ui';
 
 interface ProfitabilityReportModalProps {
   isOpen: boolean;
@@ -50,6 +51,8 @@ export const ProfitabilityReportModal: React.FC<ProfitabilityReportModalProps> =
     return AnalyticsService.calculateProductPerformance(products, sales);
   }, [products, sales]);
 
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handlePrint = () => {
@@ -64,8 +67,16 @@ export const ProfitabilityReportModal: React.FC<ProfitabilityReportModalProps> =
       : 'Consolidado Histórico';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-2 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[95vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-2 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[95vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Top Bar (Hidden during Print) */}
         <div className="px-6 py-3.5 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-3 no-print shrink-0">
           <div className="flex items-center gap-2">

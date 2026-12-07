@@ -21,6 +21,7 @@ import {
   CostCalculator,
   calculateIngredientRecipeCost
 } from '../../../shared/lib';
+import { useModalA11y } from '../../../shared/ui';
 
 interface LossSimulatorModalProps {
   isOpen: boolean;
@@ -128,6 +129,8 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
     return Math.round(wastes.reduce((sum, w) => sum + (w.directCostLost || 0), 0) * 100) / 100;
   }, [wastes]);
 
+  useModalA11y(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleRegisterProductLoss = () => {
@@ -173,10 +176,18 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-dulcinea-midnight/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-dulcinea-copper/30 flex flex-col">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-dulcinea-midnight/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="bg-dc-card rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-dulcinea-copper/30 flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-gray-100 flex items-start justify-between bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#142433] text-white rounded-t-3xl">
+        <div className="p-5 sm:p-6 border-b border-dc-border-soft flex items-start justify-between bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#2B2D26] text-white rounded-t-3xl">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dulcinea-cherry/25 border border-dulcinea-cherry/40 text-xs font-bold text-dulcinea-cream mb-2">
               <ShieldAlert className="w-3.5 h-3.5 text-rose-300" />
@@ -192,7 +203,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+            className="p-2 rounded-2xl bg-dc-card/10 hover:bg-dc-card/20 text-white transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -214,7 +225,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
         )}
 
         {/* Tab Switcher */}
-        <div className="px-6 pt-4 pb-2 border-b border-gray-100 flex items-center gap-2 bg-stone-50/50">
+        <div className="px-6 pt-4 pb-2 border-b border-dc-border-soft flex items-center gap-2 bg-dc-input-alt/50">
           <button
             onClick={() => setActiveTab('producto')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
@@ -259,19 +270,19 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Inputs Column */}
-                <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-4">
+                <div className="bg-dc-input-alt p-4 rounded-2xl border border-stone-200 space-y-4">
                   <h3 className="text-sm font-bold text-dulcinea-midnight font-serif">
                     Parámetros del Producto Afectado
                   </h3>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-dc-accent mb-1">
                       Selecciona la Receta / Producto
                     </label>
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-white font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-dc-card font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
                     >
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -283,7 +294,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="block text-xs font-bold text-dc-accent mb-1">
                         Unidades Dañadas / Rotas
                       </label>
                       <input
@@ -292,18 +303,18 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                         max={selectedProduct.batchYieldUnits * 3}
                         value={damagedUnits}
                         onChange={(e) => setDamagedUnits(Math.max(1, Number(e.target.value)))}
-                        className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-gray-300 bg-white text-center focus:ring-2 focus:ring-dulcinea-cherry focus:outline-none"
+                        className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-gray-300 bg-dc-card text-center focus:ring-2 focus:ring-dulcinea-cherry focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="block text-xs font-bold text-dc-accent mb-1">
                         Causa Principal
                       </label>
                       <select
                         value={productReason}
                         onChange={(e) => setProductReason(e.target.value as WasteReason)}
-                        className="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-300 bg-white font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
+                        className="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-300 bg-dc-card font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
                       >
                         {Object.entries(REASON_LABELS).map(([key, label]) => (
                           <option key={key} value={key}>
@@ -315,7 +326,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-dc-accent mb-1">
                       Nota o Detalle (Opcional)
                     </label>
                     <input
@@ -323,7 +334,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                       placeholder="Ej: Se cayó la bandeja al sacar del horno..."
                       value={productNotes}
                       onChange={(e) => setProductNotes(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-white focus:outline-none"
+                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-dc-card focus:outline-none"
                     />
                   </div>
 
@@ -372,7 +383,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                   </div>
 
                   {/* Profitability Drop Indicator */}
-                  <div className="bg-white p-4 rounded-2xl border border-stone-200 space-y-2">
+                  <div className="bg-dc-card p-4 rounded-2xl border border-stone-200 space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-stone-700">
                       <span>Caída del Margen del Lote:</span>
                       <span className="flex items-center gap-1.5 font-mono">
@@ -435,19 +446,19 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Inputs */}
-                <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-4">
+                <div className="bg-dc-input-alt p-4 rounded-2xl border border-stone-200 space-y-4">
                   <h3 className="text-sm font-bold text-dulcinea-midnight font-serif">
                     Materia Prima Afectada
                   </h3>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-dc-accent mb-1">
                       Insumo de Almacén
                     </label>
                     <select
                       value={selectedIngredientId}
                       onChange={(e) => setSelectedIngredientId(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-white font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-dc-card font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
                     >
                       {ingredients.map((i) => (
                         <option key={i.id} value={i.id}>
@@ -459,7 +470,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="block text-xs font-bold text-dc-accent mb-1">
                         Cantidad Desperdiciada ({selectedIngredient.purchasePackageUnit})
                       </label>
                       <input
@@ -467,18 +478,18 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                         min="1"
                         value={wastedQty}
                         onChange={(e) => setWastedQty(Math.max(1, Number(e.target.value)))}
-                        className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-gray-300 bg-white text-center focus:ring-2 focus:ring-dulcinea-cherry focus:outline-none"
+                        className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-gray-300 bg-dc-card text-center focus:ring-2 focus:ring-dulcinea-cherry focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="block text-xs font-bold text-dc-accent mb-1">
                         Causa
                       </label>
                       <select
                         value={ingredientReason}
                         onChange={(e) => setIngredientReason(e.target.value as WasteReason)}
-                        className="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-300 bg-white font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
+                        className="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-300 bg-dc-card font-medium focus:ring-2 focus:ring-dulcinea-copper focus:outline-none"
                       >
                         {Object.entries(REASON_LABELS).map(([key, label]) => (
                           <option key={key} value={key}>
@@ -490,7 +501,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-dc-accent mb-1">
                       Nota
                     </label>
                     <input
@@ -498,7 +509,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                       placeholder="Ej: Caducó en refrigeración o rotura de envase..."
                       value={ingredientNotes}
                       onChange={(e) => setIngredientNotes(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-white focus:outline-none"
+                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-dc-card focus:outline-none"
                     />
                   </div>
 
@@ -531,7 +542,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="bg-white p-4 rounded-2xl border border-stone-200 text-xs space-y-2">
+                  <div className="bg-dc-card p-4 rounded-2xl border border-stone-200 text-xs space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-stone-500">Stock Actual en Almacén:</span>
                       <span className="font-mono font-bold text-stone-800">
@@ -554,7 +565,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
           {/* TAB 3: PROCESS MERMA */}
           {activeTab === 'proceso' && processProduct && processMermaMetrics && (
             <div className="space-y-6">
-              <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4">
+              <div className="bg-dc-input-alt p-5 rounded-2xl border border-stone-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="text-sm font-bold text-dulcinea-midnight font-serif">
@@ -568,7 +579,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                   <select
                     value={processProductId}
                     onChange={(e) => setProcessProductId(e.target.value)}
-                    className="px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-white font-medium"
+                    className="px-3 py-1.5 text-xs rounded-xl border border-gray-300 bg-dc-card font-medium"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -600,7 +611,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  <div className="bg-white p-3 rounded-xl border border-stone-200">
+                  <div className="bg-dc-card p-3 rounded-xl border border-stone-200">
                     <span className="text-[11px] text-stone-500 block">Costo Teórico Unitario</span>
                     <span className="text-lg font-mono font-bold text-stone-800">
                       {formatCurrency(processMermaMetrics.baseCostPerUnit, business.currencySymbol)}
@@ -632,7 +643,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
           )}
 
           {/* REGISTERED WASTES HISTORY TABLE */}
-          <div className="pt-4 border-t border-gray-100 space-y-3">
+          <div className="pt-4 border-t border-dc-border-soft space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-dulcinea-midnight font-serif flex items-center gap-2">
                 <AlertOctagon className="w-4 h-4 text-dulcinea-cherry" />
@@ -646,7 +657,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
             </div>
 
             {wastes.length === 0 ? (
-              <div className="bg-stone-50 rounded-2xl p-6 text-center text-stone-400 text-xs">
+              <div className="bg-dc-input-alt rounded-2xl p-6 text-center text-stone-400 text-xs">
                 No hay registros de mermas ni productos dañados. ¡Excelente control de calidad!
               </div>
             ) : (
@@ -664,7 +675,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {wastes.map((w) => (
-                      <tr key={w.id} className="hover:bg-stone-50">
+                      <tr key={w.id} className="hover:bg-dc-input-alt">
                         <td className="py-2 px-3 text-stone-500 font-mono">{w.date}</td>
                         <td className="py-2 px-3 font-medium text-stone-800">
                           {w.itemName}
@@ -702,10 +713,10 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-stone-50 border-t border-stone-200 flex justify-end rounded-b-3xl">
+        <div className="p-4 bg-dc-input-alt border-t border-stone-200 flex justify-end rounded-b-3xl">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-dulcinea-midnight text-dulcinea-cream font-bold text-xs sm:text-sm hover:bg-[#142433] transition-all cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-dulcinea-midnight text-dulcinea-cream font-bold text-xs sm:text-sm hover:bg-dc-surface transition-all cursor-pointer"
           >
             Cerrar Simulador
           </button>

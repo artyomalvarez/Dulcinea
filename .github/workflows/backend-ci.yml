@@ -1,0 +1,38 @@
+name: Backend CI (.NET 10 Hexagonal)
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'prueba-yolo'
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore backend solution
+        run: dotnet restore backend/Dulcinea.sln
+
+      - name: Build Release
+        run: dotnet build backend/Dulcinea.sln --no-restore --configuration Release
+
+      - name: Run all backend tests (Unit, Application, Architecture, E2E PostgreSQL)
+        run: dotnet test backend/Dulcinea.sln --no-build --configuration Release --verbosity normal
+
+      - name: Build backend Docker image
+        run: docker build -t dulcinea-api:ci -f backend/Dockerfile backend

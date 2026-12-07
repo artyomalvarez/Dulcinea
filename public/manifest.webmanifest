@@ -1,0 +1,18 @@
+{
+  "name": "Dulcinea - Taller de Masas & Obrador",
+  "short_name": "Dulcinea",
+  "description": "Gestión de recetas, costeo, inventario, producción y facturación para repostería artesanal.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0D",
+  "theme_color": "#590907",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./favicon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
