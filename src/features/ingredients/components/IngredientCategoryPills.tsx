@@ -13,14 +13,14 @@ export const IngredientCategoryPills: React.FC<IngredientCategoryPillsProps> = (
   categoryCounts,
 }) => {
   return (
-    <div className="pt-2 border-t border-[#2D2E27]">
+    <div className="pt-2 border-t border-dc-border">
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
         <button
           onClick={() => onSelectCategory('todos')}
           className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 ${
             selectedCategoryFilter === 'todos'
-              ? 'bg-[#590907] text-[#F4EDE3] shadow-sm'
-              : 'bg-[#1C1C20] hover:bg-[#242429] text-[#D4D5CC] border border-[#2D2E27]'
+              ? 'bg-dc-brand text-dc-ink shadow-sm'
+              : 'bg-dc-elevated hover:bg-dc-hover text-[#D4D5CC] border border-dc-border'
           }`}
         >
           <span>Todos los Insumos</span>
@@ -28,7 +28,7 @@ export const IngredientCategoryPills: React.FC<IngredientCategoryPillsProps> = (
             className={`text-[10px] px-1.5 py-0.5 rounded-full ${
               selectedCategoryFilter === 'todos'
                 ? 'bg-[#E8D2B5] text-[#590907] font-bold'
-                : 'bg-[#26262C] text-[#A5A798]'
+                : 'bg-[#26262C] text-dc-ink-muted'
             }`}
           >
             {categoryCounts['todos'] || 0}
@@ -45,8 +45,8 @@ export const IngredientCategoryPills: React.FC<IngredientCategoryPillsProps> = (
               onClick={() => onSelectCategory(cat.id)}
               className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 ${
                 isSelected
-                  ? 'bg-[#590907] text-[#F4EDE3] shadow-sm'
-                  : 'bg-[#1C1C20] hover:bg-[#242429] text-[#D4D5CC] border border-[#2D2E27]'
+                  ? 'bg-dc-brand text-dc-ink shadow-sm'
+                  : 'bg-dc-elevated hover:bg-dc-hover text-[#D4D5CC] border border-dc-border'
               }`}
             >
               <span>{cat.icon}</span>
@@ -55,7 +55,7 @@ export const IngredientCategoryPills: React.FC<IngredientCategoryPillsProps> = (
                 className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                   isSelected
                     ? 'bg-[#E8D2B5] text-[#590907] font-bold'
-                    : 'bg-[#26262C] text-[#A5A798]'
+                    : 'bg-[#26262C] text-dc-ink-muted'
                 }`}
               >
                 {count}

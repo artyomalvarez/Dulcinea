@@ -107,8 +107,8 @@ function getTabFromHash(): ActiveTab {
 }
 
 const PageLoader: React.FC = () => (
-  <div className="flex flex-col items-center justify-center py-20 text-[#A5A798] gap-3">
-    <Loader2 className="w-7 h-7 animate-spin text-[#E8D2B5]" />
+  <div className="flex flex-col items-center justify-center py-20 text-dc-ink-muted gap-3">
+    <Loader2 className="w-7 h-7 animate-spin text-dc-accent" />
     <span className="text-xs font-mono font-medium">Cargando módulo del obrador...</span>
   </div>
 );
@@ -353,6 +353,11 @@ export default function App() {
           setPreselectedProductForSale(null);
           setIsSaleModalOpen(true);
         }}
+        onOpenBatchModal={() => {
+          setPreselectedProductForBatch(null);
+          setTargetYieldForBatch(null);
+          setIsBatchModalOpen(true);
+        }}
         onOpenShoppingList={() => {
           setInventorySubTab('reposicion');
           navigateToTab('inventory');
@@ -519,15 +524,15 @@ export default function App() {
           </Suspense>
         </main>
 
-        <footer className="bg-[#0E0E11]/90 backdrop-blur-xs border-t border-[#2D2E27] py-4 text-center text-xs text-[#A5A798] no-print">
+        <footer className="bg-dc-surface/90 backdrop-blur-xs border-t border-dc-border py-4 text-center text-xs text-dc-ink-muted no-print">
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <DulcineaLogoIcon size={22} className="rounded-md shadow-2xs" />
-              <span className="font-semibold text-[#E8D2B5] font-serif">
+              <span className="font-semibold text-dc-accent font-serif">
                 {business.businessName || 'Dulcinea'} &bull; Taller de Masas &amp; Obrador
               </span>
             </div>
-            <span className="font-mono text-[11px] text-[#A5A798] bg-[#1C1C20] px-3 py-1 rounded-full border border-[#2D2E27]">
+            <span className="font-mono text-[11px] text-dc-ink-muted bg-dc-elevated px-3 py-1 rounded-full border border-dc-border">
               Costo Unitario = Insumos ÷ Rendimiento | Utilidad = Venta - Costo
             </span>
           </div>

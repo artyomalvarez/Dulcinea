@@ -31,16 +31,16 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const isWarning = variant === 'warning';
 
   const iconBg = isDanger
-    ? 'bg-[#2E1111] text-[#E8D2B5]'
+    ? 'bg-dc-danger-bg text-dc-accent'
     : isWarning
-    ? 'bg-[#1E1C18] text-[#E8D2B5]'
-    : 'bg-[#1E1E23] text-[#E8D2B5]';
+    ? 'bg-dc-warn-bg/60 text-dc-accent'
+    : 'bg-dc-input text-dc-accent';
 
   const confirmBtnStyle = isDanger
-    ? 'bg-[#8E1512] hover:bg-[#590907] text-white'
+    ? 'bg-dc-brand-soft hover:bg-dc-brand text-white'
     : isWarning
     ? 'bg-[#7A542E] hover:bg-[#5C3D1E] text-white'
-    : 'bg-[#590907] hover:bg-[#74120F] text-white';
+    : 'bg-dc-brand hover:bg-dc-brand-hover text-white';
 
   return (
     <div
@@ -52,7 +52,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClick={onCancel}
     >
       <div
-        className="bg-[#141417] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#2D2E27] space-y-4 my-auto animate-in fade-in zoom-in-95 duration-150"
+        className="bg-dc-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-dc-border space-y-4 my-auto animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -69,13 +69,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <div>
               <h3
                 id="confirm-dialog-title"
-                className="text-base sm:text-lg font-bold text-[#F4EDE3] font-serif leading-snug"
+                className="text-base sm:text-lg font-bold text-dc-ink font-serif leading-snug"
               >
                 {title}
               </h3>
               <p
                 id="confirm-dialog-desc"
-                className="text-xs text-[#A5A798] leading-relaxed mt-1.5"
+                className="text-xs text-dc-ink-muted leading-relaxed mt-1.5"
               >
                 {description}
               </p>
@@ -86,17 +86,17 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Cerrar diálogo"
-            className="p-1.5 rounded-xl text-[#A5A798] hover:text-[#F4EDE3] hover:bg-[#1E1E23] transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-xl text-dc-ink-muted hover:text-dc-ink hover:bg-dc-input transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#2D2E27]">
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-dc-border">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl bg-[#141417] hover:bg-[#1F1F24]/80 text-[#F4EDE3] border border-[#2D2E27] text-xs font-bold transition-all cursor-pointer active:scale-95"
+            className="px-4 py-2 rounded-xl bg-dc-card hover:bg-dc-input/80 text-dc-ink border border-dc-border text-xs font-bold transition-all cursor-pointer active:scale-95"
           >
             {cancelLabel}
           </button>

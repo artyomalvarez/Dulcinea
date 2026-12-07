@@ -56,76 +56,76 @@ export const SalesList: React.FC<SalesListProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#141417] p-5 rounded-2xl border border-[#2D2E27] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dc-card p-5 rounded-2xl border border-dc-border shadow-xs">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#F4EDE3] font-serif">
+          <h2 className="text-lg sm:text-xl font-bold text-dc-ink font-serif">
             Ventas y Pedidos
           </h2>
-          <p className="text-xs text-[#A5A798] mt-0.5">
+          <p className="text-xs text-dc-ink-muted mt-0.5">
             Registra tus ventas rápidamente y consulta los ingresos reales de tu taller.
           </p>
         </div>
 
         <button
           onClick={onOpenNewModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#590907] hover:bg-[#74120F] text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#E8D2B5]" />
+          <Plus className="w-4 h-4 text-dc-accent" />
           <span>+ Registrar venta</span>
         </button>
       </div>
 
       {/* Operational Sales KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs">
-          <span className="text-[11px] font-bold text-[#A5A798] uppercase tracking-wider block">
+        <div className="bg-dc-card p-4 rounded-2xl border border-dc-border shadow-xs">
+          <span className="text-[11px] font-bold text-dc-ink-muted uppercase tracking-wider block">
             Operaciones
           </span>
-          <span className="text-xl font-bold font-mono text-[#F4EDE3] mt-1 block">
+          <span className="text-xl font-bold font-mono text-dc-ink mt-1 block">
             {sales.length} ventas
           </span>
         </div>
 
-        <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs">
-          <span className="text-[11px] font-bold text-[#A5A798] uppercase tracking-wider block">
+        <div className="bg-dc-card p-4 rounded-2xl border border-dc-border shadow-xs">
+          <span className="text-[11px] font-bold text-dc-ink-muted uppercase tracking-wider block">
             Ingresos Totales
           </span>
-          <span className="text-xl font-bold font-mono text-[#F4EDE3] mt-1 block">
+          <span className="text-xl font-bold font-mono text-dc-ink mt-1 block">
             {formatCurrency(totalRevenue, business.currencySymbol)}
           </span>
         </div>
 
-        <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs">
-          <span className="text-[11px] font-bold text-[#A5A798] uppercase tracking-wider block">
+        <div className="bg-dc-card p-4 rounded-2xl border border-dc-border shadow-xs">
+          <span className="text-[11px] font-bold text-dc-ink-muted uppercase tracking-wider block">
             Ticket Promedio
           </span>
-          <span className="text-xl font-bold font-mono text-[#E8D2B5] mt-1 block">
+          <span className="text-xl font-bold font-mono text-dc-accent mt-1 block">
             {formatCurrency(averageTicket, business.currencySymbol)}
           </span>
         </div>
 
-        <div className="bg-[#141417] p-4 rounded-2xl border border-[#E1E4D8] shadow-xs">
-          <span className="text-[11px] font-bold text-[#9FBE95] uppercase tracking-wider block">
+        <div className="bg-dc-card p-4 rounded-2xl border border-[#E1E4D8] shadow-xs">
+          <span className="text-[11px] font-bold text-dc-ok-icon uppercase tracking-wider block">
             Ganancia Neta
           </span>
-          <span className="text-xl font-bold font-mono text-[#9FBE95] mt-1 block">
+          <span className="text-xl font-bold font-mono text-dc-ok-icon mt-1 block">
             +{formatCurrency(totalNetProfit, business.currencySymbol)}
           </span>
         </div>
       </div>
 
-      <div className="bg-[#141417] p-3.5 rounded-2xl border border-[#2D2E27] shadow-xs flex items-center justify-between">
+      <div className="bg-dc-card p-3.5 rounded-2xl border border-dc-border shadow-xs flex items-center justify-between">
         <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-[#8E9082]" />
+          <Search className="w-4 h-4 absolute left-3 top-3 text-dc-ink-subtle" />
           <input
             type="text"
             placeholder="Buscar por cliente, folio o producto..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[#2D2E27] bg-[#141417] text-[#F4EDE3] placeholder:text-[#8E9082] focus:outline-none focus:ring-2 focus:ring-[#590907]/20 focus:border-[#590907]"
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-dc-border bg-dc-card text-dc-ink placeholder:text-dc-ink-subtle focus:outline-none focus:ring-2 focus:ring-dc-brand/20 focus:border-dc-danger-border"
           />
         </div>
-        <span className="text-xs text-[#A5A798] hidden sm:block">
+        <span className="text-xs text-dc-ink-muted hidden sm:block">
           {filteredSales.length} venta(s) encontradas
         </span>
       </div>

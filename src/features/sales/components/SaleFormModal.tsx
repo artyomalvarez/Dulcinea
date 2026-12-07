@@ -209,25 +209,25 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-[#141417] rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-[#2D2E27] space-y-4 my-auto max-h-[95vh] overflow-y-auto"
+        className="bg-dc-card rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-dc-border space-y-4 my-auto max-h-[95vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#2D2E27]">
+        <div className="flex items-center justify-between pb-3 border-b border-dc-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#1E1E23] text-[#E8D2B5] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-dc-input text-dc-accent flex items-center justify-center shadow-xs">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#F4EDE3] tracking-tight">
+                <h3 className="text-lg font-black text-dc-ink tracking-tight">
                   Comanda #{String(salesCount + 1).padStart(4, '0')}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-[#1F1F24]/80 text-[#D4B896] text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-dc-input/80 text-dc-accent-ochre text-[10px] font-bold">
                   Pendiente Cobro
                 </span>
               </div>
-              <p className="text-xs text-[#A5A798] font-mono">
+              <p className="text-xs text-dc-ink-muted font-mono">
                 Turno de Obrador &bull; Vitrina Principal
               </p>
             </div>
@@ -235,23 +235,23 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#A5A798] hover:text-[#F29B99] hover:bg-[#1E1E23] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-dc-ink-muted hover:text-dc-danger-text hover:bg-dc-input transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Control Superior: Tipo de Comanda y Cliente */}
-        <div className="flex flex-col bg-[#141417] rounded-2xl p-3 sm:p-4 border border-[#2D2E27] shadow-xs gap-3">
+        <div className="flex flex-col bg-dc-card rounded-2xl p-3 sm:p-4 border border-dc-border shadow-xs gap-3">
           {/* Toggle Mostrador vs Encargo */}
-          <div className="grid grid-cols-2 p-1 bg-[#1C1C20] rounded-xl gap-1">
+          <div className="grid grid-cols-2 p-1 bg-dc-elevated rounded-xl gap-1">
             <button
               type="button"
               onClick={() => setOrderType('counter')}
               className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 orderType === 'counter'
-                  ? 'bg-[#141417] text-[#E8D2B5] shadow-xs'
-                  : 'text-[#A5A798] hover:text-[#F4EDE3]'
+                  ? 'bg-dc-card text-dc-accent shadow-xs'
+                  : 'text-dc-ink-muted hover:text-dc-ink'
               }`}
             >
               <Store className="w-4 h-4" />
@@ -262,8 +262,8 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               onClick={() => setOrderType('order')}
               className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 orderType === 'order'
-                  ? 'bg-[#141417] text-[#E8D2B5] shadow-xs'
-                  : 'text-[#A5A798] hover:text-[#F4EDE3]'
+                  ? 'bg-dc-card text-dc-accent shadow-xs'
+                  : 'text-dc-ink-muted hover:text-dc-ink'
               }`}
             >
               <Calendar className="w-4 h-4" />
@@ -272,15 +272,15 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
           </div>
 
           {/* Asignación Rápida de Cliente */}
-          <div className="flex flex-col gap-2 p-2.5 bg-[#141417] rounded-xl border border-[#2D2E27]">
+          <div className="flex flex-col gap-2 p-2.5 bg-dc-card rounded-xl border border-dc-border">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#1E1E23] flex items-center justify-center text-[#E8D2B5]">
+                <div className="w-8 h-8 rounded-full bg-dc-input flex items-center justify-center text-dc-accent">
                   <User className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#F4EDE3]">{customerName}</p>
-                  <p className="text-[10px] text-[#A5A798]">
+                  <p className="text-xs font-bold text-dc-ink">{customerName}</p>
+                  <p className="text-[10px] text-dc-ink-muted">
                     {customerPhone ? `Tel: ${customerPhone}` : 'Venta rápida anónima'}
                   </p>
                 </div>
@@ -289,27 +289,27 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCustomerEdit(!showCustomerEdit)}
-                className="px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2D2E27] text-[#E8D2B5] text-xs font-semibold hover:bg-[#1C1C20] transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-dc-card border border-dc-border text-dc-accent text-xs font-semibold hover:bg-dc-elevated transition-colors cursor-pointer"
               >
                 {showCustomerEdit ? 'Listo' : 'Editar cliente'}
               </button>
             </div>
 
             {showCustomerEdit && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#2D2E27]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-dc-border">
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Nombre del cliente..."
-                  className="px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2D2E27] text-xs text-[#F4EDE3] outline-hidden"
+                  className="px-3 py-1.5 rounded-lg bg-dc-card border border-dc-border text-xs text-dc-ink outline-hidden"
                 />
                 <input
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Teléfono / WhatsApp (opcional)..."
-                  className="px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2D2E27] text-xs text-[#F4EDE3] outline-hidden"
+                  className="px-3 py-1.5 rounded-lg bg-dc-card border border-dc-border text-xs text-dc-ink outline-hidden"
                 />
               </div>
             )}
@@ -319,24 +319,24 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
         {/* Vitrina del Obrador: Buscador y Filtros */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-black text-[#F4EDE3] flex items-center gap-1.5">
+            <h4 className="text-sm font-black text-dc-ink flex items-center gap-1.5">
               <span>Vitrina del Obrador</span>
               <span className="w-2 h-2 rounded-full bg-[#6C855E]" />
             </h4>
-            <span className="text-[11px] text-[#A5A798]">
+            <span className="text-[11px] text-dc-ink-muted">
               {products.length} delicias disponibles
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex-1 flex items-center bg-[#141417] px-3 py-2 rounded-xl border border-[#2D2E27] shadow-xs">
-              <Search className="w-4 h-4 text-[#8E9082] mr-2 shrink-0" />
+            <div className="flex-1 flex items-center bg-dc-card px-3 py-2 rounded-xl border border-dc-border shadow-xs">
+              <Search className="w-4 h-4 text-dc-ink-subtle mr-2 shrink-0" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por masa, tarta o código..."
-                className="w-full bg-transparent border-none outline-hidden text-xs text-[#F4EDE3] placeholder:text-[#8E9082]"
+                className="w-full bg-transparent border-none outline-hidden text-xs text-dc-ink placeholder:text-dc-ink-subtle"
               />
             </div>
           </div>
@@ -350,8 +350,8 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#590907] text-white shadow-xs'
-                    : 'bg-[#141417] text-[#A5A798] hover:text-[#F4EDE3] border border-[#2D2E27]'
+                    ? 'bg-dc-brand text-white shadow-xs'
+                    : 'bg-dc-card text-dc-ink-muted hover:text-dc-ink border border-dc-border'
                 }`}
               >
                 {cat === 'todas' ? 'Todas' : cat}
@@ -374,7 +374,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
             return (
               <div
                 key={prod.id}
-                className="flex flex-col p-3 bg-[#141417] rounded-2xl border border-[#2D2E27] shadow-xs gap-2"
+                className="flex flex-col p-3 bg-dc-card rounded-2xl border border-dc-border shadow-xs gap-2"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -387,32 +387,32 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
                       }}
                     />
                     <div className="truncate">
-                      <h5 className="text-xs sm:text-sm font-bold text-[#F4EDE3] truncate">
+                      <h5 className="text-xs sm:text-sm font-bold text-dc-ink truncate">
                         {prod.name}
                       </h5>
-                      <p className="text-xs font-black text-[#E8D2B5] font-mono">
+                      <p className="text-xs font-black text-dc-accent font-mono">
                         {formatCurrency(prod.sellingPrice, business.currencySymbol)}
                       </p>
                     </div>
                   </div>
 
                   {/* Stepper Táctil */}
-                  <div className="flex items-center bg-[#141417] rounded-xl p-1 border border-[#2D2E27] gap-1 shrink-0">
+                  <div className="flex items-center bg-dc-card rounded-xl p-1 border border-dc-border gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleUpdateQty(prod.id, -1)}
                       disabled={currentQty === 0}
-                      className="w-7 h-7 rounded-lg bg-[#141417] flex items-center justify-center text-[#F4EDE3] shadow-xs active:scale-95 disabled:opacity-40 cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-dc-card flex items-center justify-center text-dc-ink shadow-xs active:scale-95 disabled:opacity-40 cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-6 text-center text-xs font-bold font-mono text-[#F4EDE3]">
+                    <span className="w-6 text-center text-xs font-bold font-mono text-dc-ink">
                       {currentQty}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleUpdateQty(prod.id, 1)}
-                      className="w-7 h-7 rounded-lg bg-[#590907] text-white flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-dc-brand text-white flex items-center justify-center shadow-xs active:scale-95 transition-transform cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -425,13 +425,13 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
                     {prodBatches.slice(0, 2).map((b) => (
                       <span
                         key={b.id}
-                        className="px-2 py-0.5 rounded-md bg-[#1C1C20] text-[#E8D2B5] font-mono border border-[#2D2E27]"
+                        className="px-2 py-0.5 rounded-md bg-dc-elevated text-dc-accent font-mono border border-dc-border"
                       >
                         <strong>{b.batchCode}:</strong> {b.totalUnitsProduced - b.unitsSold} uds disp.
                       </span>
                     ))}
                     {totalStock > 0 && (
-                      <span className="text-[#9FBE95] font-semibold flex items-center gap-1 ml-auto">
+                      <span className="text-dc-ok-icon font-semibold flex items-center gap-1 ml-auto">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6C855E]" />
                         {totalStock} en mostrador
                       </span>
@@ -445,12 +445,12 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
 
         {/* Detalle de Comanda Actual & FIFO Multi-Lote */}
         {saleItems.length > 0 && (
-          <div className="flex flex-col bg-[#141417] rounded-2xl p-3.5 border border-[#2D2E27] shadow-xs gap-2.5">
-            <div className="flex items-center justify-between pb-1 border-b border-[#2D2E27]">
-              <h4 className="text-xs font-bold text-[#F4EDE3]">
+          <div className="flex flex-col bg-dc-card rounded-2xl p-3.5 border border-dc-border shadow-xs gap-2.5">
+            <div className="flex items-center justify-between pb-1 border-b border-dc-border">
+              <h4 className="text-xs font-bold text-dc-ink">
                 Detalle de Comanda Actual
               </h4>
-              <span className="text-[10px] text-[#A5A798] font-mono">
+              <span className="text-[10px] text-dc-ink-muted font-mono">
                 {saleItems.length} items ({totalUnits} uds)
               </span>
             </div>
@@ -461,32 +461,32 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
                 return (
                   <div
                     key={item.productId}
-                    className="p-2.5 bg-[#141417] rounded-xl border border-[#2D2E27] space-y-1.5"
+                    className="p-2.5 bg-dc-card rounded-xl border border-dc-border space-y-1.5"
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="text-xs font-bold text-[#F4EDE3]">
+                        <p className="text-xs font-bold text-dc-ink">
                           {item.productName}{' '}
-                          <span className="text-[#E8D2B5] font-mono font-bold">
+                          <span className="text-dc-accent font-mono font-bold">
                             &times; {item.quantity}
                           </span>
                         </p>
-                        <p className="text-[10px] text-[#A5A798]">
+                        <p className="text-[10px] text-dc-ink-muted">
                           Unitario: {formatCurrency(item.unitPrice, business.currencySymbol)}
                         </p>
                       </div>
-                      <p className="text-xs font-black text-[#F4EDE3] font-mono">
+                      <p className="text-xs font-black text-dc-ink font-mono">
                         {formatCurrency(item.totalPrice, business.currencySymbol)}
                       </p>
                     </div>
 
                     {/* FIFO banner if multiple batches */}
                     {prodBatches.length > 1 && item.quantity > 1 && prodBatches[0] && (
-                      <div className="p-2 rounded-lg bg-[#1C1C20] text-[10px] font-mono space-y-0.5 border border-[#2D2E27]">
-                        <span className="text-[#E8D2B5] font-bold flex items-center gap-1">
+                      <div className="p-2 rounded-lg bg-dc-elevated text-[10px] font-mono space-y-0.5 border border-dc-border">
+                        <span className="text-dc-accent font-bold flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Asignación FIFO Automática de Lotes
                         </span>
-                        <div className="text-[#A5A798]">
+                        <div className="text-dc-ink-muted">
                           &bull; Lote #{prodBatches[0].batchCode}: horneado {prodBatches[0].date}
                         </div>
                       </div>
@@ -499,18 +499,18 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
         )}
 
         {/* Métodos de Pago y Totales */}
-        <div className="flex flex-col bg-[#141417] rounded-2xl p-4 border border-[#2D2E27] shadow-xs gap-3">
+        <div className="flex flex-col bg-dc-card rounded-2xl p-4 border border-dc-border shadow-xs gap-3">
           <div className="flex justify-between items-baseline">
             <div>
-              <span className="text-[10px] uppercase font-bold text-[#A5A798] tracking-wider block">
+              <span className="text-[10px] uppercase font-bold text-dc-ink-muted tracking-wider block">
                 Total a Cobrar
               </span>
-              <span className="text-2xl font-black text-[#E8D2B5] font-mono">
+              <span className="text-2xl font-black text-dc-accent font-mono">
                 {formatCurrency(totalAmount, business.currencySymbol)}
               </span>
             </div>
             {taxRate > 0 && (
-              <span className="text-[10px] text-[#9FBE95] bg-[#1B261C]/70 px-2 py-0.5 rounded-md font-bold">
+              <span className="text-[10px] text-dc-ok-icon bg-dc-ok-bg/70 px-2 py-0.5 rounded-md font-bold">
                 Impuesto Inc. ({taxRate}%)
               </span>
             )}
@@ -523,8 +523,8 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               onClick={() => setPaymentMethod('Efectivo')}
               className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer ${
                 paymentMethod === 'Efectivo'
-                  ? 'bg-[#590907] text-white border-[#590907] shadow-xs'
-                  : 'bg-[#141417] text-[#A5A798] border-[#2D2E27] hover:bg-[#1C1C20]'
+                  ? 'bg-dc-brand text-white border-dc-danger-border shadow-xs'
+                  : 'bg-dc-card text-dc-ink-muted border-dc-border hover:bg-dc-elevated'
               }`}
             >
               <Banknote className="w-5 h-5 mb-0.5" />
@@ -536,8 +536,8 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               onClick={() => setPaymentMethod('Tarjeta')}
               className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer ${
                 paymentMethod === 'Tarjeta'
-                  ? 'bg-[#590907] text-white border-[#590907] shadow-xs'
-                  : 'bg-[#141417] text-[#A5A798] border-[#2D2E27] hover:bg-[#1C1C20]'
+                  ? 'bg-dc-brand text-white border-dc-danger-border shadow-xs'
+                  : 'bg-dc-card text-dc-ink-muted border-dc-border hover:bg-dc-elevated'
               }`}
             >
               <CreditCard className="w-5 h-5 mb-0.5" />
@@ -549,8 +549,8 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               onClick={() => setPaymentMethod('Transferencia')}
               className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer ${
                 paymentMethod === 'Transferencia'
-                  ? 'bg-[#590907] text-white border-[#590907] shadow-xs'
-                  : 'bg-[#141417] text-[#A5A798] border-[#2D2E27] hover:bg-[#1C1C20]'
+                  ? 'bg-dc-brand text-white border-dc-danger-border shadow-xs'
+                  : 'bg-dc-card text-dc-ink-muted border-dc-border hover:bg-dc-elevated'
               }`}
             >
               <Smartphone className="w-5 h-5 mb-0.5" />
@@ -560,20 +560,20 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
 
           {/* Si es efectivo: cálculo de cambio */}
           {paymentMethod === 'Efectivo' && (
-            <div className="flex items-center justify-between p-2.5 bg-[#141417] rounded-xl border border-[#2D2E27] gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-[#A5A798]">
+            <div className="flex items-center justify-between p-2.5 bg-dc-card rounded-xl border border-dc-border gap-2">
+              <div className="flex items-center gap-1.5 text-xs text-dc-ink-muted">
                 <span>Paga con:</span>
                 <input
                   type="number"
                   placeholder="0"
                   value={cashTendered || ''}
                   onChange={(e) => setCashTendered(Number(e.target.value))}
-                  className="w-24 px-2 py-1 bg-[#141417] border border-[#2D2E27] rounded-lg text-xs font-mono font-bold text-[#F4EDE3] outline-hidden"
+                  className="w-24 px-2 py-1 bg-dc-card border border-dc-border rounded-lg text-xs font-mono font-bold text-dc-ink outline-hidden"
                 />
               </div>
               <div className="text-right">
-                <span className="text-[10px] text-[#A5A798] block">Cambio:</span>
-                <span className="text-xs font-mono font-bold text-[#9FBE95]">
+                <span className="text-[10px] text-dc-ink-muted block">Cambio:</span>
+                <span className="text-xs font-mono font-bold text-dc-ok-icon">
                   {formatCurrency(changeAmount, business.currencySymbol)}
                 </span>
               </div>
@@ -586,7 +586,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
           type="button"
           onClick={handleConfirm}
           disabled={saleItems.length === 0 || isSubmitting}
-          className="w-full h-12 rounded-2xl bg-[#590907] hover:bg-[#74120F] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
+          className="w-full h-12 rounded-2xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting ? (
             <span>Registrando venta...</span>

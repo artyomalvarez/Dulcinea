@@ -141,18 +141,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-[#141417] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-[#2D2E27] my-auto max-h-[92vh] overflow-y-auto space-y-5"
+        className="bg-dc-card rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-dc-border my-auto max-h-[92vh] overflow-y-auto space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#2D2E27]">
+        <div className="flex items-center justify-between pb-3 border-b border-dc-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#1E1E23] text-[#E8D2B5] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-dc-input text-dc-accent flex items-center justify-center">
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#F4EDE3] font-serif">Configuración y Datos</h3>
-              <p className="text-xs text-[#A5A798]">
+              <h3 className="text-lg font-bold text-dc-ink font-serif">Configuración y Datos</h3>
+              <p className="text-xs text-dc-ink-muted">
                 Personaliza la información de tu negocio, moneda, impuestos y respalda tu información
               </p>
             </div>
@@ -161,21 +161,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar configuración"
-            className="text-[#A5A798] hover:text-[#E8D2B5] hover:bg-[#1E1E23] p-1.5 rounded-xl transition-colors cursor-pointer"
+            className="text-dc-ink-muted hover:text-dc-accent hover:bg-dc-input p-1.5 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab switch */}
-        <div className="flex space-x-2 border-b border-[#2D2E27] pb-2.5">
+        <div className="flex space-x-2 border-b border-dc-border pb-2.5">
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
             className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-[#590907] text-white shadow-xs'
-                : 'text-[#A5A798] hover:bg-[#1F1F24]/80'
+                ? 'bg-dc-brand text-white shadow-xs'
+                : 'text-dc-ink-muted hover:bg-dc-input/80'
             }`}
           >
             Datos del Negocio y Moneda
@@ -185,8 +185,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={() => setActiveTab('backup')}
             className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'backup'
-                ? 'bg-[#590907] text-white shadow-xs'
-                : 'text-[#A5A798] hover:bg-[#1F1F24]/80'
+                ? 'bg-dc-brand text-white shadow-xs'
+                : 'text-dc-ink-muted hover:bg-dc-input/80'
             }`}
           >
             <DatabaseBackup className="w-3.5 h-3.5" />
@@ -198,40 +198,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {activeTab === 'settings' && (
           <form onSubmit={handleSave} className="space-y-4 text-xs">
             {/* Live Brand Preview Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#fef3f0] border border-[#2D2E27] flex items-center justify-between shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-[#fef3f0] border border-dc-border flex items-center justify-between shadow-xs">
               <DulcineaBrand iconSize={40} showSubtitle={true} currencyCode={currencyCode} />
-              <span className="hidden sm:inline-block text-[10px] font-mono font-semibold text-[#E8D2B5] bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2D2E27]">
+              <span className="hidden sm:inline-block text-[10px] font-mono font-semibold text-dc-accent bg-dc-card px-2.5 py-1 rounded-lg border border-dc-border">
                 Identidad de Marca
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Nombre de la Repostería *</label>
+                <label className="block font-bold text-dc-accent mb-1">Nombre de la Repostería *</label>
                 <input
                   type="text"
                   required
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500 font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Eslogan o Subtítulo</label>
+                <label className="block font-bold text-dc-accent mb-1">Eslogan o Subtítulo</label>
                 <input
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
                   placeholder="Pastelería fina y bocadillos artesanales"
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">
+                <label className="block font-bold text-dc-accent mb-1">
                   NIT / Identificación Fiscal *
                 </label>
                 <input
@@ -240,30 +240,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={taxId}
                   onChange={(e) => setTaxId(e.target.value)}
                   placeholder="Ej: 901.452.389-1"
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500 font-mono font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500 font-mono font-bold"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Símbolo de Moneda *</label>
+                <label className="block font-bold text-dc-accent mb-1">Símbolo de Moneda *</label>
                 <input
                   type="text"
                   required
                   value={currencySymbol}
                   onChange={(e) => setCurrencySymbol(e.target.value)}
                   placeholder="$, €, COP"
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500 font-bold text-center"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500 font-bold text-center"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Código de Moneda</label>
+                <label className="block font-bold text-dc-accent mb-1">Código de Moneda</label>
                 <input
                   type="text"
                   value={currencyCode}
                   onChange={(e) => setCurrencyCode(e.target.value)}
                   placeholder="COP, USD, EUR"
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500 font-mono text-center"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500 font-mono text-center"
                 />
               </div>
             </div>
@@ -276,7 +276,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={taxName}
                   onChange={(e) => setTaxName(e.target.value)}
                   placeholder="IVA, IGV, ITBIS"
-                  className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-[#141417] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-dc-card focus:outline-none focus:border-amber-500"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max="100"
                   value={defaultTaxRate}
                   onChange={(e) => setDefaultTaxRate(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-[#141417] font-mono font-bold focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-dc-card font-mono font-bold focus:outline-none focus:border-amber-500"
                 />
                 <span className="text-[10px] text-amber-800 mt-0.5 block">Usa 0% si tus postres están exentos</span>
               </div>
@@ -296,81 +296,81 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Titular / Chef Repostero</label>
+                <label className="block font-bold text-dc-accent mb-1">Titular / Chef Repostero</label>
                 <input
                   type="text"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Teléfono / WhatsApp</label>
+                <label className="block font-bold text-dc-accent mb-1">Teléfono / WhatsApp</label>
                 <input
                   type="tel"
                   placeholder="+57 300 123 4567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Correo Electrónico</label>
+                <label className="block font-bold text-dc-accent mb-1">Correo Electrónico</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Dirección del Taller / Local</label>
+                <label className="block font-bold text-dc-accent mb-1">Dirección del Taller / Local</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#E8D2B5] mb-1">Ciudad / Código Postal</label>
+                <label className="block font-bold text-dc-accent mb-1">Ciudad / Código Postal</label>
                 <input
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-bold text-[#E8D2B5] mb-1">Mensaje al Pie de Facturas</label>
+              <label className="block font-bold text-dc-accent mb-1">Mensaje al Pie de Facturas</label>
               <input
                 type="text"
                 value={invoiceFooterMessage}
                 onChange={(e) => setInvoiceFooterMessage(e.target.value)}
                 placeholder="¡Gracias por permitirnos endulzar sus mejores momentos!"
-                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl border border-dc-border focus:outline-none focus:border-amber-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#2D2E27]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-dc-border">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] text-[#F4EDE3] hover:bg-[#1F1F24]/70 font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-dc-border bg-dc-card text-dc-ink hover:bg-dc-input/70 font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-[#590907] hover:bg-[#74120F] text-white font-bold shadow-sm cursor-pointer transition-all active:scale-95"
+                className="px-5 py-2 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold shadow-sm cursor-pointer transition-all active:scale-95"
               >
                 Guardar Ajustes
               </button>
@@ -382,12 +382,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {activeTab === 'backup' && (
           <div className="space-y-4 text-xs">
             {/* Export */}
-            <div className="p-4 bg-[#141417] rounded-2xl border border-[#2D2E27] space-y-2 shadow-2xs">
-              <h4 className="font-bold text-[#F4EDE3] text-sm flex items-center gap-1.5">
-                <Download className="w-4 h-4 text-[#E8D2B5]" />
+            <div className="p-4 bg-dc-card rounded-2xl border border-dc-border space-y-2 shadow-2xs">
+              <h4 className="font-bold text-dc-ink text-sm flex items-center gap-1.5">
+                <Download className="w-4 h-4 text-dc-accent" />
                 <span>Exportar Copia de Seguridad Completa</span>
               </h4>
-              <p className="text-[#A5A798] leading-relaxed">
+              <p className="text-dc-ink-muted leading-relaxed">
                 Descarga un archivo JSON con todas tus recetas, costos de insumos, historial de lotes horneados, ventas y facturas emitidas.
               </p>
               <button
@@ -401,12 +401,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             {/* Import */}
-            <div className="p-4 bg-[#141417] rounded-2xl border border-[#2D2E27] space-y-2 shadow-2xs">
-              <h4 className="font-bold text-[#F4EDE3] text-sm flex items-center gap-1.5">
-                <Upload className="w-4 h-4 text-[#9FBE95]" />
+            <div className="p-4 bg-dc-card rounded-2xl border border-dc-border space-y-2 shadow-2xs">
+              <h4 className="font-bold text-dc-ink text-sm flex items-center gap-1.5">
+                <Upload className="w-4 h-4 text-dc-ok-icon" />
                 <span>Restaurar Copia de Seguridad</span>
               </h4>
-              <p className="text-[#A5A798]">
+              <p className="text-dc-ink-muted">
                 Pega el contenido del archivo JSON respaldado para restaurar todos tus datos:
               </p>
               <textarea
@@ -414,18 +414,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder='Pega aquí el JSON {"version": "1.0", ...}'
-                className="w-full p-2.5 rounded-xl border border-[#2D2E27] bg-[#141417] font-mono text-[11px] text-[#F4EDE3] focus:outline-none focus:border-[#590907]"
+                className="w-full p-2.5 rounded-xl border border-dc-border bg-dc-card font-mono text-[11px] text-dc-ink focus:outline-none focus:border-dc-danger-border"
               />
 
               {importStatus === 'success' && (
-                <div className="p-2.5 rounded-xl bg-[#1B261C]/40 text-[#B5D1AA] border border-[#E1E4D8] flex items-center gap-2 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-[#9FBE95]" />
+                <div className="p-2.5 rounded-xl bg-dc-ok-bg/40 text-dc-ok-text border border-[#E1E4D8] flex items-center gap-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-dc-ok-icon" />
                   <span>¡Datos restaurados con éxito!</span>
                 </div>
               )}
 
               {importStatus === 'error' && (
-                <div className="p-2.5 rounded-xl bg-[#2E1111]/60 text-[#3E0605] border border-[#F5D9D8] font-bold">
+                <div className="p-2.5 rounded-xl bg-dc-danger-bg/60 text-[#3E0605] border border-[#F5D9D8] font-bold">
                   El texto ingresado no es un archivo de respaldo JSON válido. Verifica el contenido.
                 </div>
               )}
@@ -442,35 +442,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             {/* Reset / Start Empty Actions */}
-            <div className="p-4 bg-[#141417] rounded-2xl border border-[#2D2E27] space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#2D2E27]">
+            <div className="p-4 bg-dc-card rounded-2xl border border-dc-border space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-dc-border">
                 <div>
-                  <strong className="text-[#F4EDE3] block">Restablecer Ejemplos de Fábrica</strong>
-                  <span className="text-[#A5A798]">
+                  <strong className="text-dc-ink block">Restablecer Ejemplos de Fábrica</strong>
+                  <span className="text-dc-ink-muted">
                     Recarga las recetas modelo (pastel, galletas y cupcakes)
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmAction('reset')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#2D2E27] bg-[#141417] text-[#F4EDE3] hover:bg-[#1E1E23] font-semibold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-dc-border bg-dc-card text-dc-ink hover:bg-dc-input font-semibold cursor-pointer shrink-0"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#E8D2B5]" />
+                  <RotateCcw className="w-3.5 h-3.5 text-dc-accent" />
                   <span>Restablecer Ejemplos</span>
                 </button>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <strong className="text-[#E8D2B5] block">Empezar Taller en Blanco</strong>
-                  <span className="text-[#A5A798]">
+                  <strong className="text-dc-accent block">Empezar Taller en Blanco</strong>
+                  <span className="text-dc-ink-muted">
                     Limpia todos los datos de demostración para registrar tu inventario y recetas reales
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmAction('clear')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2E1111]/60 hover:bg-[#2E1111] text-[#F29B99] border border-[#F5D9D8] font-bold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-dc-danger-bg/60 hover:bg-dc-danger-bg text-dc-danger-text border border-[#F5D9D8] font-bold cursor-pointer shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Vaciar Datos</span>

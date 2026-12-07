@@ -2,26 +2,25 @@
   <defs>
     <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#6E0E0B"/>
-      <stop offset="55%" stop-color="#590907"/>
-      <stop offset="100%" stop-color="#1E0505"/>
-    </linearGradient>
-    <linearGradient id="creamA" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F4EDE3"/>
-      <stop offset="55%" stop-color="#E8D2B5"/>
-      <stop offset="100%" stop-color="#C8AA82"/>
+      <stop offset="60%" stop-color="#590907"/>
+      <stop offset="100%" stop-color="#140404"/>
     </linearGradient>
     <g id="bladeA">
-      <rect x="98" y="34" width="4" height="66" rx="2" fill="url(#creamA)"/>
-      <rect x="102" y="38" width="17" height="42" rx="3" fill="#E8D2B5"/>
+      <rect x="95" y="26" width="8" height="72" rx="4" fill="#F4EDE3"/>
+      <rect x="103" y="32" width="24" height="46" rx="5" fill="#E8D2B5"/>
     </g>
   </defs>
-  <rect width="200" height="200" rx="46" fill="url(#bgA)"/>
-  <rect x="4" y="4" width="192" height="192" rx="42" fill="none" stroke="#A5A798" stroke-opacity="0.45" stroke-width="3"/>
-  <path d="M76 172L87 114H113L124 172Z" fill="url(#creamA)"/>
-  <path d="M81 115Q84 96 100 86Q116 96 119 115Z" fill="#0B0B0D"/>
+  <!-- Fondo oscuro Deep Burgundy con borde Warm Cream Beige visible incluso a 16x16px -->
+  <rect x="6" y="6" width="188" height="188" rx="44" fill="url(#bgA)" stroke="#E8D2B5" stroke-width="8"/>
+  <!-- Torre del molino -->
+  <path d="M70 170L85 112H115L130 170Z" fill="#E8D2B5"/>
+  <!-- Cúpula -->
+  <path d="M78 114Q82 92 100 82Q118 92 122 114Z" fill="#0B0B0D"/>
+  <!-- Aspas más anchas para lectura nítida en pestaña -->
   <g transform="rotate(45 100 100)"><use href="#bladeA"/></g>
   <g transform="rotate(135 100 100)"><use href="#bladeA"/></g>
   <g transform="rotate(225 100 100)"><use href="#bladeA"/></g>
   <g transform="rotate(315 100 100)"><use href="#bladeA"/></g>
-  <circle cx="100" cy="100" r="7" fill="#0B0B0D" stroke="#E8D2B5" stroke-width="2.5"/>
+  <!-- Eje central -->
+  <circle cx="100" cy="100" r="12" fill="#0B0B0D" stroke="#F4EDE3" stroke-width="5"/>
 </svg>

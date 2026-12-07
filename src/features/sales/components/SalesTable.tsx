@@ -16,11 +16,11 @@ export const SalesTable: React.FC<SalesTableProps> = ({
   onRequestDeleteSale,
 }) => {
   return (
-    <div className="bg-[#141417] rounded-2xl border border-[#2D2E27] shadow-xs overflow-hidden">
+    <div className="bg-dc-card rounded-2xl border border-dc-border shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="bg-[#1C1C20] border-b border-[#2D2E27] text-[#A5A798] font-semibold uppercase text-[10px] tracking-wider">
+            <tr className="bg-dc-elevated border-b border-dc-border text-dc-ink-muted font-semibold uppercase text-[10px] tracking-wider">
               <th className="py-3.5 px-4">Folio / Fecha</th>
               <th className="py-3.5 px-4">Cliente</th>
               <th className="py-3.5 px-4">Productos / Cantidad</th>
@@ -34,7 +34,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
           <tbody className="divide-y divide-[#E8D2B5]/60">
             {sales.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-10 text-center text-[#A5A798]">
+                <td colSpan={8} className="py-10 text-center text-dc-ink-muted">
                   No se han registrado ventas. Haz clic en "+ Registrar venta" para anotar un pedido.
                 </td>
               </tr>
