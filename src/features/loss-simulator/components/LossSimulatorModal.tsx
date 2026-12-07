@@ -187,7 +187,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-gray-100 flex items-start justify-between bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#142433] text-white rounded-t-3xl">
+        <div className="p-5 sm:p-6 border-b border-gray-100 flex items-start justify-between bg-gradient-to-r from-dulcinea-midnight via-[#1F3A52] to-[#2B2D26] text-white rounded-t-3xl">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dulcinea-cherry/25 border border-dulcinea-cherry/40 text-xs font-bold text-dulcinea-cream mb-2">
               <ShieldAlert className="w-3.5 h-3.5 text-rose-300" />
@@ -716,7 +716,7 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
         <div className="p-4 bg-stone-50 border-t border-stone-200 flex justify-end rounded-b-3xl">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-dulcinea-midnight text-dulcinea-cream font-bold text-xs sm:text-sm hover:bg-[#142433] transition-all cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-dulcinea-midnight text-dulcinea-cream font-bold text-xs sm:text-sm hover:bg-[#2B2D26] transition-all cursor-pointer"
           >
             Cerrar Simulador
           </button>

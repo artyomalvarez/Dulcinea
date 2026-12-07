@@ -268,8 +268,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           </div>
 
           {/* Photo Upload / URL Preview */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3.5 rounded-2xl bg-[#fff8f6] border border-[#fee2d8]">
-            <div className="w-14 h-14 rounded-xl bg-[#fee2d8] overflow-hidden shrink-0 border border-[#f8ddd3]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E8D2B5]">
+            <div className="w-14 h-14 rounded-xl bg-[#E8D2B5] overflow-hidden shrink-0 border border-[#E8D2B5]">
               <img
                 src={imageUrl || PRODUCT_FALLBACK_SVG}
                 alt={name || 'Vista previa'}
@@ -280,16 +280,16 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               />
             </div>
             <div className="flex-1 w-full space-y-1.5">
-              <label className="block font-bold text-[#271812]">Fotografía del Producto (opcional)</label>
+              <label className="block font-bold text-[#241412]">Fotografía del Producto (opcional)</label>
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="url"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="Pegar URL de foto o subir archivo..."
-                  className="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-xl border border-[#fee2d8] bg-white focus:outline-none focus:border-[#9e3b37]"
+                  className="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-xl border border-[#E8D2B5] bg-white focus:outline-none focus:border-[#590907]"
                 />
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white text-xs font-bold cursor-pointer transition-all active:scale-95">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs font-bold cursor-pointer transition-all active:scale-95">
                   <ImagePlus className="w-3.5 h-3.5" />
                   <span>Subir foto</span>
                   <input
@@ -303,7 +303,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="px-2.5 py-1.5 rounded-xl bg-white border border-[#ddc0bd] text-[#564240] hover:text-[#ba1a1a] text-xs font-semibold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-xl bg-white border border-[#C7C8BC] text-[#55574C] hover:text-[#A61C19] text-xs font-semibold cursor-pointer"
                   >
                     Quitar
                   </button>

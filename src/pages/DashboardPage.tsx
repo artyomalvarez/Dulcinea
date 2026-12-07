@@ -247,16 +247,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const isMarginHealthy = marginWithLoss >= 50;
 
   return (
-    <div className="flex flex-col w-full space-y-6 text-[#271812] font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="flex flex-col w-full space-y-6 text-[#241412] font-['Plus_Jakarta_Sans',sans-serif]">
       {/* Saludo Cálido y Selector de Período */}
       <section className="flex flex-col gap-3 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col">
-            <span className="font-mono text-xs font-semibold text-[#805521] uppercase tracking-widest flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#49633e] inline-block" />
+            <span className="font-mono text-xs font-semibold text-[#7A542E] uppercase tracking-widest flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#4D5440] inline-block" />
               Taller En Marcha
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#271812] tracking-tight mt-0.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#241412] tracking-tight mt-0.5">
               ¡Buen día, {business.ownerName || 'Pastelera'}!{' '}
               <span className="inline-block hover:rotate-12 transition-transform cursor-default">
                 🥐
@@ -264,14 +264,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </h1>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffe9e2] text-[#564240] shadow-xs">
-            <Calendar className="w-4 h-4 text-[#9e3b37]" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEDBC2] text-[#55574C] shadow-xs">
+            <Calendar className="w-4 h-4 text-[#590907]" />
             <span className="font-mono text-xs font-medium capitalize">{todayFormatted}</span>
           </div>
         </div>
 
         {/* Toggle de Período KPI (Pill switch) */}
-        <div className="flex p-1 bg-[#ffe9e2] rounded-full w-full max-w-xs shadow-inner">
+        <div className="flex p-1 bg-[#EEDBC2] rounded-full w-full max-w-xs shadow-inner">
           {PERIOD_OPTIONS.slice(0, 3).map((opt) => {
             const active = period === opt.id;
             return (
@@ -281,8 +281,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={() => setPeriod(opt.id)}
                 className={`flex-1 py-1.5 px-2 rounded-full font-mono text-xs transition-all duration-200 text-center cursor-pointer ${
                   active
-                    ? 'bg-[#fff8f6] text-[#9e3b37] font-bold shadow-xs'
-                    : 'text-[#564240] hover:text-[#271812] font-medium'
+                    ? 'bg-[#FAF5EE] text-[#590907] font-bold shadow-xs'
+                    : 'text-[#55574C] hover:text-[#241412] font-medium'
                 }`}
               >
                 {opt.label}
@@ -298,7 +298,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <button
           type="button"
           onClick={onOpenSaleModal}
-          className="flex flex-col justify-between p-4 sm:p-5 bg-[#9e3b37] hover:bg-[#be524d] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
+          className="flex flex-col justify-between p-4 sm:p-5 bg-[#590907] hover:bg-[#751714] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
         >
           <div className="flex items-center justify-between w-full">
             <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -318,19 +318,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <button
           type="button"
           onClick={onOpenBatchModal}
-          className="flex flex-col justify-between p-4 sm:p-5 bg-[#fec485] hover:bg-[#ffddbb] active:scale-[0.98] rounded-2xl text-[#794f1b] shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
+          className="flex flex-col justify-between p-4 sm:p-5 bg-[#E8D2B5] hover:bg-[#F2E2CC] active:scale-[0.98] rounded-2xl text-[#6E4A28] shadow-md transition-all text-left group min-h-[128px] cursor-pointer"
         >
           <div className="flex items-center justify-between w-full">
-            <div className="w-10 h-10 rounded-full bg-[#794f1b]/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <ChefHat className="w-5 h-5 text-[#794f1b]" />
+            <div className="w-10 h-10 rounded-full bg-[#6E4A28]/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <ChefHat className="w-5 h-5 text-[#6E4A28]" />
             </div>
-            <Flame className="w-5 h-5 text-[#794f1b]/80" />
+            <Flame className="w-5 h-5 text-[#6E4A28]/80" />
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif]">
               + Hornear Lote
             </div>
-            <p className="text-xs text-[#794f1b]/80 mt-0.5">Receta &amp; tiempos</p>
+            <p className="text-xs text-[#6E4A28]/80 mt-0.5">Receta &amp; tiempos</p>
           </div>
         </button>
 
@@ -338,19 +338,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <button
           type="button"
           onClick={onOpenBakerConversion}
-          className="col-span-2 sm:col-span-1 flex flex-col justify-between p-4 sm:p-5 bg-[#203142] hover:bg-[#283e54] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer border border-[#2a3e52]"
+          className="col-span-2 sm:col-span-1 flex flex-col justify-between p-4 sm:p-5 bg-[#3B3D34] hover:bg-[#4A4C41] active:scale-[0.98] rounded-2xl text-white shadow-md transition-all text-left group min-h-[128px] cursor-pointer border border-[#4A4C41]"
         >
           <div className="flex items-center justify-between w-full">
-            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform text-[#e5af7d]">
-              <Wheat className="w-5 h-5 text-[#e5af7d]" />
+            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform text-[#DEC29F]">
+              <Wheat className="w-5 h-5 text-[#DEC29F]" />
             </div>
-            <Scale className="w-5 h-5 text-[#e5af7d]/80" />
+            <Scale className="w-5 h-5 text-[#DEC29F]/80" />
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif] text-white">
               Balanza &amp; %
             </div>
-            <p className="text-xs text-[#9cb1c3] mt-0.5">Factor de escala &amp; pesaje</p>
+            <p className="text-xs text-[#D4D5CC] mt-0.5">Factor de escala &amp; pesaje</p>
           </div>
         </button>
       </section>
@@ -358,8 +358,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Indicadores de Negocio (KPIs) */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#271812]">¿Cómo va el taller hoy?</h2>
-          <span className="font-mono text-xs text-[#49633e] flex items-center gap-1 font-bold">
+          <h2 className="text-lg sm:text-xl font-bold text-[#241412]">¿Cómo va el taller hoy?</h2>
+          <span className="font-mono text-xs text-[#4D5440] flex items-center gap-1 font-bold">
             <RefreshCw className="w-3.5 h-3.5" /> Actualizado
           </span>
         </div>
@@ -367,54 +367,54 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* Bento Grid de KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Tarjeta 1: Ventas del período */}
-          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#564240]">
+          <div className="p-4 sm:p-5 bg-[#F0E2CE] border border-[#C7C8BC]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#55574C]">
               <span className="font-mono text-xs uppercase tracking-wider font-medium">
                 {PERIOD_TITLES[period]}
               </span>
-              <Banknote className="w-5 h-5 text-[#9e3b37]" />
+              <Banknote className="w-5 h-5 text-[#590907]" />
             </div>
             <div className="my-2 flex items-baseline flex-wrap gap-1.5">
-              <span className="text-2xl sm:text-3xl text-[#271812] font-bold tracking-tight font-mono">
+              <span className="text-2xl sm:text-3xl text-[#241412] font-bold tracking-tight font-mono">
                 {formatCurrency(totalSalesRevenue, business.currencySymbol)}
               </span>
-              <span className="font-mono text-xs text-[#564240]">{business.currencyCode}</span>
+              <span className="font-mono text-xs text-[#55574C]">{business.currencyCode}</span>
             </div>
             <div className="flex items-center justify-between pt-1">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#cdebbc] text-[#344d2a] font-mono text-xs font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E1E4D8] text-[#3F4534] font-mono text-xs font-bold">
                 <TrendingUp className="w-3 h-3" />
                 {formatCurrency(netProfitWithLoss, business.currencySymbol)}
               </span>
-              <span className="text-xs text-[#564240]">
+              <span className="text-xs text-[#55574C]">
                 {filteredSales.length} {filteredSales.length === 1 ? 'comanda' : 'comandas'}
               </span>
             </div>
           </div>
 
           {/* Tarjeta 2: Margen Promedio */}
-          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#564240]">
+          <div className="p-4 sm:p-5 bg-[#F0E2CE] border border-[#C7C8BC]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#55574C]">
               <span className="font-mono text-xs uppercase tracking-wider font-medium">
                 Margen Promedio
               </span>
-              <PieChart className="w-5 h-5 text-[#49633e]" />
+              <PieChart className="w-5 h-5 text-[#4D5440]" />
             </div>
             <div className="my-2 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl text-[#49633e] font-bold tracking-tight font-mono">
+              <span className="text-2xl sm:text-3xl text-[#4D5440] font-bold tracking-tight font-mono">
                 {formatPercent(marginWithLoss)}
               </span>
-              <span className="font-mono text-xs text-[#564240]">Meta &gt;60%</span>
+              <span className="font-mono text-xs text-[#55574C]">Meta &gt;60%</span>
             </div>
-            <div className="w-full bg-[#f8ddd3] h-2 rounded-full overflow-hidden mt-1">
+            <div className="w-full bg-[#E8D2B5] h-2 rounded-full overflow-hidden mt-1">
               <div
-                className="bg-[#49633e] h-full rounded-full transition-all duration-300"
+                className="bg-[#4D5440] h-full rounded-full transition-all duration-300"
                 style={{ width: `${clampedMargin}%` }}
               />
             </div>
-            <p className="text-xs text-[#564240] mt-2 flex items-center gap-1.5">
+            <p className="text-xs text-[#55574C] mt-2 flex items-center gap-1.5">
               <CheckCircle2
                 className={`w-4 h-4 shrink-0 ${
-                  isMarginHealthy ? 'text-[#49633e]' : 'text-[#9e3b37]'
+                  isMarginHealthy ? 'text-[#4D5440]' : 'text-[#590907]'
                 }`}
               />
               <span>
@@ -426,18 +426,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
 
           {/* Tarjeta 3: Lotes en Obrador */}
-          <div className="p-4 sm:p-5 bg-[#fff1ec] border border-[#ddc0bd]/40 rounded-2xl shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#564240]">
+          <div className="p-4 sm:p-5 bg-[#F0E2CE] border border-[#C7C8BC]/40 rounded-2xl shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#55574C]">
               <span className="font-mono text-xs uppercase tracking-wider font-medium">
                 En Obrador
               </span>
-              <UtensilsCrossed className="w-5 h-5 text-[#805521]" />
+              <UtensilsCrossed className="w-5 h-5 text-[#7A542E]" />
             </div>
             <div className="my-2 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl text-[#271812] font-bold tracking-tight font-mono">
+              <span className="text-2xl sm:text-3xl text-[#241412] font-bold tracking-tight font-mono">
                 {availableBatches.length}
               </span>
-              <span className="text-xs text-[#564240]">
+              <span className="text-xs text-[#55574C]">
                 {availableBatches.length === 1 ? 'lote activo' : 'lotes activos'}
               </span>
             </div>
@@ -450,17 +450,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 return (
                   <div
                     key={b.id}
-                    className="flex items-center justify-between font-mono text-[11px] bg-[#ffe9e2] px-2 py-1 rounded-lg"
+                    className="flex items-center justify-between font-mono text-[11px] bg-[#EEDBC2] px-2 py-1 rounded-lg"
                   >
-                    <span className="text-[#271812] truncate pr-2">{b.productName}</span>
-                    <span className="text-[#805521] font-bold shrink-0">
+                    <span className="text-[#241412] truncate pr-2">{b.productName}</span>
+                    <span className="text-[#7A542E] font-bold shrink-0">
                       {remaining} disp.
                     </span>
                   </div>
                 );
               })}
               {availableBatches.length === 0 && (
-                <div className="font-mono text-[11px] text-[#564240] bg-[#ffe9e2] px-2 py-1 rounded-lg">
+                <div className="font-mono text-[11px] text-[#55574C] bg-[#EEDBC2] px-2 py-1 rounded-lg">
                   Sin lotes activos
                 </div>
               )}
@@ -472,18 +472,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Stock Crítico & Alerta Operativa */}
       <section className="flex flex-col gap-2">
         {lowStockCount > 0 ? (
-          <div className="p-4 sm:p-5 bg-[#fee2d8] border border-[#ddc0bd]/60 rounded-2xl shadow-xs flex flex-col gap-3 relative overflow-hidden">
-            <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-[#ba1a1a]/10 rounded-full blur-xl pointer-events-none" />
+          <div className="p-4 sm:p-5 bg-[#E8D2B5] border border-[#C7C8BC]/60 rounded-2xl shadow-xs flex flex-col gap-3 relative overflow-hidden">
+            <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-[#A61C19]/10 rounded-full blur-xl pointer-events-none" />
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#ffdad6] text-[#93000a] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#F5D9D8] text-[#590907] flex items-center justify-center shrink-0">
                   <TriangleAlert className="w-5 h-5" />
                 </div>
                 <div className="flex flex-col">
-                  <h3 className="text-base font-bold text-[#271812]">
+                  <h3 className="text-base font-bold text-[#241412]">
                     Insumos bajo stock mínimo
                   </h3>
-                  <span className="text-xs text-[#564240]">
+                  <span className="text-xs text-[#55574C]">
                     {lowStockCount}{' '}
                     {lowStockCount === 1
                       ? 'ingrediente esencial requiere reposición'
@@ -491,7 +491,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </span>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#93000a] font-mono text-xs font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-[#F5D9D8] text-[#590907] font-mono text-xs font-bold shrink-0">
                 Urgente
               </span>
             </div>
@@ -503,41 +503,41 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   key={item.ingredient.id}
                   type="button"
                   onClick={onNavigateToIngredients}
-                  className="p-2.5 bg-[#fff8f6] hover:bg-white rounded-xl flex items-center justify-between shadow-2xs transition-colors text-left cursor-pointer"
+                  className="p-2.5 bg-[#FAF5EE] hover:bg-white rounded-xl flex items-center justify-between shadow-2xs transition-colors text-left cursor-pointer"
                 >
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-sm text-[#271812] font-semibold leading-tight truncate">
+                    <span className="text-sm text-[#241412] font-semibold leading-tight truncate">
                       {item.ingredient.name}
                     </span>
-                    <span className="font-mono text-xs text-[#ba1a1a] mt-0.5">
+                    <span className="font-mono text-xs text-[#A61C19] mt-0.5">
                       Quedan {item.currentStock} {item.ingredient.purchasePackageUnit} (Mín:{' '}
                       {item.minStockAlert} {item.ingredient.purchasePackageUnit})
                     </span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#89716f] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#75776A] shrink-0" />
                 </button>
               ))}
             </div>
 
             {/* Acciones de Alerta */}
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-1.5 text-[#564240]">
-                <CloudCheck className="w-4 h-4 text-[#49633e]" />
+              <div className="flex items-center gap-1.5 text-[#55574C]">
+                <CloudCheck className="w-4 h-4 text-[#4D5440]" />
                 <span className="font-mono text-xs">Obrador sincronizado local</span>
               </div>
               <button
                 type="button"
                 onClick={onNavigateToIngredients}
-                className="px-3 py-1.5 rounded-lg bg-[#fff8f6] text-[#9e3b37] hover:bg-[#ffe9e2] font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#FAF5EE] text-[#590907] hover:bg-[#EEDBC2] font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
               >
                 Ver en Inventario →
               </button>
             </div>
           </div>
         ) : (
-          <div className="p-4 bg-[#cdebbc]/35 border border-[#b2cfa2] rounded-2xl flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-sm text-[#344d2a]">
-              <PackageCheck className="w-5 h-5 text-[#49633e] shrink-0" />
+          <div className="p-4 bg-[#E1E4D8]/35 border border-[#b2cfa2] rounded-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-[#3F4534]">
+              <PackageCheck className="w-5 h-5 text-[#4D5440] shrink-0" />
               <span className="font-semibold">
                 Inventario al día: todos los insumos superan el umbral mínimo.
               </span>
@@ -545,7 +545,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <button
               type="button"
               onClick={onNavigateToIngredients}
-              className="font-mono text-xs font-bold text-[#344d2a] hover:underline shrink-0 cursor-pointer"
+              className="font-mono text-xs font-bold text-[#3F4534] hover:underline shrink-0 cursor-pointer"
             >
               Ver insumos →
             </button>
@@ -556,11 +556,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Actividades Recientes del Taller */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#271812]">Últimos Movimientos</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-[#241412]">Últimos Movimientos</h2>
           <button
             type="button"
             onClick={onNavigateToWorkshop}
-            className="font-mono text-xs text-[#9e3b37] font-bold hover:underline cursor-pointer"
+            className="font-mono text-xs text-[#590907] font-bold hover:underline cursor-pointer"
           >
             Ver bitácora
           </button>
@@ -570,10 +570,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {recentMovements.map((mov) => (
             <div
               key={mov.id}
-              className="p-3 bg-white border border-[#ddc0bd]/40 rounded-xl flex items-center justify-between shadow-2xs hover:bg-[#fff1ec] transition-colors"
+              className="p-3 bg-white border border-[#C7C8BC]/40 rounded-xl flex items-center justify-between shadow-2xs hover:bg-[#F0E2CE] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-[#fec485]/40 flex items-center justify-center shrink-0 overflow-hidden">
+                <div className="w-10 h-10 rounded-lg bg-[#E8D2B5]/40 flex items-center justify-center shrink-0 overflow-hidden">
                   <img
                     src={mov.image}
                     alt={mov.title}
@@ -587,7 +587,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span
                       className={`text-sm font-semibold ${
-                        mov.kind === 'batch' ? 'text-[#49633e]' : 'text-[#271812]'
+                        mov.kind === 'batch' ? 'text-[#4D5440]' : 'text-[#241412]'
                       }`}
                     >
                       {mov.title}
@@ -595,14 +595,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <span
                       className={`px-1.5 py-0.2 rounded font-mono text-[10px] font-semibold ${
                         mov.kind === 'batch'
-                          ? 'bg-[#cdebbc] text-[#344d2a]'
-                          : 'bg-[#ffe9e2] text-[#564240]'
+                          ? 'bg-[#E1E4D8] text-[#3F4534]'
+                          : 'bg-[#EEDBC2] text-[#55574C]'
                       }`}
                     >
                       {mov.badge}
                     </span>
                   </div>
-                  <span className="text-xs text-[#564240] truncate">{mov.subtitle}</span>
+                  <span className="text-xs text-[#55574C] truncate">{mov.subtitle}</span>
                 </div>
               </div>
 
@@ -610,19 +610,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <span
                   className={`font-mono text-xs font-bold ${
                     mov.kind === 'batch' && mov.isAvailable
-                      ? 'text-[#49633e]'
-                      : 'text-[#271812]'
+                      ? 'text-[#4D5440]'
+                      : 'text-[#241412]'
                   }`}
                 >
                   {mov.amountLabel}
                 </span>
-                <span className="font-mono text-[11px] text-[#564240]">{mov.subLabel}</span>
+                <span className="font-mono text-[11px] text-[#55574C]">{mov.subLabel}</span>
               </div>
             </div>
           ))}
 
           {recentMovements.length === 0 && (
-            <div className="p-6 bg-white rounded-xl border border-[#ddc0bd]/40 text-center text-xs text-[#564240]">
+            <div className="p-6 bg-white rounded-xl border border-[#C7C8BC]/40 text-center text-xs text-[#55574C]">
               Aún no hay ventas ni lotes registrados. Usa los botones superiores para comenzar.
             </div>
           )}
@@ -630,15 +630,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       </section>
 
       {/* Consejo Dulcinea del Día (Delight moment) */}
-      <section className="p-4 bg-[#ffddbb]/40 border border-[#f5bc7e]/50 rounded-2xl flex items-start gap-3">
-        <div className="w-8 h-8 rounded-full bg-[#ffddbb] flex items-center justify-center text-[#2b1700] shrink-0 mt-0.5">
-          <Lightbulb className="w-4 h-4 text-[#805521]" />
+      <section className="p-4 bg-[#F2E2CC]/40 border border-[#f5bc7e]/50 rounded-2xl flex items-start gap-3">
+        <div className="w-8 h-8 rounded-full bg-[#F2E2CC] flex items-center justify-center text-[#331F0D] shrink-0 mt-0.5">
+          <Lightbulb className="w-4 h-4 text-[#7A542E]" />
         </div>
         <div className="flex flex-col">
-          <span className="font-bold text-sm text-[#271812]">
+          <span className="font-bold text-sm text-[#241412]">
             Tip de Horneado: Humedad Matutina
           </span>
-          <p className="text-xs text-[#564240] mt-0.5 leading-relaxed">
+          <p className="text-xs text-[#55574C] mt-0.5 leading-relaxed">
             Hoy la humedad relativa está al 68%. Añade 2 minutos extra de tiro abierto al final del
             horneado de hojaldres para garantizar un crujiente perfecto.
           </p>

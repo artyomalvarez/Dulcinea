@@ -307,7 +307,7 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-[#142433] text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
+              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-[#2B2D26] text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
               Guardar Insumo
             </button>

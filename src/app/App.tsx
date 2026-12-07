@@ -107,8 +107,8 @@ function getTabFromHash(): ActiveTab {
 }
 
 const PageLoader: React.FC = () => (
-  <div className="flex flex-col items-center justify-center py-20 text-[#564240] gap-3">
-    <Loader2 className="w-7 h-7 animate-spin text-[#9e3b37]" />
+  <div className="flex flex-col items-center justify-center py-20 text-[#55574C] gap-3">
+    <Loader2 className="w-7 h-7 animate-spin text-[#590907]" />
     <span className="text-xs font-mono font-medium">Cargando módulo del obrador...</span>
   </div>
 );

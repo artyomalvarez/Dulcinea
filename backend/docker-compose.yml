@@ -17,5 +17,20 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dulcinea-api
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=dulcinea;Username=dulcinea;Password=dulcinea_dev
+    ports:
+      - "8080:8080"
+
 volumes:
   dulcinea_pgdata:

@@ -160,7 +160,7 @@ export const RecipeBookPdfModal: React.FC<RecipeBookPdfModalProps> = ({
                     <span className="text-sm font-serif font-bold text-stone-900 leading-tight">
                       {(business.businessName || 'Dulcinea').replace(/Dulce Canela/gi, 'Dulcinea').replace(/DulceCosto/gi, 'Dulcinea')}
                     </span>
-                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#a8453a] leading-tight">
+                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#590907] leading-tight">
                       Taller de Masas &amp; Obrador
                     </span>
                   </div>

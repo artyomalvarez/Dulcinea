@@ -55,7 +55,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-dulcinea-midnight hover:bg-[#142433] text-dulcinea-cream font-bold text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-dulcinea-midnight hover:bg-[#2B2D26] text-dulcinea-cream font-bold text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <RefreshCw className="w-4 h-4 text-dulcinea-copper" />
               <span>Recargar aplicación</span>

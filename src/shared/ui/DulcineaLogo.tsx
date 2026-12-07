@@ -27,16 +27,16 @@ export const DulcineaLogoIcon: React.FC<DulcineaLogoProps> = ({
     >
       <defs>
         <linearGradient id="dulcineaBgGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#DC6B63" />
-          <stop offset="100%" stopColor="#AA4638" />
+          <stop offset="0%" stopColor="#821B18" />
+          <stop offset="100%" stopColor="#590907" />
         </linearGradient>
         <linearGradient id="dulcineaGoldGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F3DAA2" />
-          <stop offset="100%" stopColor="#D5A363" />
+          <stop offset="0%" stopColor="#E8D2B5" />
+          <stop offset="100%" stopColor="#CFAF86" />
         </linearGradient>
         <g id="dulcineaBladeGroup">
           <rect x="98" y="34" width="4" height="66" rx="2" fill="url(#dulcineaGoldGrad)" />
-          <rect x="102" y="38" width="17" height="42" rx="3" fill="#F6E3BE" />
+          <rect x="102" y="38" width="17" height="42" rx="3" fill="#F2E2CC" />
         </g>
       </defs>
 
@@ -47,7 +47,7 @@ export const DulcineaLogoIcon: React.FC<DulcineaLogoProps> = ({
       <path d="M76 172L87 114H113L124 172Z" fill="url(#dulcineaGoldGrad)" />
 
       {/* Cúpula del obrador */}
-      <path d="M81 115Q84 96 100 86Q116 96 119 115Z" fill="#2B1612" />
+      <path d="M81 115Q84 96 100 86Q116 96 119 115Z" fill="#241412" />
 
       {/* Aspas en rotación a 45, 135, 225 y 315 grados */}
       <g transform="rotate(45 100 100)">
@@ -64,7 +64,7 @@ export const DulcineaLogoIcon: React.FC<DulcineaLogoProps> = ({
       </g>
 
       {/* Eje central */}
-      <circle cx="100" cy="100" r="7" fill="#2B1612" />
+      <circle cx="100" cy="100" r="7" fill="#241412" />
     </svg>
   );
 };
@@ -96,7 +96,7 @@ export const DulcineaBrand: React.FC<DulcineaBrandProps> = ({
         <div className="flex items-center gap-2">
           <span
             className={`font-serif font-bold text-lg tracking-tight leading-none truncate ${
-              isDark ? 'text-white' : 'text-[#2B1612]'
+              isDark ? 'text-white' : 'text-[#241412]'
             }`}
           >
             Dulcinea
@@ -105,8 +105,8 @@ export const DulcineaBrand: React.FC<DulcineaBrandProps> = ({
             <span
               className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-full ${
                 isDark
-                  ? 'bg-[#2a3c4e] text-[#d6a575] border border-[#d6a575]/20'
-                  : 'bg-[#fff1ec] text-[#805521] border border-[#f8ddd3]'
+                  ? 'bg-[#4A4C41] text-[#E8D2B5] border border-[#E8D2B5]/20'
+                  : 'bg-[#F0E2CE] text-[#7A542E] border border-[#E8D2B5]'
               }`}
             >
               {currencyCode}
@@ -116,7 +116,7 @@ export const DulcineaBrand: React.FC<DulcineaBrandProps> = ({
         {showSubtitle && (
           <span
             className={`text-[9.5px] uppercase font-bold tracking-[0.16em] leading-tight mt-1 truncate ${
-              isDark ? 'text-[#d6a575]' : 'text-[#A8453A]'
+              isDark ? 'text-[#E8D2B5]' : 'text-[#590907]'
             }`}
           >
             Taller de Masas &amp; Obrador
@@ -128,6 +128,6 @@ export const DulcineaBrand: React.FC<DulcineaBrandProps> = ({
 };
 
 export const PRODUCT_FALLBACK_SVG =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='20' fill='%23fee2d8'/%3E%3Ccircle cx='60' cy='60' r='28' fill='%23fec485' opacity='0.5'/%3E%3Cpath d='M38 72 C38 56 82 56 82 72 Z' fill='%239e3b37'/%3E%3Crect x='34' y='72' width='52' height='10' rx='5' fill='%23805521'/%3E%3Ccircle cx='60' cy='46' r='6' fill='%23d5a363'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='20' fill='%23E8D2B5'/%3E%3Ccircle cx='60' cy='60' r='28' fill='%23A5A798' opacity='0.35'/%3E%3Cpath d='M38 72 C38 56 82 56 82 72 Z' fill='%23590907'/%3E%3Crect x='34' y='72' width='52' height='10' rx='5' fill='%237A542E'/%3E%3Ccircle cx='60' cy='46' r='6' fill='%23CFAF86'/%3E%3C/svg%3E";
 
 export default DulcineaLogoIcon;

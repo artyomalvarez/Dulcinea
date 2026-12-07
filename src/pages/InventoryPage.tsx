@@ -196,15 +196,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#271812] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#241412] tracking-tight">
                 Inventario de Insumos
               </h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#cdebbc] text-[#092004] text-xs font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#49633e] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E1E4D8] text-[#25291E] text-xs font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4D5440] animate-pulse" />
                 Sincronizado local
               </span>
             </div>
-            <p className="text-sm text-[#564240]">
+            <p className="text-sm text-[#55574C]">
               Control de existencias, stock mínimo y lista inteligente de reposición
             </p>
           </div>
@@ -212,9 +212,9 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onOpenLossSimulator}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#ba1a1a] border border-red-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#A61C19] border border-red-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Flame className="w-4 h-4 text-[#ba1a1a]" />
+              <Flame className="w-4 h-4 text-[#A61C19]" />
               <span>Registrar Merma</span>
             </button>
           </div>
@@ -222,14 +222,14 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
 
         {/* Buscador y Botón Nuevo Insumo */}
         <div className="flex items-center gap-2.5 pt-1">
-          <div className="flex-1 flex items-center bg-[#f8ddd3] px-3.5 py-2.5 rounded-xl text-[#271812] shadow-inner">
-            <Search className="w-4 h-4 text-[#89716f] mr-2 shrink-0" />
+          <div className="flex-1 flex items-center bg-[#E8D2B5] px-3.5 py-2.5 rounded-xl text-[#241412] shadow-inner">
+            <Search className="w-4 h-4 text-[#75776A] mr-2 shrink-0" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar harina, mantequilla, empaques..."
-              className="w-full bg-transparent border-none outline-hidden text-sm text-[#271812] placeholder:text-[#89716f]"
+              className="w-full bg-transparent border-none outline-hidden text-sm text-[#241412] placeholder:text-[#75776A]"
             />
           </div>
 
@@ -238,7 +238,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               setEditingIngredient(null);
               setIsModalOpen(true);
             }}
-            className="h-11 px-4 sm:px-5 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 sm:px-5 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Nuevo Insumo</span>
@@ -253,18 +253,18 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           onClick={() => setSelectedStatusFilter(selectedStatusFilter === 'critico' ? 'todos' : 'critico')}
           className={`flex flex-col items-start justify-between p-3.5 rounded-2xl shadow-xs transition-all cursor-pointer text-left ${
             selectedStatusFilter === 'critico'
-              ? 'ring-2 ring-[#9e3b37] bg-[#ffdad6]'
-              : 'bg-[#ffdad6]/80 hover:bg-[#ffdad6]'
-          } text-[#822624]`}
+              ? 'ring-2 ring-[#590907] bg-[#F5D9D8]'
+              : 'bg-[#F5D9D8]/80 hover:bg-[#F5D9D8]'
+          } text-[#3E0605]`}
         >
           <div className="flex items-center justify-between w-full mb-1">
-            <AlertTriangle className="w-4 h-4 text-[#ba1a1a]" />
+            <AlertTriangle className="w-4 h-4 text-[#A61C19]" />
             <span className="text-xl sm:text-2xl font-black font-mono">
               {stockClassification.critico}
             </span>
           </div>
           <span className="text-xs font-bold">Críticos</span>
-          <span className="text-[10px] text-[#822624]/80">&le;50% del mínimo</span>
+          <span className="text-[10px] text-[#3E0605]/80">&le;50% del mínimo</span>
         </button>
 
         <button
@@ -272,18 +272,18 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           onClick={() => setSelectedStatusFilter(selectedStatusFilter === 'por_agotar' ? 'todos' : 'por_agotar')}
           className={`flex flex-col items-start justify-between p-3.5 rounded-2xl shadow-xs transition-all cursor-pointer text-left ${
             selectedStatusFilter === 'por_agotar'
-              ? 'ring-2 ring-[#805521] bg-[#ffddbb]'
-              : 'bg-[#ffddbb]/80 hover:bg-[#ffddbb]'
-          } text-[#653e0b]`}
+              ? 'ring-2 ring-[#7A542E] bg-[#F2E2CC]'
+              : 'bg-[#F2E2CC]/80 hover:bg-[#F2E2CC]'
+          } text-[#5C3D1E]`}
         >
           <div className="flex items-center justify-between w-full mb-1">
-            <Boxes className="w-4 h-4 text-[#805521]" />
+            <Boxes className="w-4 h-4 text-[#7A542E]" />
             <span className="text-xl sm:text-2xl font-black font-mono">
               {stockClassification.porAgotar}
             </span>
           </div>
           <span className="text-xs font-bold">Por agotar</span>
-          <span className="text-[10px] text-[#653e0b]/80">&le;100% del mínimo</span>
+          <span className="text-[10px] text-[#5C3D1E]/80">&le;100% del mínimo</span>
         </button>
 
         <button
@@ -291,46 +291,46 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           onClick={() => setSelectedStatusFilter(selectedStatusFilter === 'optimo' ? 'todos' : 'optimo')}
           className={`flex flex-col items-start justify-between p-3.5 rounded-2xl shadow-xs transition-all cursor-pointer text-left ${
             selectedStatusFilter === 'optimo'
-              ? 'ring-2 ring-[#49633e] bg-[#cdebbc]'
-              : 'bg-[#cdebbc]/80 hover:bg-[#cdebbc]'
-          } text-[#092004]`}
+              ? 'ring-2 ring-[#4D5440] bg-[#E1E4D8]'
+              : 'bg-[#E1E4D8]/80 hover:bg-[#E1E4D8]'
+          } text-[#25291E]`}
         >
           <div className="flex items-center justify-between w-full mb-1">
-            <CheckCircle2 className="w-4 h-4 text-[#49633e]" />
+            <CheckCircle2 className="w-4 h-4 text-[#4D5440]" />
             <span className="text-xl sm:text-2xl font-black font-mono">
               {stockClassification.optimo}
             </span>
           </div>
           <span className="text-xs font-bold">Óptimos</span>
-          <span className="text-[10px] text-[#092004]/80">&gt; Stock seguro</span>
+          <span className="text-[10px] text-[#25291E]/80">&gt; Stock seguro</span>
         </button>
       </section>
 
       {/* 3. Lista Inteligente de Compras (Bloque destacado) */}
       {shoppingListItems.length > 0 && (
-        <section className="rounded-2xl bg-[#fec485]/40 border border-[#fec485] p-4 sm:p-5 shadow-xs flex flex-col gap-3">
+        <section className="rounded-2xl bg-[#E8D2B5]/40 border border-[#E8D2B5] p-4 sm:p-5 shadow-xs flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#805521] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#7A542E] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <ShoppingCart className="w-5 h-5" />
               </div>
               <div className="flex flex-col min-w-0">
-                <h2 className="text-base font-bold text-[#2b1700] truncate">
+                <h2 className="text-base font-bold text-[#331F0D] truncate">
                   Lista Inteligente de Compras
                 </h2>
-                <p className="text-xs text-[#794f1b]">
+                <p className="text-xs text-[#6E4A28]">
                   {shoppingListItems.length} insumos requieren reposición para el obrador
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-1 border-t border-[#fec485]/60 flex-wrap">
+          <div className="flex items-center justify-between gap-3 pt-1 border-t border-[#E8D2B5]/60 flex-wrap">
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#794f1b] uppercase font-bold tracking-wider">
+              <span className="text-[10px] text-[#6E4A28] uppercase font-bold tracking-wider">
                 Presupuesto estimado
               </span>
-              <span className="text-lg sm:text-xl font-black text-[#2b1700] font-mono">
+              <span className="text-lg sm:text-xl font-black text-[#331F0D] font-mono">
                 {formatCurrency(totalEstimatedRestockCost, business.currencySymbol)}
               </span>
             </div>
@@ -339,7 +339,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               <button
                 type="button"
                 onClick={handleCopyShoppingList}
-                className="h-10 px-3.5 rounded-xl bg-white border border-[#fec485] text-[#2b1700] text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#fff8f6] transition-all cursor-pointer"
+                className="h-10 px-3.5 rounded-xl bg-white border border-[#E8D2B5] text-[#331F0D] text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#FAF5EE] transition-all cursor-pointer"
               >
                 {copiedList ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedList ? 'Copiada' : 'Copiar'}</span>
@@ -348,7 +348,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="h-10 px-4 rounded-xl bg-[#9e3b37] hover:bg-[#822624] text-white text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <Share2 className="w-4 h-4" />
                 <span>WhatsApp</span>
@@ -359,19 +359,19 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       )}
 
       {/* Navegación de Sub-pestañas */}
-      <div className="flex items-center bg-[#fff1ec] p-1 rounded-2xl border border-[#fee2d8] overflow-x-auto gap-1">
+      <div className="flex items-center bg-[#F0E2CE] p-1 rounded-2xl border border-[#E8D2B5] overflow-x-auto gap-1">
         <button
           type="button"
           onClick={() => setSubTab('existencias')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'existencias'
-              ? 'bg-white text-[#9e3b37] shadow-xs'
-              : 'text-[#564240] hover:text-[#271812]'
+              ? 'bg-white text-[#590907] shadow-xs'
+              : 'text-[#55574C] hover:text-[#241412]'
           }`}
         >
           <Boxes className="w-4 h-4" />
           <span>Existencias &amp; Semáforo</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#f8ddd3] text-[#271812] font-mono">
+          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#E8D2B5] text-[#241412] font-mono">
             {ingredients.length}
           </span>
         </button>
@@ -381,14 +381,14 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           onClick={() => setSubTab('reposicion')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'reposicion'
-              ? 'bg-white text-[#9e3b37] shadow-xs'
-              : 'text-[#564240] hover:text-[#271812]'
+              ? 'bg-white text-[#590907] shadow-xs'
+              : 'text-[#55574C] hover:text-[#241412]'
           }`}
         >
           <ShoppingCart className="w-4 h-4" />
           <span>Lista de Reposición</span>
           {shoppingListItems.length > 0 && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#ba1a1a] text-white font-mono font-bold">
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#A61C19] text-white font-mono font-bold">
               {shoppingListItems.length}
             </span>
           )}
@@ -399,8 +399,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           onClick={() => setSubTab('movimientos')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'movimientos'
-              ? 'bg-white text-[#9e3b37] shadow-xs'
-              : 'text-[#564240] hover:text-[#271812]'
+              ? 'bg-white text-[#590907] shadow-xs'
+              : 'text-[#55574C] hover:text-[#241412]'
           }`}
         >
           <History className="w-4 h-4" />
@@ -418,8 +418,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               onClick={() => setSelectedCategoryFilter('todos')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategoryFilter === 'todos'
-                  ? 'bg-[#9e3b37] text-white shadow-xs'
-                  : 'bg-white text-[#564240] hover:text-[#271812] border border-[#fee2d8]'
+                  ? 'bg-[#590907] text-white shadow-xs'
+                  : 'bg-white text-[#55574C] hover:text-[#241412] border border-[#E8D2B5]'
               }`}
             >
               Todas ({ingredients.length})
@@ -436,8 +436,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                   onClick={() => setSelectedCategoryFilter(cat.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategoryFilter === cat.id
-                      ? 'bg-[#9e3b37] text-white shadow-xs'
-                      : 'bg-white text-[#564240] hover:text-[#271812] border border-[#fee2d8]'
+                      ? 'bg-[#590907] text-white shadow-xs'
+                      : 'bg-white text-[#55574C] hover:text-[#241412] border border-[#E8D2B5]'
                   }`}
                 >
                   {cat.name} ({count})
@@ -448,8 +448,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
 
           {/* Cards de Insumos */}
           {filteredIngredients.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#fee2d8] p-10 text-center text-[#564240] space-y-3 shadow-xs">
-              <Boxes className="w-10 h-10 mx-auto text-[#89716f]" />
+            <div className="bg-white rounded-2xl border border-[#E8D2B5] p-10 text-center text-[#55574C] space-y-3 shadow-xs">
+              <Boxes className="w-10 h-10 mx-auto text-[#75776A]" />
               <p className="text-sm font-medium">No se encontraron insumos con los filtros seleccionados.</p>
               <button
                 onClick={() => {
@@ -457,7 +457,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                   setSelectedCategoryFilter('todos');
                   setSearchTerm('');
                 }}
-                className="px-4 py-2 rounded-xl bg-[#9e3b37] text-white font-bold text-xs hover:bg-[#822624] transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#590907] text-white font-bold text-xs hover:bg-[#3E0605] transition-all cursor-pointer"
               >
                 Limpiar filtros
               </button>
@@ -474,7 +474,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                 return (
                   <article
                     key={ing.id}
-                    className="flex flex-col bg-white rounded-2xl p-4 border border-[#fee2d8] shadow-xs gap-3 hover:shadow-md transition-shadow"
+                    className="flex flex-col bg-white rounded-2xl p-4 border border-[#E8D2B5] shadow-xs gap-3 hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -487,11 +487,11 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                           }}
                         />
                         <div className="flex flex-col min-w-0">
-                          <h3 className="text-sm font-bold text-[#271812] truncate">
+                          <h3 className="text-sm font-bold text-[#241412] truncate">
                             {ing.name}
                           </h3>
-                          <span className="text-xs text-[#564240]">
-                            Stock: <strong className="text-[#271812] font-mono">{currentStock} {ing.purchasePackageUnit}</strong>{' '}
+                          <span className="text-xs text-[#55574C]">
+                            Stock: <strong className="text-[#241412] font-mono">{currentStock} {ing.purchasePackageUnit}</strong>{' '}
                             (Mín: {minStock} {ing.purchasePackageUnit})
                           </span>
                         </div>
@@ -501,10 +501,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             status === 'critico'
-                              ? 'bg-[#ffdad6] text-[#ba1a1a]'
+                              ? 'bg-[#F5D9D8] text-[#A61C19]'
                               : status === 'por_agotar'
-                              ? 'bg-[#ffddbb] text-[#805521]'
-                              : 'bg-[#cdebbc] text-[#092004]'
+                              ? 'bg-[#F2E2CC] text-[#7A542E]'
+                              : 'bg-[#E1E4D8] text-[#25291E]'
                           }`}
                         >
                           {status === 'critico'
@@ -521,7 +521,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                             setIsModalOpen(true);
                           }}
                           title="Editar insumo"
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[#564240] hover:text-[#9e3b37] hover:bg-[#fee2d8] transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[#55574C] hover:text-[#590907] hover:bg-[#E8D2B5] transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -530,7 +530,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                           type="button"
                           onClick={() => setIngredientToDelete(ing)}
                           title="Eliminar insumo"
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[#89716f] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[#75776A] hover:text-[#A61C19] hover:bg-[#F5D9D8]/50 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -538,30 +538,30 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                     </div>
 
                     {/* Progress Bar */}
-                    <div className="w-full h-2 rounded-full bg-[#f8ddd3] overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#E8D2B5] overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
                           status === 'critico'
-                            ? 'bg-[#ba1a1a]'
+                            ? 'bg-[#A61C19]'
                             : status === 'por_agotar'
-                            ? 'bg-[#805521]'
-                            : 'bg-[#49633e]'
+                            ? 'bg-[#7A542E]'
+                            : 'bg-[#4D5440]'
                         }`}
                         style={{ width: `${percent}%` }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="text-xs text-[#564240]">
-                        Costo: <strong className="text-[#271812] font-mono">{formatCurrency(ing.purchaseCost, business.currencySymbol)} / {ing.purchasePackageQuantity} {ing.purchasePackageUnit}</strong>
+                      <span className="text-xs text-[#55574C]">
+                        Costo: <strong className="text-[#241412] font-mono">{formatCurrency(ing.purchaseCost, business.currencySymbol)} / {ing.purchasePackageQuantity} {ing.purchasePackageUnit}</strong>
                       </span>
 
                       <button
                         type="button"
                         onClick={() => handleRestockEntry(ing, currentStock, 1)}
-                        className="h-8 px-3 rounded-xl bg-[#fee2d8] hover:bg-[#f8ddd3] text-[#271812] text-xs font-semibold flex items-center gap-1 active:scale-95 transition-transform cursor-pointer"
+                        className="h-8 px-3 rounded-xl bg-[#E8D2B5] hover:bg-[#E8D2B5] text-[#241412] text-xs font-semibold flex items-center gap-1 active:scale-95 transition-transform cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5 text-[#9e3b37]" />
+                        <Plus className="w-3.5 h-3.5 text-[#590907]" />
                         <span>+ Reponer</span>
                       </button>
                     </div>
@@ -577,21 +577,21 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       {subTab === 'reposicion' && (
         <div className="space-y-4">
           {shoppingListItems.length === 0 ? (
-            <div className="bg-[#cdebbc]/40 border border-[#cdebbc] rounded-2xl p-8 text-center space-y-2 shadow-xs">
-              <CheckCircle2 className="w-10 h-10 text-[#49633e] mx-auto" />
-              <h3 className="text-base font-bold text-[#092004]">
+            <div className="bg-[#E1E4D8]/40 border border-[#E1E4D8] rounded-2xl p-8 text-center space-y-2 shadow-xs">
+              <CheckCircle2 className="w-10 h-10 text-[#4D5440] mx-auto" />
+              <h3 className="text-base font-bold text-[#25291E]">
                 ¡Inventario seguro! No tienes insumos por debajo del mínimo recomendado.
               </h3>
-              <p className="text-xs text-[#344d2a]">
+              <p className="text-xs text-[#3F4534]">
                 Todas tus materias primas tienen existencias suficientes para la producción.
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#fee2d8] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E8D2B5] shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-[#fff8f6] border-b border-[#fee2d8] text-[#564240] font-bold uppercase text-[10px] tracking-wider">
+                    <tr className="bg-[#FAF5EE] border-b border-[#E8D2B5] text-[#55574C] font-bold uppercase text-[10px] tracking-wider">
                       <th className="py-3 px-4">Insumo</th>
                       <th className="py-3 px-4 text-right">Stock Actual</th>
                       <th className="py-3 px-4 text-right">Mínimo</th>
@@ -601,34 +601,34 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                       <th className="py-3 px-4 text-center">Acción</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#fee2d8]/60">
+                  <tbody className="divide-y divide-[#E8D2B5]/60">
                     {shoppingListItems.map((item) => {
                       const unit = item.ingredient.purchasePackageUnit;
                       return (
-                        <tr key={item.ingredient.id} className="hover:bg-[#fff8f6]">
+                        <tr key={item.ingredient.id} className="hover:bg-[#FAF5EE]">
                           <td className="py-3 px-4">
-                            <div className="font-bold text-[#271812]">
+                            <div className="font-bold text-[#241412]">
                               {item.ingredient.name}
                             </div>
-                            <span className="text-[10px] text-[#564240]">
+                            <span className="text-[10px] text-[#55574C]">
                               {item.ingredient.category}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-[#ba1a1a]">
+                          <td className="py-3 px-4 text-right font-mono font-bold text-[#A61C19]">
                             {item.currentStock} {unit}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-[#564240]">
+                          <td className="py-3 px-4 text-right font-mono text-[#55574C]">
                             {item.minStockAlert} {unit}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-[#805521]">
+                          <td className="py-3 px-4 text-right font-mono font-bold text-[#7A542E]">
                             {item.deficit} {unit}
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#fff1ec] text-[#271812] font-mono font-bold border border-[#f8ddd3]">
+                            <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#F0E2CE] text-[#241412] font-mono font-bold border border-[#E8D2B5]">
                               {item.packagesNeeded} paq. &times; {item.ingredient.purchasePackageQuantity} {unit}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-[#271812]">
+                          <td className="py-3 px-4 text-right font-mono font-bold text-[#241412]">
                             {formatCurrency(item.estimatedCost, business.currencySymbol)}
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -641,7 +641,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                                   item.packagesNeeded
                                 )
                               }
-                              className="px-3 py-1 rounded-lg bg-[#9e3b37] hover:bg-[#822624] text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+                              className="px-3 py-1 rounded-lg bg-[#590907] hover:bg-[#3E0605] text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
                             >
                               + Registrar
                             </button>
@@ -660,11 +660,11 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       {/* Sub-Tab 3: Movimientos y Mermas */}
       {subTab === 'movimientos' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-[#fee2d8] p-5 shadow-xs flex flex-col gap-3">
-            <h3 className="text-sm font-bold text-[#271812]">
+          <div className="bg-white rounded-2xl border border-[#E8D2B5] p-5 shadow-xs flex flex-col gap-3">
+            <h3 className="text-sm font-bold text-[#241412]">
               Movimientos Recientes de Almacén
             </h3>
-            <p className="text-xs text-[#564240]">
+            <p className="text-xs text-[#55574C]">
               Historial de lotes producidos (salida de insumos) y registros de mermas técnicas.
             </p>
 
@@ -672,22 +672,22 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               {batches.slice(0, 8).map((b) => (
                 <div
                   key={b.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#fff8f6] border border-[#f8ddd3] text-xs"
+                  className="flex items-center justify-between p-3 rounded-xl bg-[#FAF5EE] border border-[#E8D2B5] text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#fee2d8] text-[#9e3b37] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-lg bg-[#E8D2B5] text-[#590907] flex items-center justify-center font-bold">
                       <ArrowDownRight className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="font-bold text-[#271812]">
+                      <p className="font-bold text-[#241412]">
                         Producción de {b.productName} ({b.batchCode})
                       </p>
-                      <p className="text-[10px] text-[#564240]">
+                      <p className="text-[10px] text-[#55574C]">
                         {b.date} &bull; {b.totalUnitsProduced} unidades horneadas
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#9e3b37]">
+                  <span className="font-mono font-bold text-[#590907]">
                     -{formatCurrency(b.totalSuppliesCost, business.currencySymbol)}
                   </span>
                 </div>
@@ -699,19 +699,19 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                   className="flex items-center justify-between p-3 rounded-xl bg-red-50/60 border border-red-100 text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-red-100 text-[#ba1a1a] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-lg bg-red-100 text-[#A61C19] flex items-center justify-center font-bold">
                       <Flame className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="font-bold text-[#271812]">
+                      <p className="font-bold text-[#241412]">
                         Merma: {w.itemName} ({w.quantity} {w.unit})
                       </p>
-                      <p className="text-[10px] text-[#ba1a1a]">
+                      <p className="text-[10px] text-[#A61C19]">
                         {w.date} &bull; Motivo: {w.reason}
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#ba1a1a]">
+                  <span className="font-mono font-bold text-[#A61C19]">
                     -{formatCurrency(w.directCostLost, business.currencySymbol)}
                   </span>
                 </div>
