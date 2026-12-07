@@ -1,10 +1,13 @@
 # Dependencias
 node_modules/
 
-# Compilados y caché de TypeScript / Vite
+# Compilados y caché de TypeScript / Vite / .NET
 dist/
 dist-ssr/
 build/
+bin/
+obj/
+TestResults/
 *.tsbuildinfo
 .vite/
 

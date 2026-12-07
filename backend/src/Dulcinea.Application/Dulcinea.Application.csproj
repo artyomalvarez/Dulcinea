@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Dulcinea.Application</RootNamespace>
+    <AssemblyName>Dulcinea.Application</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dulcinea.Domain\Dulcinea.Domain.csproj" />
+  </ItemGroup>
+</Project>
