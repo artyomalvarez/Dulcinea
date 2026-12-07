@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Dulcinea.Api.Tests;
 
+[Collection("ApiE2E")]
 public sealed class ProductionSalesAndInvoicingE2ETests(DulcineaWebApplicationFactory factory)
-    : IClassFixture<DulcineaWebApplicationFactory>
 {
     [Fact]
     public async Task EndToEnd_Production_Sale_Invoice_Dian_Void_And_Exact_Reversal()

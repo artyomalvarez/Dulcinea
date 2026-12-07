@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Dulcinea.Api.Tests;
 
+[Collection("ApiE2E")]
 public sealed class ConcurrencyAndIdempotencyTests(DulcineaWebApplicationFactory factory)
-    : IClassFixture<DulcineaWebApplicationFactory>
 {
     private async Task<(IngredientResponse Ingredient, ProductResponse Product)> SeedProductAsync(
         HttpClient client,

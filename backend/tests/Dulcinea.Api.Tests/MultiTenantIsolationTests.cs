@@ -5,8 +5,8 @@ using Dulcinea.Domain.Enums;
 
 namespace Dulcinea.Api.Tests;
 
+[Collection("ApiE2E")]
 public sealed class MultiTenantIsolationTests(DulcineaWebApplicationFactory factory)
-    : IClassFixture<DulcineaWebApplicationFactory>
 {
     [Fact]
     public async Task Unauthenticated_Request_Returns_401_Without_Html_Redirect()
