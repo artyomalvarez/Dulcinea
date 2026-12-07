@@ -87,6 +87,7 @@ public static class DependencyInjection
         services.AddScoped<ISaleUseCase, SaleService>();
         services.AddScoped<IInvoiceUseCase, InvoiceService>();
         services.AddScoped<IWasteUseCase, WasteService>();
+        services.AddScoped<IBackupImportUseCase, BackupImportService>();
 
         return services;
     }

@@ -82,4 +82,60 @@ describe('adaptador HTTP - contrato de errores', () => {
     const data = await client.get<{ id: string }>('/api/v1/sales/s-1');
     expect(data.id).toBe('s-1');
   });
+
+  it('mapea enums bidireccionalmente entre API .NET y dominio frontend', async () => {
+    const {
+      mapPaymentMethodFromApi,
+      mapPaymentMethodToApi,
+      toDomainBatch,
+      toDomainWaste,
+      toApiWasteType,
+      toApiWasteReason,
+      toDomainInventoryMovement,
+    } = await import('../mappers');
+
+    expect(mapPaymentMethodFromApi('LinkDePago')).toBe('Link de Pago');
+    expect(mapPaymentMethodToApi('Link de Pago')).toBe('LinkDePago');
+
+    const batch = toDomainBatch({
+      id: 'b-1',
+      batchCode: 'L-001',
+      date: '2026-12-06',
+      productId: 'p-1',
+      productName: 'Tarta',
+      numberOfBatches: 1,
+      unitsPerBatch: 8,
+      totalUnitsProduced: 8,
+      totalSuppliesCost: 4000,
+      costPerUnit: 500,
+      unitsSold: 0,
+      status: 'EnProceso',
+    });
+    expect(batch.status).toBe('en_proceso');
+
+    const waste = toDomainWaste({
+      id: 'w-1',
+      date: '2026-12-06',
+      type: 'ProductoDanado',
+      itemName: 'Tarta',
+      quantity: 1,
+      unit: 'pza',
+      directCostLost: 500,
+      potentialRevenueLost: 1500,
+      reason: 'RotoDeforme',
+    });
+    expect(waste.type).toBe('producto_danado');
+    expect(waste.reason).toBe('roto_deforme');
+    expect(toApiWasteType('insumo_vencido')).toBe('InsumoVencido');
+    expect(toApiWasteReason('merma_horneado')).toBe('MermaHorneado');
+
+    const mov = toDomainInventoryMovement({
+      id: 'm-1',
+      type: 'ExitSale',
+      date: '2026-12-06',
+      quantity: 2,
+      unit: 'pza',
+    });
+    expect(mov.type).toBe('exit_sale');
+  });
 });

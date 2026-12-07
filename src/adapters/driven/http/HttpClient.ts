@@ -2,8 +2,8 @@ import { DomainError } from '../../../domain/errors';
 
 /**
  * Cliente HTTP centralizado.
- * Lee VITE_API_BASE_URL y nunca envía secretos del backend (los secretos
- * viven solo en el entorno de despliegue del backend).
+ * Lee VITE_API_BASE_URL, envía cookies HttpOnly (credentials: 'include')
+ * y nunca envía secretos del backend.
  */
 export class HttpClient {
   private readonly baseUrl: string;
@@ -15,6 +15,7 @@ export class HttpClient {
   private async request<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
     const url = typeof input === 'string' ? this.baseUrl + input : input.toString();
     const res = await fetch(url, {
+      credentials: 'include',
       ...init,
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     });
@@ -30,12 +31,39 @@ export class HttpClient {
     return this.request<T>(path, { method: 'GET' });
   }
 
-  post<T, Body = unknown>(path: string, body?: Body): Promise<T> {
-    return this.request<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
+  async getOrNull<T>(path: string): Promise<T | null> {
+    try {
+      return await this.get<T>(path);
+    } catch (err) {
+      if (err instanceof DomainError && (err.code === 'NOT_FOUND' || err.code === 'HTTP_404')) {
+        return null;
+      }
+      throw err;
+    }
   }
 
-  patch<T, Body = unknown>(path: string, body: Body): Promise<T> {
-    return this.request<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
+  post<T, Body = unknown>(path: string, body?: Body, headers?: Record<string, string>): Promise<T> {
+    return this.request<T>(path, {
+      method: 'POST',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  put<T, Body = unknown>(path: string, body: Body, headers?: Record<string, string>): Promise<T> {
+    return this.request<T>(path, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body),
+    });
+  }
+
+  patch<T, Body = unknown>(path: string, body: Body, headers?: Record<string, string>): Promise<T> {
+    return this.request<T>(path, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body),
+    });
   }
 
   delete(path: string): Promise<void> {

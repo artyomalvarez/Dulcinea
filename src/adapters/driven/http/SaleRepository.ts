@@ -13,17 +13,24 @@ export class HttpSaleRepository implements SaleRepository {
   }
 
   async getById(id: Id): Promise<Sale | null> {
-    try {
-      const dto = await this.http.get<SaleDto>(`/api/v1/sales/${id}`);
-      return toDomainSale(dto);
-    } catch (e) {
-      // 404 → null
-      return null;
-    }
+    const dto = await this.http.getOrNull<SaleDto>(`/api/v1/sales/${id}`);
+    return dto ? toDomainSale(dto) : null;
   }
 
   async save(sale: Sale): Promise<void> {
-    await this.http.post<void>('/api/v1/sales', toDtoSale(sale));
+    const dto = toDtoSale(sale);
+    await this.http.post<SaleDto>(
+      '/api/v1/sales',
+      {
+        ...dto,
+        items: dto.items.map((it) => ({
+          ...it,
+          overrideUnitPrice: it.unitPrice,
+        })),
+        idempotencyKey: sale.id,
+      },
+      { 'Idempotency-Key': sale.id }
+    );
   }
 
   async delete(id: Id): Promise<void> {
