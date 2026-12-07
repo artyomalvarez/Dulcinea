@@ -125,10 +125,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-dulcinea-copper/30 space-y-4 my-auto"
+        className="bg-[#141417] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-dulcinea-copper/30 space-y-4 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div className="flex items-center justify-between pb-3 border-b border-[#23241F]">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-dulcinea-cream text-dulcinea-midnight flex items-center justify-center">
               <Boxes className="w-5 h-5 text-dulcinea-copper" />
@@ -137,7 +137,7 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
               <h3 className="text-lg font-bold text-dulcinea-midnight font-serif">
                 {editingIngredient ? 'Editar Insumo de Repostería' : 'Registrar Nuevo Insumo'}
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-[#A5A798]">
                 Asigna su categoría y presentación para automatizar tus recetas
               </p>
             </div>
@@ -145,7 +145,7 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer"
+            className="text-[#7A7C6F] hover:text-[#A5A798] p-1 rounded-lg cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,14 +153,14 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs" noValidate>
           <div>
-            <label className="block font-bold text-gray-700 mb-1">
+            <label className="block font-bold text-[#E8D2B5] mb-1">
               Nombre del Insumo / Ingrediente *
             </label>
             <input
               type="text"
               placeholder="Ej: Mantequilla Gloria, Perlas Doradas, Harina de Trigo"
               {...register('name')}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#2D2E27] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-medium"
             />
             {errors.name && (
               <p className="text-red-600 text-[11px] font-semibold mt-1">{errors.name.message}</p>
@@ -169,10 +169,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Categoría del Insumo *</label>
+              <label className="block font-bold text-[#E8D2B5] mb-1">Categoría del Insumo *</label>
               <select
                 {...register('category')}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-medium"
               >
                 {CATEGORY_DEFINITIONS.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -183,14 +183,14 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
+              <label className="block font-bold text-[#E8D2B5] mb-1">
                 Costo de Compra del Paquete ({business.currencySymbol}) *
               </label>
               <input
                 type="number"
                 step="0.01"
                 {...register('purchaseCost', { valueAsNumber: true })}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-mono font-bold"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-mono font-bold"
               />
               {errors.purchaseCost && (
                 <p className="text-red-600 text-[11px] font-semibold mt-1">
@@ -202,14 +202,14 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
+              <label className="block font-bold text-[#E8D2B5] mb-1">
                 Cantidad del Paquete de Compra *
               </label>
               <input
                 type="number"
                 step="any"
                 {...register('purchasePackageQuantity', { valueAsNumber: true })}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-mono"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper font-mono"
               />
               {errors.purchasePackageQuantity && (
                 <p className="text-red-600 text-[11px] font-semibold mt-1">
@@ -219,10 +219,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Unidad de Medida del Paquete</label>
+              <label className="block font-bold text-[#E8D2B5] mb-1">Unidad de Medida del Paquete</label>
               <select
                 {...register('purchasePackageUnit')}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
               >
                 <option value="g">Gramos (g)</option>
                 <option value="kg">Kilogramos (kg)</option>
@@ -236,9 +236,9 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
 
           <div className="bg-dulcinea-cream/55 rounded-2xl p-3.5 border border-dulcinea-copper/35 text-xs">
             <span className="font-bold text-dulcinea-midnight block mb-1">Cálculo de Costo Base:</span>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-[#A5A798] leading-relaxed">
               Comprando {purchasePackageQuantity} {purchasePackageUnit} por{' '}
-              <strong className="text-gray-900">
+              <strong className="text-[#F4EDE3]">
                 {formatCurrency(purchaseCost, business.currencySymbol)}
               </strong>
               , cada <strong className="text-dulcinea-midnight">{baseUnitDisplay}</strong> cuesta
@@ -249,16 +249,16 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#18181C] p-3.5 rounded-2xl border border-stone-200">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
+              <label className="block font-bold text-[#E8D2B5] mb-1">
                 Stock Actual en Taller ({purchasePackageUnit}) *
               </label>
               <input
                 type="number"
                 step="any"
                 {...register('currentStock', { valueAsNumber: true })}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white font-mono font-bold focus:outline-none focus:border-dulcinea-copper"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] font-mono font-bold focus:outline-none focus:border-dulcinea-copper"
               />
               {errors.currentStock && (
                 <p className="text-red-600 text-[11px] font-semibold mt-1">
@@ -268,14 +268,14 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
+              <label className="block font-bold text-[#E8D2B5] mb-1">
                 Stock Mínimo para Alerta ({purchasePackageUnit}) *
               </label>
               <input
                 type="number"
                 step="any"
                 {...register('minStockAlert', { valueAsNumber: true })}
-                className="w-full px-3 py-2 rounded-xl border border-dulcinea-cherry/40 bg-white font-mono font-bold text-dulcinea-cherry focus:outline-none focus:border-dulcinea-cherry"
+                className="w-full px-3 py-2 rounded-xl border border-dulcinea-cherry/40 bg-[#141417] font-mono font-bold text-dulcinea-cherry focus:outline-none focus:border-dulcinea-cherry"
               />
               {errors.minStockAlert && (
                 <p className="text-red-600 text-[11px] font-semibold mt-1">
@@ -286,28 +286,28 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-gray-700 mb-1">
+            <label className="block font-bold text-[#E8D2B5] mb-1">
               Notas / Marca / Proveedor (Opcional)
             </label>
             <input
               type="text"
               placeholder="Ej: Proveedor Central de Abastos, marca Lurpak, color dorado"
               {...register('notes')}
-              className="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#23241F]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-2xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-medium cursor-pointer transition-all active:scale-95"
+              className="px-4 py-2 rounded-2xl border border-[#2D2E27] text-[#E8D2B5] hover:bg-[#1D1D22] font-medium cursor-pointer transition-all active:scale-95"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-[#2B2D26] text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
+              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-[#0E0E11] text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
               Guardar Insumo
             </button>

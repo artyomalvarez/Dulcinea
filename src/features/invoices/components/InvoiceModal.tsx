@@ -164,13 +164,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-gray-100 flex flex-col max-h-[92vh] overflow-hidden"
+        className="bg-[#141417] rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-[#23241F] flex flex-col max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-amber-700 to-rose-700 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#141417]/20 flex items-center justify-center">
               <Receipt className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -190,101 +190,101 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           {/* Invoice Meta */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/50 p-4 rounded-2xl border border-amber-200/60">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Folio / Número *</label>
+              <label className="block font-bold text-[#E8D2B5] mb-1">Folio / Número *</label>
               <input
                 type="text"
                 required
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white font-mono font-bold focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] font-mono font-bold focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Fecha de Emisión *</label>
+              <label className="block font-bold text-[#E8D2B5] mb-1">Fecha de Emisión *</label>
               <input
                 type="date"
                 required
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Fecha de Vencimiento *</label>
+              <label className="block font-bold text-[#E8D2B5] mb-1">Fecha de Vencimiento *</label>
               <input
                 type="date"
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
 
           {/* Customer Details */}
           <div className="space-y-3">
-            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-[#A5A798] uppercase tracking-wider block">
               Datos del Cliente / Receptor
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Cliente / Nombre del Negocio *</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">Cliente / Nombre del Negocio *</label>
                 <input
                   type="text"
                   required
                   placeholder="Ej: Carolina Méndez, Café Dulce Bistro"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">NIT / Identificación Fiscal</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">NIT / Identificación Fiscal</label>
                 <input
                   type="text"
                   placeholder="Ej: 901.452.389-1"
                   value={customerTaxId}
                   onChange={(e) => setCustomerTaxId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500 font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500 font-mono"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Dirección Fiscal / Entrega</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">Dirección Fiscal / Entrega</label>
                 <input
                   type="text"
                   placeholder="Calle, Número, Barrio, Ciudad"
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Teléfono</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">Teléfono</label>
                 <input
                   type="tel"
                   placeholder="+57 300 123 4567"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Correo Electrónico</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">Correo Electrónico</label>
                 <input
                   type="email"
                   placeholder="cliente@dominio.com"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -293,15 +293,15 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           {/* Line Items */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-[#A5A798] uppercase tracking-wider block">
                 Conceptos a Facturar
               </span>
               {products.length > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-gray-400">Rellenar con:</span>
+                  <span className="text-[11px] text-[#7A7C6F]">Rellenar con:</span>
                   <select
                     onChange={(e) => handleSelectProduct(e.target.value)}
-                    className="text-xs py-1 px-2 rounded-lg border border-gray-200 bg-white"
+                    className="text-xs py-1 px-2 rounded-lg border border-[#2D2E27] bg-[#141417]"
                   >
                     <option value="">-- Catálogo de productos --</option>
                     {products.map((p) => (
@@ -315,14 +315,14 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
 
             {/* Input row */}
-            <div className="p-3 bg-gray-50 rounded-2xl border border-gray-200 flex flex-col sm:flex-row items-center gap-2">
+            <div className="p-3 bg-[#18181C] rounded-2xl border border-[#2D2E27] flex flex-col sm:flex-row items-center gap-2">
               <div className="flex-1 w-full sm:w-auto">
                 <input
                   type="text"
                   placeholder="Descripción del pastel, galletas o servicio..."
                   value={newItemDesc}
                   onChange={(e) => setNewItemDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] text-xs focus:outline-none focus:border-amber-500"
                 />
               </div>
 
@@ -333,7 +333,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   placeholder="Cant"
                   value={newItemQty}
                   onChange={(e) => setNewItemQty(Number(e.target.value))}
-                  className="w-20 px-2 py-2 rounded-xl border border-gray-200 bg-white text-xs font-mono font-bold text-center focus:outline-none focus:border-amber-500"
+                  className="w-20 px-2 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] text-xs font-mono font-bold text-center focus:outline-none focus:border-amber-500"
                 />
 
                 <input
@@ -343,7 +343,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   placeholder="Precio U"
                   value={newItemPrice}
                   onChange={(e) => setNewItemPrice(Number(e.target.value))}
-                  className="w-24 px-2 py-2 rounded-xl border border-gray-200 bg-white text-xs font-mono font-bold text-center focus:outline-none focus:border-amber-500"
+                  className="w-24 px-2 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] text-xs font-mono font-bold text-center focus:outline-none focus:border-amber-500"
                 />
 
                 <button
@@ -358,10 +358,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
 
             {/* Items Table */}
-            <div className="border border-gray-100 rounded-2xl overflow-hidden bg-white shadow-2xs">
+            <div className="border border-[#23241F] rounded-2xl overflow-hidden bg-[#141417] shadow-2xs">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-gray-50 text-gray-500 uppercase text-[10px] font-semibold border-b border-gray-100">
+                  <tr className="bg-[#18181C] text-[#A5A798] uppercase text-[10px] font-semibold border-b border-[#23241F]">
                     <th className="py-2.5 px-3">Descripción</th>
                     <th className="py-2.5 px-3 text-center">Cant</th>
                     <th className="py-2.5 px-3 text-right">Precio U</th>
@@ -369,31 +369,31 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                     <th className="py-2.5 px-3 text-center w-10"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-[#252620]">
                   {items.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-6 text-center text-gray-400">
+                      <td colSpan={5} className="py-6 text-center text-[#7A7C6F]">
                         Agrega al menos un concepto a la factura.
                       </td>
                     </tr>
                   ) : (
                     items.map((item) => (
-                      <tr key={item.id} className="hover:bg-gray-50">
-                        <td className="py-2.5 px-3 font-semibold text-gray-800">{item.description}</td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold text-gray-900">
+                      <tr key={item.id} className="hover:bg-[#1D1D22]">
+                        <td className="py-2.5 px-3 font-semibold text-[#F4EDE3]">{item.description}</td>
+                        <td className="py-2.5 px-3 text-center font-mono font-bold text-[#F4EDE3]">
                           {item.quantity}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-gray-700">
+                        <td className="py-2.5 px-3 text-right font-mono text-[#E8D2B5]">
                           {formatCurrency(item.unitPrice, business.currencySymbol)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-gray-900">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#F4EDE3]">
                           {formatCurrency(item.amount, business.currencySymbol)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(item.id)}
-                            className="text-gray-400 hover:text-rose-600 p-1"
+                            className="text-[#7A7C6F] hover:text-rose-600 p-1"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -411,22 +411,22 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             <div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Método de Pago</label>
+                  <label className="block font-bold text-[#E8D2B5] mb-1">Método de Pago</label>
                   <input
                     type="text"
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
                     placeholder="Transferencia SPEI, Efectivo"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Estado de la Factura</label>
+                  <label className="block font-bold text-[#E8D2B5] mb-1">Estado de la Factura</label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as InvoiceStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] bg-[#141417] focus:outline-none focus:border-amber-500"
                   >
                     <option value="Emitida">Emitida (Por Cobrar)</option>
                     <option value="Pagada">Pagada</option>
@@ -436,26 +436,26 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
               </div>
 
               <div className="mt-3">
-                <label className="block font-bold text-gray-700 mb-1">Notas / Términos de Entrega</label>
+                <label className="block font-bold text-[#E8D2B5] mb-1">Notas / Términos de Entrega</label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#2D2E27] focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
 
             {/* Summary card */}
-            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-2.5">
-              <div className="flex justify-between text-gray-600">
+            <div className="bg-[#18181C] p-4 rounded-2xl border border-[#2D2E27] space-y-2.5">
+              <div className="flex justify-between text-[#A5A798]">
                 <span>Subtotal:</span>
-                <span className="font-mono font-bold text-gray-900">
+                <span className="font-mono font-bold text-[#F4EDE3]">
                   {formatCurrency(subtotal, business.currencySymbol)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-gray-600">
+              <div className="flex items-center justify-between text-[#A5A798]">
                 <div className="flex items-center gap-1.5">
                   <span>Tasa Impuesto:</span>
                   <input
@@ -468,12 +468,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   />
                   <span>%</span>
                 </div>
-                <span className="font-mono font-bold text-gray-900">
+                <span className="font-mono font-bold text-[#F4EDE3]">
                   {formatCurrency(taxAmount, business.currencySymbol)}
                 </span>
               </div>
 
-              <div className="border-t border-gray-200 pt-2 flex justify-between text-base font-extrabold text-amber-950">
+              <div className="border-t border-[#2D2E27] pt-2 flex justify-between text-base font-extrabold text-amber-950">
                 <span>TOTAL A PAGAR:</span>
                 <span className="font-mono text-lg font-extrabold text-amber-900">
                   {formatCurrency(total, business.currencySymbol)}
@@ -484,11 +484,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 bg-[#18181C] border-t border-[#23241F] flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100 font-medium text-xs cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#2D2E27] text-[#E8D2B5] hover:bg-[#1F1F24] font-medium text-xs cursor-pointer"
           >
             Cancelar
           </button>

@@ -112,7 +112,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left: Inputs Column (5 cols) */}
-        <div className="lg:col-span-5 bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+        <div className="lg:col-span-5 bg-[#141417] p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-dulcinea-midnight font-serif flex items-center gap-2">
             <Calculator className="w-4 h-4 text-dulcinea-copper" />
             <span>Paso 1. Configura tu Producción</span>
@@ -144,7 +144,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
                     setDesiredMarginPercent(prod.suggestedMarginPercent || 50);
                   }
                 }}
-                className="w-full px-3 py-1.5 text-xs rounded-lg border border-dulcinea-copper/40 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-dulcinea-blue/30"
+                className="w-full px-3 py-1.5 text-xs rounded-lg border border-dulcinea-copper/40 bg-[#141417] font-medium focus:outline-none focus:ring-2 focus:ring-dulcinea-blue/30"
               >
                 <option value="">-- Cargar receta existente --</option>
                 {products.map((p) => (
@@ -248,7 +248,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
               </div>
             </div>
 
-            <div className="bg-stone-50 p-3.5 rounded-xl border border-stone-200 space-y-2.5">
+            <div className="bg-[#18181C] p-3.5 rounded-xl border border-stone-200 space-y-2.5">
               <div className="flex justify-between items-center text-xs font-bold text-dulcinea-text">
                 <span>5. Margen Objetivo Deseado</span>
                 <span className="font-mono px-2 py-0.5 rounded-md bg-dulcinea-blue text-white">
@@ -266,7 +266,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
 
               {/* Price Comparison Card */}
               <div className="grid grid-cols-3 gap-2 pt-1 text-center text-[11px]">
-                <div className="bg-white p-2 rounded-lg border border-stone-200">
+                <div className="bg-[#141417] p-2 rounded-lg border border-stone-200">
                   <span className="text-dulcinea-muted block">Actual</span>
                   <span className="font-mono font-bold text-dulcinea-midnight">
                     {formatCurrency(sellingPrice, business.currencySymbol)}
@@ -278,7 +278,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
                     {formatCurrency(suggestedPriceForMargin, business.currencySymbol)}
                   </span>
                 </div>
-                <div className="bg-white p-2 rounded-lg border border-stone-200">
+                <div className="bg-[#141417] p-2 rounded-lg border border-stone-200">
                   <span className="text-dulcinea-muted block">Diferencia</span>
                   <span
                     className={`font-mono font-bold ${
@@ -309,25 +309,25 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
         <div className="lg:col-span-7 space-y-4">
           {/* Main Results Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white p-3.5 rounded-2xl border border-gray-200 shadow-2xs">
-              <span className="text-[10px] font-bold text-gray-400 uppercase block">Costo / Unidad</span>
+            <div className="bg-[#141417] p-3.5 rounded-2xl border border-[#2D2E27] shadow-2xs">
+              <span className="text-[10px] font-bold text-[#7A7C6F] uppercase block">Costo / Unidad</span>
               <div className="text-xl font-extrabold text-amber-900 font-mono mt-1">
                 {formatCurrency(costPerUnit, business.currencySymbol)}
               </div>
-              <span className="text-[10px] text-gray-500 font-mono">
+              <span className="text-[10px] text-[#A5A798] font-mono">
                 {totalSupplies} ÷ {totalUnits}
               </span>
             </div>
 
-            <div className="bg-white p-3.5 rounded-2xl border border-gray-200 shadow-2xs">
-              <span className="text-[10px] font-bold text-gray-400 uppercase block">Precio Venta</span>
-              <div className="text-xl font-extrabold text-gray-900 font-mono mt-1">
+            <div className="bg-[#141417] p-3.5 rounded-2xl border border-[#2D2E27] shadow-2xs">
+              <span className="text-[10px] font-bold text-[#7A7C6F] uppercase block">Precio Venta</span>
+              <div className="text-xl font-extrabold text-[#F4EDE3] font-mono mt-1">
                 {formatCurrency(sellingPrice, business.currencySymbol)}
               </div>
-              <span className="text-[10px] text-gray-500">Al cliente</span>
+              <span className="text-[10px] text-[#A5A798]">Al cliente</span>
             </div>
 
-            <div className="bg-white p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-2xs">
+            <div className="bg-[#141417] p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-2xs">
               <span className="text-[10px] font-bold text-emerald-800 uppercase block">Utilidad / U</span>
               <div className="text-xl font-extrabold text-emerald-700 font-mono mt-1">
                 +{formatCurrency(profitPerUnit, business.currencySymbol)}
@@ -337,7 +337,7 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
               </span>
             </div>
 
-            <div className="bg-white p-3.5 rounded-2xl border border-amber-300 bg-amber-50/30 shadow-2xs">
+            <div className="bg-[#141417] p-3.5 rounded-2xl border border-amber-300 bg-amber-50/30 shadow-2xs">
               <span className="text-[10px] font-bold text-amber-900 uppercase block">Ganancia Lote</span>
               <div className="text-xl font-extrabold text-amber-800 font-mono mt-1">
                 +{formatCurrency(totalBatchProfit, business.currencySymbol)}
@@ -349,55 +349,55 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
           </div>
 
           {/* Educational Step-by-Step Card */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-xs space-y-4">
-            <h4 className="text-sm font-bold text-gray-900 font-serif">
+          <div className="bg-[#141417] p-5 rounded-3xl border border-[#2D2E27] shadow-xs space-y-4">
+            <h4 className="text-sm font-bold text-[#F4EDE3] font-serif">
               Desglose Matemático de las Fórmulas Utilizadas:
             </h4>
 
             <div className="space-y-3 text-xs">
               {/* Formula 1 */}
-              <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-start gap-3">
+              <div className="p-3 bg-[#18181C] rounded-2xl border border-[#23241F] flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
                   1
                 </div>
                 <div>
-                  <strong className="text-gray-900 block">Cálculo del Costo por Unidad (Costo Unitario):</strong>
-                  <div className="font-mono text-gray-800 bg-white px-2.5 py-1 rounded-lg border border-gray-200 mt-1 inline-block">
+                  <strong className="text-[#F4EDE3] block">Cálculo del Costo por Unidad (Costo Unitario):</strong>
+                  <div className="font-mono text-[#F4EDE3] bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2D2E27] mt-1 inline-block">
                     Costo Unitario = Gasto Total en Insumos ÷ Total Unidades
                   </div>
-                  <p className="mt-1 text-gray-600">
+                  <p className="mt-1 text-[#A5A798]">
                     Sustituyendo con tus datos: <strong>{totalSupplies} ÷ {totalUnits} = {formatCurrency(costPerUnit, business.currencySymbol)} por cada unidad producida</strong>.
                   </p>
                 </div>
               </div>
 
               {/* Formula 2 */}
-              <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-start gap-3">
+              <div className="p-3 bg-[#18181C] rounded-2xl border border-[#23241F] flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
                   2
                 </div>
                 <div>
-                  <strong className="text-gray-900 block">Cálculo de la Utilidad Neta por Unidad:</strong>
-                  <div className="font-mono text-gray-800 bg-white px-2.5 py-1 rounded-lg border border-gray-200 mt-1 inline-block">
+                  <strong className="text-[#F4EDE3] block">Cálculo de la Utilidad Neta por Unidad:</strong>
+                  <div className="font-mono text-[#F4EDE3] bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2D2E27] mt-1 inline-block">
                     Utilidad Unitaria = Precio de Venta - Costo Unitario
                   </div>
-                  <p className="mt-1 text-gray-600">
+                  <p className="mt-1 text-[#A5A798]">
                     Sustituyendo: <strong>{sellingPrice} - {costPerUnit.toFixed(2)} = +{formatCurrency(profitPerUnit, business.currencySymbol)} de ganancia por unidad vendida</strong>.
                   </p>
                 </div>
               </div>
 
               {/* Formula 3 */}
-              <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-start gap-3">
+              <div className="p-3 bg-[#18181C] rounded-2xl border border-[#23241F] flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
                   3
                 </div>
                 <div>
-                  <strong className="text-gray-900 block">Cálculo del Margen de Ganancia Porcentual (%):</strong>
-                  <div className="font-mono text-gray-800 bg-white px-2.5 py-1 rounded-lg border border-gray-200 mt-1 inline-block">
+                  <strong className="text-[#F4EDE3] block">Cálculo del Margen de Ganancia Porcentual (%):</strong>
+                  <div className="font-mono text-[#F4EDE3] bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2D2E27] mt-1 inline-block">
                     Margen % = (Utilidad ÷ Precio de Venta) × 100
                   </div>
-                  <p className="mt-1 text-gray-600">
+                  <p className="mt-1 text-[#A5A798]">
                     Sustituyendo: ({profitPerUnit.toFixed(2)} ÷ {sellingPrice}) × 100 ={' '}
                     <strong>{formatPercent(grossMarginPercent)}</strong> de margen real sobre venta.
                   </p>
@@ -405,16 +405,16 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
               </div>
 
               {/* Formula 4 */}
-              <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-start gap-3">
+              <div className="p-3 bg-[#18181C] rounded-2xl border border-[#23241F] flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
                   4
                 </div>
                 <div>
-                  <strong className="text-gray-900 block">Utilidad Total de la Tanda / Lote Completo:</strong>
-                  <div className="font-mono text-gray-800 bg-white px-2.5 py-1 rounded-lg border border-gray-200 mt-1 inline-block">
+                  <strong className="text-[#F4EDE3] block">Utilidad Total de la Tanda / Lote Completo:</strong>
+                  <div className="font-mono text-[#F4EDE3] bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2D2E27] mt-1 inline-block">
                     Utilidad del Lote = Total Unidades × Utilidad Unitaria
                   </div>
-                  <p className="mt-1 text-gray-600">
+                  <p className="mt-1 text-[#A5A798]">
                     Sustituyendo: {totalUnits} unidades × {profitPerUnit.toFixed(2)} ={' '}
                     <strong className="text-emerald-700">+{formatCurrency(totalBatchProfit, business.currencySymbol)} de utilidad neta final</strong>.
                   </p>
@@ -430,11 +430,11 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
                 <Sparkles className="w-4 h-4 text-amber-700" />
                 <span>Punto de Equilibrio (Recuperar la inversión):</span>
               </span>
-              <p className="text-gray-600">
-                Solo necesitas vender <strong className="text-gray-900 font-mono text-sm">{breakevenUnits} unidades</strong> de las {totalUnits} producidas para recuperar al 100% tus {formatCurrency(totalSupplies, business.currencySymbol)} invertidos.
+              <p className="text-[#A5A798]">
+                Solo necesitas vender <strong className="text-[#F4EDE3] font-mono text-sm">{breakevenUnits} unidades</strong> de las {totalUnits} producidas para recuperar al 100% tus {formatCurrency(totalSupplies, business.currencySymbol)} invertidos.
               </p>
             </div>
-            <div className="bg-white px-3 py-1.5 rounded-xl border border-amber-300 font-mono font-bold text-amber-900 shrink-0">
+            <div className="bg-[#141417] px-3 py-1.5 rounded-xl border border-amber-300 font-mono font-bold text-amber-900 shrink-0">
               {breakevenUnits} / {totalUnits} u
             </div>
           </div>
@@ -453,12 +453,12 @@ export const ProfitabilityCalculatorModal: React.FC<ProfitabilityCalculatorModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-gray-100 my-auto max-h-[92vh] overflow-y-auto">
+      <div className="bg-[#141417] rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-[#23241F] my-auto max-h-[92vh] overflow-y-auto">
         <div className="flex justify-end mb-2">
           {onClose && (
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 p-1 rounded-xl hover:bg-gray-100"
+              className="text-[#7A7C6F] hover:text-[#A5A798] p-1 rounded-xl hover:bg-[#1F1F24]"
             >
               ✕
             </button>

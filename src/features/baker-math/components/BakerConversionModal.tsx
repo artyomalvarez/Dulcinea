@@ -203,25 +203,25 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-[#FAF5EE] rounded-3xl max-w-2xl w-full my-auto shadow-2xl border border-[#E8D2B5] overflow-hidden flex flex-col max-h-[95vh]"
+        className="bg-[#141417] rounded-3xl max-w-2xl w-full my-auto shadow-2xl border border-[#2D2E27] overflow-hidden flex flex-col max-h-[95vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
-        <div className="p-4 sm:p-5 pb-3 border-b border-[#E8D2B5] flex items-center justify-between bg-white shrink-0">
+        <div className="p-4 sm:p-5 pb-3 border-b border-[#2D2E27] flex items-center justify-between bg-[#141417] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#3B3D34] border border-[#E8D2B5]/40 flex items-center justify-center text-[#DEC29F] shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#1E1E24] border border-[#2D2E27]/40 flex items-center justify-center text-[#DEC29F] shadow-sm shrink-0">
               <Wheat className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-[#241412] tracking-tight">
+                <h2 className="text-base sm:text-lg font-black text-[#F4EDE3] tracking-tight">
                   Balanza Panadera &amp; Conversión
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#E8D2B5]/50 text-[#6E4A28] text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-[#1F1F24]/70 text-[#D4B896] text-[10px] font-bold">
                   Escandallo Vivo
                 </span>
               </div>
-              <p className="text-xs text-[#55574C]">
+              <p className="text-xs text-[#A5A798]">
                 Factor de escala, porcentaje panadero (100% harina) y control de pesaje.
               </p>
             </div>
@@ -230,21 +230,21 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#55574C] hover:text-[#A61C19] hover:bg-[#E8D2B5] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#A5A798] hover:text-[#F29B99] hover:bg-[#1E1E23] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Horizontal Mode Tabs */}
-        <div className="flex items-center bg-[#F0E2CE] p-1.5 border-b border-[#E8D2B5] gap-1 overflow-x-auto shrink-0 no-scrollbar">
+        <div className="flex items-center bg-[#1C1C20] p-1.5 border-b border-[#2D2E27] gap-1 overflow-x-auto shrink-0 no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('factor')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'factor'
                 ? 'bg-[#590907] text-white shadow-xs'
-                : 'text-[#55574C] hover:text-[#241412]'
+                : 'text-[#A5A798] hover:text-[#F4EDE3]'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -257,7 +257,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'bakers'
                 ? 'bg-[#590907] text-white shadow-xs'
-                : 'text-[#55574C] hover:text-[#241412]'
+                : 'text-[#A5A798] hover:text-[#F4EDE3]'
             }`}
           >
             <Wheat className="w-4 h-4" />
@@ -270,7 +270,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'units'
                 ? 'bg-[#590907] text-white shadow-xs'
-                : 'text-[#55574C] hover:text-[#241412]'
+                : 'text-[#A5A798] hover:text-[#F4EDE3]'
             }`}
           >
             <Scale className="w-4 h-4" />
@@ -284,9 +284,9 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
           {activeTab === 'factor' && (
             <div className="space-y-4">
               {/* Selector de Receta */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-[#E8D2B5] shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#141417] p-3.5 rounded-2xl border border-[#2D2E27] shadow-xs">
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] uppercase font-bold text-[#55574C] block">
+                  <span className="text-[10px] uppercase font-bold text-[#A5A798] block">
                     Receta base del catálogo
                   </span>
                   <select
@@ -296,7 +296,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       const p = products.find((x) => x.id === e.target.value);
                       if (p) setTargetYield(Math.round((p.batchYieldUnits || 12) * 2));
                     }}
-                    className="w-full mt-1 px-3 py-1.5 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl text-xs font-bold text-[#241412] outline-hidden cursor-pointer"
+                    className="w-full mt-1 px-3 py-1.5 bg-[#141417] border border-[#2D2E27] rounded-xl text-xs font-bold text-[#F4EDE3] outline-hidden cursor-pointer"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -306,10 +306,10 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                   </select>
                 </div>
 
-                <div className="flex items-center gap-2 bg-[#FAF5EE] p-2 rounded-xl border border-[#E8D2B5]">
+                <div className="flex items-center gap-2 bg-[#141417] p-2 rounded-xl border border-[#2D2E27]">
                   <div className="text-right">
-                    <span className="text-[10px] text-[#55574C] block">Original</span>
-                    <span className="text-xs font-mono font-bold text-[#241412]">
+                    <span className="text-[10px] text-[#A5A798] block">Original</span>
+                    <span className="text-xs font-mono font-bold text-[#F4EDE3]">
                       {baseYield} {selectedProduct?.yieldUnitName}
                     </span>
                   </div>
@@ -317,33 +317,33 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
               </div>
 
               {/* Caja de Cálculo del Factor */}
-              <div className="bg-[#E8D2B5]/30 border border-[#E8D2B5] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-[#1C1B18] border border-[#2D2E27] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#7A542E] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
                     {factor}x
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-[#331F0D] block">
+                    <span className="text-xs font-bold text-[#E8D2B5] block">
                       Factor de Conversión: {factor}
                     </span>
-                    <span className="text-[11px] text-[#6E4A28]">
+                    <span className="text-[11px] text-[#D4B896]">
                       Fórmula: {targetYield} deseados &divide; {baseYield} originales = {factor}
                     </span>
                   </div>
                 </div>
 
                 {/* Control Táctil de Porciones Deseadas */}
-                <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#E8D2B5] shadow-xs">
+                <div className="flex items-center gap-2 bg-[#141417] px-3 py-1.5 rounded-xl border border-[#2D2E27] shadow-xs">
                   <button
                     type="button"
                     onClick={() => setTargetYield(Math.max(1, targetYield - 5))}
-                    className="w-7 h-7 rounded-lg bg-[#FAF5EE] text-[#241412] hover:bg-[#E8D2B5] flex items-center justify-center font-bold active:scale-95 cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-[#141417] text-[#F4EDE3] hover:bg-[#1E1E23] flex items-center justify-center font-bold active:scale-95 cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
 
                   <div className="text-center px-1">
-                    <span className="text-[9px] uppercase font-bold text-[#55574C] block">
+                    <span className="text-[9px] uppercase font-bold text-[#A5A798] block">
                       Meta hoy
                     </span>
                     <input
@@ -351,7 +351,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       min={1}
                       value={targetYield}
                       onChange={(e) => setTargetYield(Math.max(1, Number(e.target.value)))}
-                      className="w-16 text-center text-sm font-black text-[#590907] font-mono outline-hidden bg-transparent"
+                      className="w-16 text-center text-sm font-black text-[#E8D2B5] font-mono outline-hidden bg-transparent"
                     />
                   </div>
 
@@ -366,11 +366,11 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
               </div>
 
               {/* Hoja de Pesaje en Mesa (Mise en place) */}
-              <div className="bg-white rounded-2xl border border-[#E8D2B5] shadow-xs overflow-hidden">
-                <div className="p-3.5 bg-[#FAF5EE] border-b border-[#E8D2B5] flex items-center justify-between">
+              <div className="bg-[#141417] rounded-2xl border border-[#2D2E27] shadow-xs overflow-hidden">
+                <div className="p-3.5 bg-[#141417] border-b border-[#2D2E27] flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <ChefHat className="w-4 h-4 text-[#590907]" />
-                    <h3 className="text-xs font-bold text-[#241412]">
+                    <ChefHat className="w-4 h-4 text-[#E8D2B5]" />
+                    <h3 className="text-xs font-bold text-[#F4EDE3]">
                       Hoja de Pesaje en Mesa (Mise en Place)
                     </h3>
                   </div>
@@ -378,9 +378,9 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyScaleSheet}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E8D2B5] text-[11px] font-bold text-[#241412] hover:bg-[#FAF5EE] flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2D2E27] text-[11px] font-bold text-[#F4EDE3] hover:bg-[#141417] flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    <Copy className="w-3 h-3 text-[#590907]" />
+                    <Copy className="w-3 h-3 text-[#E8D2B5]" />
                     <span>Copiar Lista</span>
                   </button>
                 </div>
@@ -393,7 +393,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                         key={item.ingredientId || idx}
                         onClick={() => toggleCheckIngredient(item.ingredientId || String(idx))}
                         className={`p-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                          isChecked ? 'bg-emerald-50/50' : 'hover:bg-[#FAF5EE]'
+                          isChecked ? 'bg-emerald-50/50' : 'hover:bg-[#141417]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -401,7 +401,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                             className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all ${
                               isChecked
                                 ? 'bg-emerald-600 border-emerald-600 text-white'
-                                : 'border-[#75776A]/40 bg-white'
+                                : 'border-[#75776A]/40 bg-[#141417]'
                             }`}
                           >
                             {isChecked && <Check className="w-3.5 h-3.5" />}
@@ -410,12 +410,12 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                           <div>
                             <span
                               className={`font-semibold text-xs block truncate ${
-                                isChecked ? 'line-through text-stone-400' : 'text-[#241412]'
+                                isChecked ? 'line-through text-stone-400' : 'text-[#F4EDE3]'
                               }`}
                             >
                               {item.name}
                             </span>
-                            <span className="text-[10px] text-[#55574C] font-mono">
+                            <span className="text-[10px] text-[#A5A798] font-mono">
                               Original: {item.originalQuantity} {item.unit} &bull; Cuenta:{' '}
                               {item.originalQuantity} &times; {factor}
                             </span>
@@ -423,11 +423,11 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                         </div>
 
                         <div className="text-right">
-                          <span className="text-sm font-black text-[#590907] font-mono">
+                          <span className="text-sm font-black text-[#E8D2B5] font-mono">
                             {item.scaledQuantity} {item.unit}
                           </span>
                           {item.isEgg && item.eggWeightEquivalentGrams && (
-                            <span className="block text-[10px] text-[#4D5440] font-mono font-semibold">
+                            <span className="block text-[10px] text-[#9FBE95] font-mono font-semibold">
                               ~{item.eggWeightEquivalentGrams} g (balanza)
                             </span>
                           )}
@@ -446,8 +446,8 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       key={idx}
                       className={`p-3 rounded-xl border flex items-start gap-2.5 text-xs ${
                         alt.type === 'warning'
-                          ? 'bg-[#F5D9D8]/40 border-[#F5D9D8] text-[#3E0605]'
-                          : 'bg-[#E1E4D8]/30 border-[#E1E4D8] text-[#25291E]'
+                          ? 'bg-[#2E1111]/40 border-[#F5D9D8] text-[#3E0605]'
+                          : 'bg-[#1B261C]/30 border-[#E1E4D8] text-[#B5D1AA]'
                       }`}
                     >
                       <Info className="w-4 h-4 shrink-0 mt-0.5" />
@@ -463,13 +463,13 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
           {activeTab === 'bakers' && (
             <div className="space-y-4">
               {/* Explicación Concepto */}
-              <div className="bg-[#F0E2CE] p-3.5 rounded-2xl border border-[#E8D2B5] text-xs text-[#55574C] space-y-1">
-                <span className="font-bold text-[#241412] block">
+              <div className="bg-[#1C1C20] p-3.5 rounded-2xl border border-[#2D2E27] text-xs text-[#A5A798] space-y-1">
+                <span className="font-bold text-[#F4EDE3] block">
                   Regla de Oro: La Harina siempre es el 100%
                 </span>
                 <p>
                   Todos los demás ingredientes se calculan como porcentaje del peso de la harina:{' '}
-                  <span className="font-mono text-[#590907] font-bold">
+                  <span className="font-mono text-[#E8D2B5] font-bold">
                     % = (peso ingrediente &divide; peso harina) &times; 100
                   </span>
                 </p>
@@ -477,41 +477,41 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
 
               {/* Indicadores Clave de Masa (Hidratación, Sal, Grasa) */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs text-center">
-                  <span className="text-[10px] uppercase font-bold text-[#55574C] block">
+                <div className="p-3 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs text-center">
+                  <span className="text-[10px] uppercase font-bold text-[#A5A798] block">
                     Hidratación (Agua)
                   </span>
-                  <span className="text-xl font-black text-[#590907] font-mono">
+                  <span className="text-xl font-black text-[#E8D2B5] font-mono">
                     {bakerFormula.hydrationPercent}%
                   </span>
-                  <span className="text-[10px] text-[#4D5440] block">
+                  <span className="text-[10px] text-[#9FBE95] block">
                     {bakerFormula.hydrationPercent > 70 ? 'Masa húmeda' : 'Masa estándar'}
                   </span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs text-center">
-                  <span className="text-[10px] uppercase font-bold text-[#55574C] block">Sal</span>
-                  <span className="text-xl font-black text-[#7A542E] font-mono">
+                <div className="p-3 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs text-center">
+                  <span className="text-[10px] uppercase font-bold text-[#A5A798] block">Sal</span>
+                  <span className="text-xl font-black text-[#E8D2B5] font-mono">
                     {bakerFormula.saltPercent}%
                   </span>
-                  <span className="text-[10px] text-[#55574C] block">Recomendado: 2%</span>
+                  <span className="text-[10px] text-[#A5A798] block">Recomendado: 2%</span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs text-center">
-                  <span className="text-[10px] uppercase font-bold text-[#55574C] block">
+                <div className="p-3 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs text-center">
+                  <span className="text-[10px] uppercase font-bold text-[#A5A798] block">
                     Masa Total Base
                   </span>
-                  <span className="text-xl font-black text-[#241412] font-mono">
+                  <span className="text-xl font-black text-[#F4EDE3] font-mono">
                     {bakerFormula.totalPercentage}%
                   </span>
-                  <span className="text-[10px] text-[#55574C] block">
+                  <span className="text-[10px] text-[#A5A798] block">
                     {bakerFormula.totalDoughWeightGrams} g
                   </span>
                 </div>
               </div>
 
               {/* Selector de Modo de Escala: Por Harina vs Por Masa Total */}
-              <div className="bg-white p-4 rounded-2xl border border-[#E8D2B5] shadow-xs space-y-3">
+              <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs space-y-3">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -519,7 +519,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                     className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       bakersMode === 'byFlour'
                         ? 'bg-[#590907] text-white'
-                        : 'bg-[#FAF5EE] text-[#55574C] border border-[#E8D2B5]'
+                        : 'bg-[#141417] text-[#A5A798] border border-[#2D2E27]'
                     }`}
                   >
                     Escalar por Harina disponible
@@ -531,7 +531,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                     className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       bakersMode === 'byTotal'
                         ? 'bg-[#590907] text-white'
-                        : 'bg-[#FAF5EE] text-[#55574C] border border-[#E8D2B5]'
+                        : 'bg-[#141417] text-[#A5A798] border border-[#2D2E27]'
                     }`}
                   >
                     Escalar por Masa Total deseada
@@ -539,8 +539,8 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                 </div>
 
                 {bakersMode === 'byFlour' ? (
-                  <div className="flex items-center justify-between gap-3 p-3 bg-[#FAF5EE] rounded-xl border border-[#E8D2B5]">
-                    <span className="text-xs font-bold text-[#241412]">
+                  <div className="flex items-center justify-between gap-3 p-3 bg-[#141417] rounded-xl border border-[#2D2E27]">
+                    <span className="text-xs font-bold text-[#F4EDE3]">
                       Peso de Harina a usar:
                     </span>
                     <div className="flex items-center gap-1.5 font-mono">
@@ -549,14 +549,14 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                         step={50}
                         value={customFlourWeight}
                         onChange={(e) => setCustomFlourWeight(Number(e.target.value))}
-                        className="w-24 px-2.5 py-1 rounded-lg bg-white border border-[#E8D2B5] text-right font-bold text-sm text-[#590907] outline-hidden"
+                        className="w-24 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2D2E27] text-right font-bold text-sm text-[#E8D2B5] outline-hidden"
                       />
-                      <span className="text-xs font-bold text-[#55574C]">gramos</span>
+                      <span className="text-xs font-bold text-[#A5A798]">gramos</span>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 p-3 bg-[#FAF5EE] rounded-xl border border-[#E8D2B5]">
-                    <span className="text-xs font-bold text-[#241412]">
+                  <div className="flex items-center justify-between gap-3 p-3 bg-[#141417] rounded-xl border border-[#2D2E27]">
+                    <span className="text-xs font-bold text-[#F4EDE3]">
                       Masa total deseada (cruda):
                     </span>
                     <div className="flex items-center gap-1.5 font-mono">
@@ -565,16 +565,16 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                         step={100}
                         value={customTotalDoughWeight}
                         onChange={(e) => setCustomTotalDoughWeight(Number(e.target.value))}
-                        className="w-24 px-2.5 py-1 rounded-lg bg-white border border-[#E8D2B5] text-right font-bold text-sm text-[#590907] outline-hidden"
+                        className="w-24 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2D2E27] text-right font-bold text-sm text-[#E8D2B5] outline-hidden"
                       />
-                      <span className="text-xs font-bold text-[#55574C]">gramos</span>
+                      <span className="text-xs font-bold text-[#A5A798]">gramos</span>
                     </div>
                   </div>
                 )}
 
                 {/* Tabla de Resultados Escalados */}
-                <div className="border border-[#E8D2B5] rounded-xl overflow-hidden text-xs">
-                  <div className="bg-[#FAF5EE] p-2.5 border-b border-[#E8D2B5] grid grid-cols-3 font-bold text-[#55574C] uppercase text-[10px]">
+                <div className="border border-[#2D2E27] rounded-xl overflow-hidden text-xs">
+                  <div className="bg-[#141417] p-2.5 border-b border-[#2D2E27] grid grid-cols-3 font-bold text-[#A5A798] uppercase text-[10px]">
                     <span>Ingrediente</span>
                     <span className="text-center">% Panadero</span>
                     <span className="text-right">Peso Calculado</span>
@@ -585,14 +585,14 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       <div
                         key={idx}
                         className={`p-2.5 grid grid-cols-3 items-center ${
-                          it.percentage === 100 ? 'bg-[#E8D2B5]/20 font-bold' : ''
+                          it.percentage === 100 ? 'bg-[#1C1B18] font-bold' : ''
                         }`}
                       >
-                        <span className="text-[#241412] truncate">{it.name}</span>
-                        <span className="text-center font-mono font-bold text-[#7A542E]">
+                        <span className="text-[#F4EDE3] truncate">{it.name}</span>
+                        <span className="text-center font-mono font-bold text-[#E8D2B5]">
                           {it.percentage}%
                         </span>
-                        <span className="text-right font-mono font-bold text-[#590907]">
+                        <span className="text-right font-mono font-bold text-[#E8D2B5]">
                           {it.weightGrams} g
                         </span>
                       </div>
@@ -607,17 +607,17 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
           {activeTab === 'units' && (
             <div className="space-y-4">
               {/* Conversor de Tazas a Gramos */}
-              <div className="bg-white p-4 rounded-2xl border border-[#E8D2B5] shadow-xs space-y-3">
+              <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <Scale className="w-4 h-4 text-[#590907]" />
-                  <h3 className="text-xs sm:text-sm font-bold text-[#241412]">
+                  <Scale className="w-4 h-4 text-[#E8D2B5]" />
+                  <h3 className="text-xs sm:text-sm font-bold text-[#F4EDE3]">
                     Conversor de Medidas Caseras a Gramos (Balanza)
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                   <div>
-                    <label className="text-[10px] font-bold text-[#55574C] uppercase block mb-1">
+                    <label className="text-[10px] font-bold text-[#A5A798] uppercase block mb-1">
                       Cantidad
                     </label>
                     <input
@@ -625,18 +625,18 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       step={0.25}
                       value={convertAmount}
                       onChange={(e) => setConvertAmount(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-bold font-mono text-[#241412] outline-hidden"
+                      className="w-full px-3 py-2 bg-[#141417] border border-[#2D2E27] rounded-xl font-bold font-mono text-[#F4EDE3] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-[#55574C] uppercase block mb-1">
+                    <label className="text-[10px] font-bold text-[#A5A798] uppercase block mb-1">
                       Unidad original
                     </label>
                     <select
                       value={convertUnit}
                       onChange={(e) => setConvertUnit(e.target.value as any)}
-                      className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-bold text-[#241412] outline-hidden cursor-pointer"
+                      className="w-full px-3 py-2 bg-[#141417] border border-[#2D2E27] rounded-xl font-bold text-[#F4EDE3] outline-hidden cursor-pointer"
                     >
                       <option value="taza">Taza(s) estándar</option>
                       <option value="cda">Cucharada(s) sopera</option>
@@ -647,13 +647,13 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-[#55574C] uppercase block mb-1">
+                    <label className="text-[10px] font-bold text-[#A5A798] uppercase block mb-1">
                       Tipo de ingrediente
                     </label>
                     <select
                       value={convertIngredient}
                       onChange={(e) => setConvertIngredient(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-bold text-[#241412] outline-hidden cursor-pointer"
+                      className="w-full px-3 py-2 bg-[#141417] border border-[#2D2E27] rounded-xl font-bold text-[#F4EDE3] outline-hidden cursor-pointer"
                     >
                       <option value="harina">Harina de Trigo (120g/taza)</option>
                       <option value="azucar">Azúcar Blanca (200g/taza)</option>
@@ -664,28 +664,28 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#E1E4D8]/40 border border-[#E1E4D8] rounded-xl flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#25291E]">
+                <div className="p-3 bg-[#1B261C]/40 border border-[#E1E4D8] rounded-xl flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#B5D1AA]">
                     Peso equivalente en balanza:
                   </span>
-                  <span className="text-base font-black text-[#4D5440] font-mono">
+                  <span className="text-base font-black text-[#9FBE95] font-mono">
                     {convertedGrams} gramos
                   </span>
                 </div>
               </div>
 
               {/* Rendimiento Real & Merma de Cocción */}
-              <div className="bg-white p-4 rounded-2xl border border-[#E8D2B5] shadow-xs space-y-3">
+              <div className="bg-[#141417] p-4 rounded-2xl border border-[#2D2E27] shadow-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-[#A61C19]" />
-                  <h3 className="text-xs sm:text-sm font-bold text-[#241412]">
+                  <Flame className="w-4 h-4 text-[#F29B99]" />
+                  <h3 className="text-xs sm:text-sm font-bold text-[#F4EDE3]">
                     Rendimiento Real &amp; Merma de Cocción
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    <label className="text-[10px] text-[#55574C] uppercase font-bold block mb-1">
+                    <label className="text-[10px] text-[#A5A798] uppercase font-bold block mb-1">
                       Masa cruda (g)
                     </label>
                     <input
@@ -693,12 +693,12 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       step={50}
                       value={rawDoughGrams}
                       onChange={(e) => setRawDoughGrams(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-mono font-bold text-[#241412] outline-hidden"
+                      className="w-full px-2.5 py-1.5 bg-[#141417] border border-[#2D2E27] rounded-xl font-mono font-bold text-[#F4EDE3] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-[#55574C] uppercase font-bold block mb-1">
+                    <label className="text-[10px] text-[#A5A798] uppercase font-bold block mb-1">
                       Merma horno (%)
                     </label>
                     <input
@@ -706,12 +706,12 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       step={1}
                       value={bakeLossPercent}
                       onChange={(e) => setBakeLossPercent(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-mono font-bold text-[#A61C19] outline-hidden"
+                      className="w-full px-2.5 py-1.5 bg-[#141417] border border-[#2D2E27] rounded-xl font-mono font-bold text-[#F29B99] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-[#55574C] uppercase font-bold block mb-1">
+                    <label className="text-[10px] text-[#A5A798] uppercase font-bold block mb-1">
                       Porción final (g)
                     </label>
                     <input
@@ -719,32 +719,32 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                       step={5}
                       value={portionWeightGrams}
                       onChange={(e) => setPortionWeightGrams(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl font-mono font-bold text-[#241412] outline-hidden"
+                      className="w-full px-2.5 py-1.5 bg-[#141417] border border-[#2D2E27] rounded-xl font-mono font-bold text-[#F4EDE3] outline-hidden"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#FAF5EE] border border-[#E8D2B5] rounded-xl grid grid-cols-2 gap-2 text-center text-xs">
+                <div className="p-3 bg-[#141417] border border-[#2D2E27] rounded-xl grid grid-cols-2 gap-2 text-center text-xs">
                   <div>
-                    <span className="text-[10px] text-[#55574C] uppercase block">
+                    <span className="text-[10px] text-[#A5A798] uppercase block">
                       Peso Cocido Resultante
                     </span>
-                    <span className="text-base font-black text-[#241412] font-mono">
+                    <span className="text-base font-black text-[#F4EDE3] font-mono">
                       {bakingYield.bakedWeightGrams} g
                     </span>
-                    <span className="text-[10px] text-[#A61C19] block">
+                    <span className="text-[10px] text-[#F29B99] block">
                       (-{bakingYield.wasteGrams} g evaporación)
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-[#55574C] uppercase block">
+                    <span className="text-[10px] text-[#A5A798] uppercase block">
                       Porciones Reales
                     </span>
-                    <span className="text-xl font-black text-[#590907] font-mono">
+                    <span className="text-xl font-black text-[#E8D2B5] font-mono">
                       {bakingYield.realPortions} unidades
                     </span>
-                    <span className="text-[10px] text-[#4D5440] font-semibold block">
+                    <span className="text-[10px] text-[#9FBE95] font-semibold block">
                       de {bakingYield.portionWeightGrams} g c/u
                     </span>
                   </div>
@@ -755,11 +755,11 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
         </div>
 
         {/* Modal Bottom Actions */}
-        <div className="p-3.5 bg-white border-t border-[#E8D2B5] flex items-center justify-between gap-3 shrink-0">
+        <div className="p-3.5 bg-[#141417] border-t border-[#2D2E27] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-[#E8D2B5] hover:bg-[#E8D2B5] text-[#241412] text-xs font-bold transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#1E1E23] hover:bg-[#1E1E23] text-[#F4EDE3] text-xs font-bold transition-all cursor-pointer"
           >
             Cerrar
           </button>
@@ -771,7 +771,7 @@ export const BakerConversionModal: React.FC<BakerConversionModalProps> = ({
                 onStartBatchWithScaled(selectedProduct, targetYield);
                 onClose();
               }}
-              className="px-4 py-2 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#590907] hover:bg-[#74120F] text-white text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
             >
               <ChefHat className="w-4 h-4" />
               <span>Hornear Lote con este Factor ({factor}x)</span>

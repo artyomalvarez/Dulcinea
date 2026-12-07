@@ -4,8 +4,8 @@
   "description": "Gestión de recetas, costeo, inventario, producción y facturación para repostería artesanal.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff8f6",
-  "theme_color": "#9e3b37",
+  "background_color": "#0B0B0D",
+  "theme_color": "#590907",
   "lang": "es",
   "icons": [
     {

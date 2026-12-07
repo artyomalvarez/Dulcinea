@@ -127,10 +127,10 @@ export const ProductList: React.FC<ProductListProps> = ({
       <section className="flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#241412] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F4EDE3] tracking-tight">
               Recetario &amp; Costeo
             </h1>
-            <p className="text-sm text-[#55574C]">
+            <p className="text-sm text-[#A5A798]">
               Cálculo de márgenes, rendimiento y costo unitario exacto por porción
             </p>
           </div>
@@ -138,10 +138,10 @@ export const ProductList: React.FC<ProductListProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsRecipeBookOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#E8D2B5] hover:bg-[#E8D2B5] text-[#241412] font-semibold text-xs sm:text-sm shadow-xs transition-transform active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1E1E23] hover:bg-[#1E1E23] text-[#F4EDE3] font-semibold text-xs sm:text-sm shadow-xs transition-transform active:scale-95 cursor-pointer"
               title="Exportar catálogo en PDF"
             >
-              <FileText className="w-4 h-4 text-[#590907]" />
+              <FileText className="w-4 h-4 text-[#E8D2B5]" />
               <span>PDF Recetario</span>
             </button>
           </div>
@@ -149,20 +149,20 @@ export const ProductList: React.FC<ProductListProps> = ({
 
         {/* Barra de Búsqueda y Botón Acción Primaria */}
         <div className="flex items-center gap-2.5 pt-1">
-          <div className="flex-1 flex items-center bg-[#E8D2B5] px-3.5 py-2.5 rounded-xl text-[#241412] shadow-inner">
-            <Search className="w-4 h-4 text-[#75776A] mr-2 shrink-0" />
+          <div className="flex-1 flex items-center bg-[#1E1E23] px-3.5 py-2.5 rounded-xl text-[#F4EDE3] shadow-inner">
+            <Search className="w-4 h-4 text-[#8E9082] mr-2 shrink-0" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar receta, tarta o masa..."
-              className="w-full bg-transparent border-none outline-hidden text-sm text-[#241412] placeholder:text-[#75776A]"
+              className="w-full bg-transparent border-none outline-hidden text-sm text-[#F4EDE3] placeholder:text-[#8E9082]"
             />
           </div>
 
           <button
             onClick={onOpenCreateModal}
-            className="h-11 px-4 sm:px-5 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 sm:px-5 rounded-xl bg-[#590907] hover:bg-[#74120F] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Receta</span>
@@ -172,41 +172,41 @@ export const ProductList: React.FC<ProductListProps> = ({
 
       {/* Resumen Métrico de Costeo del Obrador */}
       <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="flex flex-col p-3.5 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs">
+        <div className="flex flex-col p-3.5 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs">
           <div className="flex items-center justify-between mb-1">
-            <Layers className="w-4 h-4 text-[#590907]" />
-            <span className="text-[10px] font-bold text-[#4D5440] uppercase">Activas</span>
+            <Layers className="w-4 h-4 text-[#E8D2B5]" />
+            <span className="text-[10px] font-bold text-[#9FBE95] uppercase">Activas</span>
           </div>
-          <span className="text-xl sm:text-2xl font-black text-[#241412] leading-tight">
+          <span className="text-xl sm:text-2xl font-black text-[#F4EDE3] leading-tight">
             {catalogMetrics.totalActive}
           </span>
-          <span className="text-[10px] sm:text-xs text-[#55574C]">fórmulas vivas</span>
+          <span className="text-[10px] sm:text-xs text-[#A5A798]">fórmulas vivas</span>
         </div>
 
-        <div className="flex flex-col p-3.5 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs">
+        <div className="flex flex-col p-3.5 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs">
           <div className="flex items-center justify-between mb-1">
-            <TrendingUp className="w-4 h-4 text-[#4D5440]" />
-            <span className="px-1.5 py-0.5 rounded-full bg-[#E1E4D8] text-[#25291E] text-[9px] font-extrabold">
+            <TrendingUp className="w-4 h-4 text-[#9FBE95]" />
+            <span className="px-1.5 py-0.5 rounded-full bg-[#1B261C] text-[#B5D1AA] text-[9px] font-extrabold">
               {catalogMetrics.avgMargin >= 60 ? '>60%' : 'Objetivo'}
             </span>
           </div>
-          <span className="text-xl sm:text-2xl font-black text-[#4D5440] leading-tight">
+          <span className="text-xl sm:text-2xl font-black text-[#9FBE95] leading-tight">
             {formatPercent(catalogMetrics.avgMargin)}
           </span>
-          <span className="text-[10px] sm:text-xs text-[#55574C]">margen prom.</span>
+          <span className="text-[10px] sm:text-xs text-[#A5A798]">margen prom.</span>
         </div>
 
-        <div className="flex flex-col p-3.5 rounded-2xl bg-white border border-[#E8D2B5] shadow-xs">
+        <div className="flex flex-col p-3.5 rounded-2xl bg-[#141417] border border-[#2D2E27] shadow-xs">
           <div className="flex items-center justify-between mb-1">
-            <Sparkles className="w-4 h-4 text-[#7A542E]" />
-            <span className="text-[10px] font-bold text-[#7A542E]">
+            <Sparkles className="w-4 h-4 text-[#E8D2B5]" />
+            <span className="text-[10px] font-bold text-[#E8D2B5]">
               {business.currencySymbol || 'COP'}
             </span>
           </div>
-          <span className="text-base sm:text-2xl font-black text-[#241412] leading-tight font-mono">
+          <span className="text-base sm:text-2xl font-black text-[#F4EDE3] leading-tight font-mono">
             {formatCurrency(catalogMetrics.avgCost, business.currencySymbol)}
           </span>
-          <span className="text-[10px] sm:text-xs text-[#55574C]">costo prom./ud</span>
+          <span className="text-[10px] sm:text-xs text-[#A5A798]">costo prom./ud</span>
         </div>
       </section>
 
@@ -224,7 +224,7 @@ export const ProductList: React.FC<ProductListProps> = ({
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all active:scale-95 cursor-pointer ${
                 isSelected
                   ? 'bg-[#590907] text-white shadow-xs'
-                  : 'bg-[#F0E2CE] text-[#55574C] hover:text-[#241412] border border-[#E8D2B5]'
+                  : 'bg-[#1C1C20] text-[#A5A798] hover:text-[#F4EDE3] border border-[#2D2E27]'
               }`}
             >
               {cat === 'todas' ? `Todas (${count})` : `${cat} (${count})`}
@@ -235,12 +235,12 @@ export const ProductList: React.FC<ProductListProps> = ({
 
       {/* Lista de Recetas y Desglose de Costos */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E8D2B5] p-10 text-center text-[#55574C] space-y-3 shadow-xs">
-          <Layers className="w-10 h-10 mx-auto text-[#75776A]" />
+        <div className="bg-[#141417] rounded-2xl border border-[#2D2E27] p-10 text-center text-[#A5A798] space-y-3 shadow-xs">
+          <Layers className="w-10 h-10 mx-auto text-[#8E9082]" />
           <p className="text-sm font-medium">No se encontraron recetas en esta categoría.</p>
           <button
             onClick={onOpenCreateModal}
-            className="px-4 py-2 rounded-xl bg-[#590907] text-white font-bold text-xs hover:bg-[#3E0605] transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#590907] text-white font-bold text-xs hover:bg-[#74120F] transition-all cursor-pointer"
           >
             Crear primera receta
           </button>
@@ -261,12 +261,12 @@ export const ProductList: React.FC<ProductListProps> = ({
             return (
               <article
                 key={product.id}
-                className="flex flex-col bg-white rounded-2xl p-4 border border-[#E8D2B5] shadow-xs gap-3 relative hover:shadow-md transition-shadow"
+                className="flex flex-col bg-[#141417] rounded-2xl p-4 border border-[#2D2E27] shadow-xs gap-3 relative hover:shadow-md transition-shadow"
               >
                 {/* Header card with photo and tags */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex gap-3">
-                    <div className="w-16 h-16 rounded-xl bg-[#E8D2B5] overflow-hidden shrink-0 shadow-inner">
+                    <div className="w-16 h-16 rounded-xl bg-[#1E1E23] overflow-hidden shrink-0 shadow-inner">
                       <img
                         src={imgUrl}
                         alt={product.name}
@@ -278,14 +278,14 @@ export const ProductList: React.FC<ProductListProps> = ({
                     </div>
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-full bg-[#E8D2B5] text-[#6E4A28] text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#1E1E23] text-[#D4B896] text-[10px] font-bold">
                           {product.category || 'Repostería'}
                         </span>
-                        <span className="text-[11px] text-[#55574C]">
+                        <span className="text-[11px] text-[#A5A798]">
                           {product.batchYieldUnits} {product.yieldUnitName} / lote
                         </span>
                       </div>
-                      <h2 className="text-base font-bold text-[#241412] leading-tight">
+                      <h2 className="text-base font-bold text-[#F4EDE3] leading-tight">
                         {product.name}
                       </h2>
                     </div>
@@ -295,14 +295,14 @@ export const ProductList: React.FC<ProductListProps> = ({
                     <button
                       onClick={() => onEditProduct(product)}
                       title="Editar receta y costeo"
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#55574C] hover:text-[#590907] hover:bg-[#E8D2B5]/60 transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#A5A798] hover:text-[#E8D2B5] hover:bg-[#1F1F24]/80 transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setProductToDelete(product)}
                       title="Eliminar receta"
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#55574C] hover:text-[#A61C19] hover:bg-red-50 transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#A5A798] hover:text-[#F29B99] hover:bg-[#2B1212] transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -310,36 +310,36 @@ export const ProductList: React.FC<ProductListProps> = ({
                 </div>
 
                 {/* Métricas Clave de Costeo */}
-                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#FAF5EE] border border-[#E8D2B5]">
+                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#141417] border border-[#2D2E27]">
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-[#55574C] uppercase font-semibold">Costo Unitario</span>
-                    <span className="text-sm font-bold text-[#241412] font-mono tracking-tight">
+                    <span className="text-[10px] text-[#A5A798] uppercase font-semibold">Costo Unitario</span>
+                    <span className="text-sm font-bold text-[#F4EDE3] font-mono tracking-tight">
                       {formatCurrency(metrics.costPerUnit, business.currencySymbol)}
                     </span>
-                    <span className="text-[11px] text-[#55574C] mt-0.5">
+                    <span className="text-[11px] text-[#A5A798] mt-0.5">
                       Lote: {formatCurrency(metrics.totalBatchCost, business.currencySymbol)}
                     </span>
                   </div>
 
                   <div className="flex flex-col">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-[#55574C] uppercase font-semibold">Venta Sugerida</span>
+                      <span className="text-[10px] text-[#A5A798] uppercase font-semibold">Venta Sugerida</span>
                       <span
                         className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
                           isHealthy
-                            ? 'bg-[#E1E4D8] text-[#25291E]'
-                            : 'bg-[#E8D2B5] text-[#6E4A28]'
+                            ? 'bg-[#1B261C] text-[#B5D1AA]'
+                            : 'bg-[#1E1E23] text-[#D4B896]'
                         }`}
                       >
                         {formatPercent(metrics.profitMarginPercent)}
                       </span>
                     </div>
-                    <span className="text-sm font-bold text-[#590907] font-mono tracking-tight">
+                    <span className="text-sm font-bold text-[#E8D2B5] font-mono tracking-tight">
                       {formatCurrency(product.sellingPrice, business.currencySymbol)}
                     </span>
                     <span
                       className={`text-[11px] font-semibold mt-0.5 ${
-                        isHealthy ? 'text-[#4D5440]' : 'text-[#7A542E]'
+                        isHealthy ? 'text-[#9FBE95]' : 'text-[#E8D2B5]'
                       }`}
                     >
                       {isHealthy ? 'Margen excelente' : 'Revisar margen'}
@@ -349,25 +349,25 @@ export const ProductList: React.FC<ProductListProps> = ({
 
                 {/* Barra de Desglose de Estructura de Costo */}
                 <div className="flex flex-col gap-1.5">
-                  <div className="flex justify-between items-center text-[#55574C] text-[11px]">
+                  <div className="flex justify-between items-center text-[#A5A798] text-[11px]">
                     <span>Estructura de costos estimada</span>
-                    <span className="text-[#241412] font-medium font-mono">
+                    <span className="text-[#F4EDE3] font-medium font-mono">
                       Ingr {ingredientPct}% • M.O. {laborPct}% • Emp {packagingPct}%
                     </span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-[#E8D2B5] overflow-hidden flex">
+                  <div className="w-full h-2 rounded-full bg-[#1E1E23] overflow-hidden flex">
                     <div
                       className="bg-[#590907] h-full"
                       style={{ width: `${ingredientPct}%` }}
                       title="Ingredientes directos"
                     />
                     <div
-                      className="bg-[#E8D2B5] h-full"
+                      className="bg-[#1E1E23] h-full"
                       style={{ width: `${laborPct}%` }}
                       title="Mano de obra y servicios"
                     />
                     <div
-                      className="bg-[#4D5440] h-full"
+                      className="bg-[#6C855E] h-full"
                       style={{ width: `${packagingPct}%` }}
                       title="Empaque"
                     />
@@ -376,27 +376,27 @@ export const ProductList: React.FC<ProductListProps> = ({
 
                 {/* Ingredientes colapsables */}
                 {product.ingredients && product.ingredients.length > 0 && (
-                  <div className="border-t border-[#E8D2B5] pt-2">
+                  <div className="border-t border-[#2D2E27] pt-2">
                     <button
                       onClick={() => setExpandedRecipeId(isExpanded ? null : product.id)}
-                      className="w-full flex items-center justify-between text-xs text-[#55574C] hover:text-[#590907] font-semibold py-1 cursor-pointer"
+                      className="w-full flex items-center justify-between text-xs text-[#A5A798] hover:text-[#E8D2B5] font-semibold py-1 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Scale className="w-3.5 h-3.5 text-[#590907]" />
+                        <Scale className="w-3.5 h-3.5 text-[#E8D2B5]" />
                         <span>{isExpanded ? 'Ocultar ingredientes' : `Ver ${product.ingredients.length} insumos de la fórmula`}</span>
                       </span>
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
 
                     {isExpanded && (
-                      <div className="mt-2 space-y-1.5 bg-[#FAF5EE] p-2.5 rounded-xl border border-[#E8D2B5]">
+                      <div className="mt-2 space-y-1.5 bg-[#141417] p-2.5 rounded-xl border border-[#2D2E27]">
                         {product.ingredients.map((ing, ingIdx) => (
                           <div
                             key={ing.ingredientId || ingIdx}
-                            className="flex items-center justify-between text-[11px] text-[#241412]"
+                            className="flex items-center justify-between text-[11px] text-[#F4EDE3]"
                           >
                             <span className="font-medium">{ing.name}</span>
-                            <span className="text-[#55574C] font-mono">
+                            <span className="text-[#A5A798] font-mono">
                               {ing.quantity} {ing.recipeUnit} &bull; {formatCurrency(ing.calculatedCost, business.currencySymbol)}
                             </span>
                           </div>
@@ -410,7 +410,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 <div className="flex items-center gap-2 pt-1 mt-auto">
                   <button
                     onClick={() => onMakeBatch(product)}
-                    className="flex-1 h-10 rounded-xl bg-[#590907] hover:bg-[#3E0605] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs active:scale-98 transition-all cursor-pointer"
+                    className="flex-1 h-10 rounded-xl bg-[#590907] hover:bg-[#74120F] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs active:scale-98 transition-all cursor-pointer"
                   >
                     <Timer className="w-4 h-4" />
                     <span>+ Hornear Lote</span>
@@ -420,17 +420,17 @@ export const ProductList: React.FC<ProductListProps> = ({
                       type="button"
                       onClick={() => onOpenBakerConversion(product, 'factor')}
                       title="Calcular Factor de Conversión y % Panadero"
-                      className="px-2.5 h-10 rounded-xl bg-[#F0E2CE] hover:bg-[#E8D2B5] text-[#7A542E] border border-[#E8D2B5] text-xs font-semibold flex items-center justify-center gap-1 active:scale-98 transition-all cursor-pointer"
+                      className="px-2.5 h-10 rounded-xl bg-[#1C1C20] hover:bg-[#1E1E23] text-[#E8D2B5] border border-[#2D2E27] text-xs font-semibold flex items-center justify-center gap-1 active:scale-98 transition-all cursor-pointer"
                     >
-                      <Wheat className="w-3.5 h-3.5 text-[#7A542E]" />
+                      <Wheat className="w-3.5 h-3.5 text-[#E8D2B5]" />
                       <span className="hidden sm:inline">Escalar</span>
                     </button>
                   )}
                   <button
                     onClick={() => onEditProduct(product)}
-                    className="px-3.5 h-10 rounded-xl bg-[#E8D2B5] hover:bg-[#E8D2B5] text-[#241412] text-xs font-semibold flex items-center justify-center gap-1 active:scale-98 transition-all cursor-pointer"
+                    className="px-3.5 h-10 rounded-xl bg-[#1E1E23] hover:bg-[#1E1E23] text-[#F4EDE3] text-xs font-semibold flex items-center justify-center gap-1 active:scale-98 transition-all cursor-pointer"
                   >
-                    <Edit2 className="w-3.5 h-3.5 text-[#590907]" />
+                    <Edit2 className="w-3.5 h-3.5 text-[#E8D2B5]" />
                     <span>Costeo</span>
                   </button>
                 </div>
@@ -441,27 +441,27 @@ export const ProductList: React.FC<ProductListProps> = ({
       )}
 
       {/* Widget: Simulador de Markup Rápido */}
-      <section className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8D2B5] shadow-xs flex flex-col gap-3">
+      <section className="bg-[#141417] rounded-2xl p-4 sm:p-5 border border-[#2D2E27] shadow-xs flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Calculator className="w-5 h-5 text-[#590907]" />
-            <h3 className="text-base font-bold text-[#241412]">Simulador de Markup Rápido</h3>
+            <Calculator className="w-5 h-5 text-[#E8D2B5]" />
+            <h3 className="text-base font-bold text-[#F4EDE3]">Simulador de Markup Rápido</h3>
           </div>
-          <span className="text-xs text-[#55574C] font-medium">Vitrina &amp; Salón</span>
+          <span className="text-xs text-[#A5A798] font-medium">Vitrina &amp; Salón</span>
         </div>
 
-        <p className="text-xs text-[#55574C]">
+        <p className="text-xs text-[#A5A798]">
           Ajusta el margen objetivo sobre ventas para recalcular en tiempo real el precio de vitrina sugerido según el costo de la receta:
         </p>
 
         {/* Selector de producto para simular si hay varios */}
         {products.length > 1 && (
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-[#55574C] font-medium shrink-0">Receta de prueba:</span>
+            <span className="text-[#A5A798] font-medium shrink-0">Receta de prueba:</span>
             <select
               value={selectedSimulatorProductId || (simulatorProduct ? simulatorProduct.id : '')}
               onChange={(e) => setSelectedSimulatorProductId(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-[#FAF5EE] border border-[#E8D2B5] text-xs text-[#241412] font-semibold outline-hidden cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#141417] border border-[#2D2E27] text-xs text-[#F4EDE3] font-semibold outline-hidden cursor-pointer"
             >
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -474,7 +474,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 
         <div className="flex flex-col gap-2.5 pt-1">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs sm:text-sm text-[#241412] font-semibold">Margen objetivo:</span>
+            <span className="text-xs sm:text-sm text-[#F4EDE3] font-semibold">Margen objetivo:</span>
             <div className="flex items-center gap-2">
               {[50, 60, 70, 75, 80].map((m) => (
                 <button
@@ -484,7 +484,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     targetMargin === m
                       ? 'bg-[#590907] text-white shadow-xs'
-                      : 'bg-[#F0E2CE] text-[#55574C] hover:text-[#241412] border border-[#E8D2B5]'
+                      : 'bg-[#1C1C20] text-[#A5A798] hover:text-[#F4EDE3] border border-[#2D2E27]'
                   }`}
                 >
                   {m}%
@@ -493,20 +493,20 @@ export const ProductList: React.FC<ProductListProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between bg-[#FAF5EE] p-3.5 rounded-xl border border-[#E8D2B5] shadow-inner">
+          <div className="flex items-center justify-between bg-[#141417] p-3.5 rounded-xl border border-[#2D2E27] shadow-inner">
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#55574C] uppercase font-mono font-semibold">
+              <span className="text-[10px] text-[#A5A798] uppercase font-mono font-semibold">
                 EJEMPLO {simulatorProduct?.name?.toUpperCase() || 'PRODUCTO'} (Costo: {formatCurrency(simulatorCost, business.currencySymbol)})
               </span>
-              <span className="text-xs sm:text-sm text-[#241412] font-medium mt-0.5">
+              <span className="text-xs sm:text-sm text-[#F4EDE3] font-medium mt-0.5">
                 Precio Vitrina Sugerido:
               </span>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-lg sm:text-xl font-black text-[#590907] font-mono tracking-tight">
+              <span className="text-lg sm:text-xl font-black text-[#E8D2B5] font-mono tracking-tight">
                 {formatCurrency(simulatorPrice, business.currencySymbol)}
               </span>
-              <span className="text-[11px] font-bold text-[#4D5440]">
+              <span className="text-[11px] font-bold text-[#9FBE95]">
                 Multiplicador: {simulatorMultiplier}x
               </span>
             </div>

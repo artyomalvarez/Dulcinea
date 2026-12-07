@@ -123,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Desktop Collapsible Sidebar (YouTube Style: docked directly below top navbar, no duplicate logo) */}
       <aside
-        className={`hidden md:flex md:flex-col md:fixed md:top-16 md:bottom-0 md:left-0 bg-[#2B2D26] text-white border-r border-[#47493E] z-30 no-print font-['Plus_Jakarta_Sans',sans-serif] md:w-52 lg:w-52 transition-transform duration-300 ease-in-out ${
+        className={`hidden md:flex md:flex-col md:fixed md:top-16 md:bottom-0 md:left-0 bg-[#0E0E11] text-white border-r border-[#2A2B26] z-30 no-print font-['Plus_Jakarta_Sans',sans-serif] md:w-52 lg:w-52 transition-transform duration-300 ease-in-out ${
           isDesktopOpen ? 'md:translate-x-0' : 'md:-translate-x-full'
         }`}
         aria-label="Barra lateral del taller"
@@ -143,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer ${
                   isActive
                     ? 'bg-[#590907] text-white font-bold shadow-md shadow-[#590907]/20'
-                    : 'text-[#D4D5CC] hover:bg-[#3B3D34] hover:text-white'
+                    : 'text-[#D4D5CC] hover:bg-[#1E1E24] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -158,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       item.badgeColor
                         ? item.badgeColor
                         : isActive
-                        ? 'bg-white text-[#590907]'
+                        ? 'bg-[#141417] text-[#E8D2B5]'
                         : 'bg-[#781210] text-white shadow-xs'
                     }`}
                   >
@@ -170,14 +170,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           })}
           {/* Herramientas de Panadería */}
           {onOpenBakerConversion && (
-            <div className="pt-3 mt-3 border-t border-[#47493E]">
+            <div className="pt-3 mt-3 border-t border-[#2A2B26]">
               <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wider font-semibold text-[#A5A798]">
                 Herramientas
               </div>
               <button
                 type="button"
                 onClick={onOpenBakerConversion}
-                className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-[#E8D2B5] bg-[#363830] hover:bg-[#47493E] border border-[#E8D2B5]/20 transition-all cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-[#E8D2B5] bg-[#19191E] hover:bg-[#2C2C34] border border-[#2D2E27]/20 transition-all cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Wheat className="w-4 h-4 shrink-0" />
@@ -189,14 +189,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Bottom Configuration Shortcuts */}
-        <div className="p-2.5 border-t border-[#47493E] space-y-0.5">
+        <div className="p-2.5 border-t border-[#2A2B26] space-y-0.5">
           <div className="px-2 pb-0.5 text-[10px] font-mono uppercase tracking-wider font-semibold text-[#A5A798]">
             Sistema
           </div>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#D4D5CC] hover:bg-[#3B3D34] hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#D4D5CC] hover:bg-[#1E1E24] hover:text-white transition-colors cursor-pointer"
           >
             <Settings className="w-3.5 h-3.5 text-[#E8D2B5]" />
             <span className="truncate">Configuración</span>
@@ -204,9 +204,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onOpenBackup}
-            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#D4D5CC] hover:bg-[#3B3D34] hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#D4D5CC] hover:bg-[#1E1E24] hover:text-white transition-colors cursor-pointer"
           >
-            <DatabaseBackup className="w-3.5 h-3.5 text-[#48cae4]" />
+            <DatabaseBackup className="w-3.5 h-3.5 text-[#A5A798]" />
             <span className="truncate">Respaldos</span>
           </button>
         </div>
@@ -225,12 +225,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Drawer Navigation Menu with Smooth Slide-in */}
           <aside
-            className="relative z-20 w-[82%] max-w-[300px] h-full bg-[#2E3029] flex flex-col shadow-2xl border-r border-[#47493E]/80 transform translate-x-0 transition-transform duration-300 animate-in slide-in-from-left"
+            className="relative z-20 w-[82%] max-w-[300px] h-full bg-[#101014] flex flex-col shadow-2xl border-r border-[#2A2B26]/80 transform translate-x-0 transition-transform duration-300 animate-in slide-in-from-left"
             id="drawer-panel"
             aria-label="Menú Hamburguesa Taller"
           >
             {/* Shift / User Mini Badge Header */}
-            <div className="p-3.5 border-b border-[#47493E]/80 flex items-center justify-between text-xs">
+            <div className="p-3.5 border-b border-[#2A2B26]/80 flex items-center justify-between text-xs">
               <div className="flex items-center space-x-2">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -241,14 +241,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] bg-[#3B3D34] text-[#C7C8BE] px-1.5 py-0.5 rounded font-mono">
+                <span className="text-[10px] bg-[#1E1E24] text-[#C7C8BE] px-1.5 py-0.5 rounded font-mono">
                   v1.4
                 </span>
                 <button
                   type="button"
                   onClick={onCloseDrawer}
                   aria-label="Cerrar menú"
-                  className="w-7 h-7 rounded-lg bg-[#3B3D34] hover:bg-[#4A4C41] text-[#C2C3B8] hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-[#1E1E24] hover:bg-[#2E2E36] text-[#C2C3B8] hover:text-white flex items-center justify-center transition-all cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -274,7 +274,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'dashboard'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -290,7 +290,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'products'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -307,7 +307,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'inventory'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -328,7 +328,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'production'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -347,7 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'sales'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -363,7 +363,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'finances'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -380,7 +380,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                       activeTab === 'invoicing'
                         ? 'bg-[#590907] text-white font-medium shadow-md shadow-[#590907]/20'
-                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34]'
+                        : 'text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24]'
                     }`}
                   >
                     <div className="flex items-center space-x-3.5">
@@ -405,7 +405,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       if (onOpenSaleModal) onOpenSaleModal();
                       if (onCloseDrawer) onCloseDrawer();
                     }}
-                    className="flex flex-col items-start p-2.5 rounded-xl bg-[#1a2938] hover:bg-[#203346] border border-[#23384c] text-left transition-colors cursor-pointer"
+                    className="flex flex-col items-start p-2.5 rounded-xl bg-[#18181D] hover:bg-[#23232A] border border-[#2B2C26] text-left transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#DEC29F] mb-1.5" />
                     <span className="text-[11.5px] text-[#d1e0ed] font-medium leading-tight">
@@ -423,7 +423,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         handleNavigateAndClose('inventory');
                       }
                     }}
-                    className="flex flex-col items-start p-2.5 rounded-xl bg-[#1a2938] hover:bg-[#203346] border border-[#23384c] text-left transition-colors cursor-pointer"
+                    className="flex flex-col items-start p-2.5 rounded-xl bg-[#18181D] hover:bg-[#23232A] border border-[#2B2C26] text-left transition-colors cursor-pointer"
                   >
                     <MessageCircle className="w-3.5 h-3.5 text-emerald-400 mb-1.5" />
                     <span className="text-[11.5px] text-[#d1e0ed] font-medium leading-tight">
@@ -450,7 +450,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onOpenSettings();
                       if (onCloseDrawer) onCloseDrawer();
                     }}
-                    className="w-full flex items-center space-x-3.5 px-3.5 py-2 rounded-xl text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34] transition-colors cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3.5 px-3.5 py-2 rounded-xl text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24] transition-colors cursor-pointer text-left"
                   >
                     <Settings className="w-4 h-4 text-[#E8D2B5]" />
                     <span className="text-[13px]">Configuración del Negocio</span>
@@ -462,9 +462,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onOpenBackup();
                       if (onCloseDrawer) onCloseDrawer();
                     }}
-                    className="w-full flex items-center space-x-3.5 px-3.5 py-2 rounded-xl text-[#D4D5CC] hover:text-white hover:bg-[#3B3D34] transition-colors cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3.5 px-3.5 py-2 rounded-xl text-[#D4D5CC] hover:text-white hover:bg-[#1E1E24] transition-colors cursor-pointer text-left"
                   >
-                    <DatabaseBackup className="w-4 h-4 text-[#48cae4]" />
+                    <DatabaseBackup className="w-4 h-4 text-[#A5A798]" />
                     <span className="text-[13px]">Respaldos y Restauración</span>
                   </button>
                 </nav>
@@ -485,7 +485,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       if (onOpenBakerConversion) onOpenBakerConversion();
                       if (onCloseDrawer) onCloseDrawer();
                     }}
-                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#363830] cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#19191E] cursor-pointer text-left"
                   >
                     <Wheat className="w-3.5 h-3.5 text-[#DEC29F]" />
                     <span>Varita &amp; % Panadero</span>
@@ -493,7 +493,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavigateAndClose('production')}
-                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#363830] cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#19191E] cursor-pointer text-left"
                   >
                     <Clock className="w-3.5 h-3.5 text-[#C2C3B8]" />
                     <span>Historial de Producción</span>
@@ -501,7 +501,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavigateAndClose('products')}
-                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#363830] cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#19191E] cursor-pointer text-left"
                   >
                     <Bookmark className="w-3.5 h-3.5 text-[#C2C3B8]" />
                     <span>Recetas &amp; Fórmulas</span>
@@ -509,7 +509,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavigateAndClose('finances')}
-                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#363830] cursor-pointer text-left"
+                    className="w-full flex items-center space-x-3 px-3 py-1.5 rounded-lg text-[12.5px] text-[#C2C3B8] hover:text-white hover:bg-[#19191E] cursor-pointer text-left"
                   >
                     <Calculator className="w-3.5 h-3.5 text-[#C2C3B8]" />
                     <span>Costeo &amp; Cotizaciones</span>
@@ -519,23 +519,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             {/* Bottom User Profile Bar (Footer del Sidebar) */}
-            <div className="p-3.5 bg-[#121e29] border-t border-[#203243] flex items-center justify-between">
+            <div className="p-3.5 bg-[#0B0B0D] border-t border-[#262722] flex items-center justify-between">
               <div className="flex items-center space-x-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-[#4A4C41] border border-[#590907]/40 overflow-hidden flex items-center justify-center text-white font-medium text-xs shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#242429] border border-[#590907]/60 overflow-hidden flex items-center justify-center text-[#E8D2B5] font-medium text-xs shrink-0">
                   <span>CA</span>
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-[12px] font-semibold text-white leading-tight truncate">
                     {business.ownerName || 'Camila Albarracín'}
                   </span>
-                  <span className="text-[10px] text-[#728b9f]">Maestra Pastelera</span>
+                  <span className="text-[10px] text-[#A5A798]">Maestra Pastelera</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onCloseDrawer}
-                className="w-8 h-8 rounded-lg text-[#889fb2] hover:text-[#DEC29F] hover:bg-[#363830] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg text-[#A5A798] hover:text-[#E8D2B5] hover:bg-[#19191E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 title="Cerrar Cajón"
               >
                 <LogOut className="w-4 h-4" />
@@ -547,7 +547,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F0E2CE]/95 backdrop-blur-xl border-t border-[#C7C8BC]/60 shadow-[0_-2px_12px_rgba(45,30,24,0.06)] no-print font-['Plus_Jakarta_Sans',sans-serif]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1C1C20]/95 backdrop-blur-xl border-t border-[#2D2E27]/60 shadow-[0_-2px_12px_rgba(45,30,24,0.06)] no-print font-['Plus_Jakarta_Sans',sans-serif]"
         aria-label="Navegación móvil inferior"
       >
         <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
@@ -563,14 +563,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className={`relative flex flex-col items-center justify-center min-w-[54px] min-h-[48px] gap-0.5 transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[#590907] font-bold'
-                    : 'text-[#55574C] hover:text-[#241412]'
+                    ? 'text-[#E8D2B5] font-bold'
+                    : 'text-[#A5A798] hover:text-[#F4EDE3]'
                 }`}
               >
                 <div className="relative">
                   {item.icon}
                   {item.badge !== undefined && (
-                    <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full text-[9px] bg-[#A61C19] text-white font-mono font-bold leading-none">
+                    <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full text-[9px] bg-[#8E1512] text-white font-mono font-bold leading-none">
                       {item.badge}
                     </span>
                   )}
@@ -586,8 +586,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
             className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] gap-0.5 transition-colors cursor-pointer ${
               isMoreActive || isMoreMenuOpen
-                ? 'text-[#590907] font-bold'
-                : 'text-[#55574C] hover:text-[#241412]'
+                ? 'text-[#E8D2B5] font-bold'
+                : 'text-[#A5A798] hover:text-[#F4EDE3]'
             }`}
           >
             <MoreHorizontal className="w-5 h-5" />
@@ -603,17 +603,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => setIsMoreMenuOpen(false)}
         >
           <div
-            className="bg-[#FAF5EE] rounded-t-3xl p-5 border-t border-[#C7C8BC] shadow-2xl space-y-3 pb-20 animate-in slide-in-from-bottom duration-200"
+            className="bg-[#141417] rounded-t-3xl p-5 border-t border-[#2D2E27] shadow-2xl space-y-3 pb-20 animate-in slide-in-from-bottom duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[#C7C8BC]/50">
-              <span className="font-bold text-sm text-[#241412] font-mono uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-2 border-b border-[#2D2E27]/50">
+              <span className="font-bold text-sm text-[#F4EDE3] font-mono uppercase tracking-wider">
                 Módulos Adicionales
               </span>
               <button
                 type="button"
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="p-1 text-[#55574C] hover:text-[#241412] rounded-lg cursor-pointer"
+                className="p-1 text-[#A5A798] hover:text-[#F4EDE3] rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -628,13 +628,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className={`p-3.5 rounded-2xl border text-left flex flex-col gap-1.5 transition-all cursor-pointer ${
                   activeTab === 'finances'
-                    ? 'bg-[#EEDBC2] border-[#590907] text-[#590907] font-bold'
-                    : 'bg-white border-[#C7C8BC]/60 text-[#241412] hover:bg-[#EEDBC2]'
+                    ? 'bg-[#242429] border-[#590907] text-[#E8D2B5] font-bold'
+                    : 'bg-[#141417] border-[#2D2E27]/60 text-[#F4EDE3] hover:bg-[#242429]'
                 }`}
               >
-                <TrendingUp className="w-5 h-5 text-[#4D5440]" />
+                <TrendingUp className="w-5 h-5 text-[#9FBE95]" />
                 <span className="text-sm font-semibold">Finanzas &amp; Mermas</span>
-                <span className="text-[11px] text-[#55574C]">Rentabilidad y costos</span>
+                <span className="text-[11px] text-[#A5A798]">Rentabilidad y costos</span>
               </button>
 
               <button
@@ -645,26 +645,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className={`p-3.5 rounded-2xl border text-left flex flex-col gap-1.5 transition-all cursor-pointer ${
                   activeTab === 'invoicing'
-                    ? 'bg-[#EEDBC2] border-[#590907] text-[#590907] font-bold'
-                    : 'bg-white border-[#C7C8BC]/60 text-[#241412] hover:bg-[#EEDBC2]'
+                    ? 'bg-[#242429] border-[#590907] text-[#E8D2B5] font-bold'
+                    : 'bg-[#141417] border-[#2D2E27]/60 text-[#F4EDE3] hover:bg-[#242429]'
                 }`}
               >
-                <Receipt className="w-5 h-5 text-[#7A542E]" />
+                <Receipt className="w-5 h-5 text-[#E8D2B5]" />
                 <span className="text-sm font-semibold">Facturación</span>
-                <span className="text-[11px] text-[#55574C]">Emisión y PDF</span>
+                <span className="text-[11px] text-[#A5A798]">Emisión y PDF</span>
               </button>
             </div>
 
-            <div className="pt-2 flex items-center justify-between gap-2 border-t border-[#C7C8BC]/50">
+            <div className="pt-2 flex items-center justify-between gap-2 border-t border-[#2D2E27]/50">
               <button
                 type="button"
                 onClick={() => {
                   setIsMoreMenuOpen(false);
                   onOpenBackup();
                 }}
-                className="flex-1 py-2 px-3 rounded-xl border border-[#C7C8BC] bg-white text-xs font-semibold text-[#55574C] flex items-center justify-center gap-1.5 font-mono cursor-pointer"
+                className="flex-1 py-2 px-3 rounded-xl border border-[#2D2E27] bg-[#141417] text-xs font-semibold text-[#A5A798] flex items-center justify-center gap-1.5 font-mono cursor-pointer"
               >
-                <DatabaseBackup className="w-3.5 h-3.5 text-[#7A542E]" />
+                <DatabaseBackup className="w-3.5 h-3.5 text-[#E8D2B5]" />
                 <span>Respaldos</span>
               </button>
 

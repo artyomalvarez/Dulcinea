@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-dulcinea-midnight: #2B2D26;
-  --color-dulcinea-blue: #6F7264;
-  --color-dulcinea-blue-soft: #ECECE7;
+  --color-dulcinea-midnight: #0B0B0D;
+  --color-dulcinea-blue: #A5A798;
+  --color-dulcinea-blue-soft: #1C1C20;
   --color-dulcinea-cream: #E8D2B5;
-  --color-dulcinea-surface: #FFFFFF;
+  --color-dulcinea-surface: #141417;
   --color-dulcinea-copper: #A5A798;
   --color-dulcinea-cherry: #590907;
-  --color-dulcinea-text: #241412;
-  --color-dulcinea-muted: #75776A;
-  --color-dulcinea-success: #4D5440;
-  --color-dulcinea-warning: #8A5A2B;
+  --color-dulcinea-text: #F4EDE3;
+  --color-dulcinea-muted: #A5A798;
+  --color-dulcinea-success: #9FBE95;
+  --color-dulcinea-warning: #E8D2B5;
   --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 }
@@ -20,12 +20,13 @@
   body {
     font-family: var(--font-sans);
     color: var(--color-dulcinea-text);
-    background-color: #F4EDE3;
+    background-color: #0B0B0D;
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-serif {
     font-family: var(--font-serif);
-    color: #241412;
+    color: #E8D2B5;
   }
 
   .font-mono,
@@ -35,8 +36,8 @@
 }
 
 .bg-dulcinea-dots {
-  background-color: #F4EDE3;
-  background-image: radial-gradient(rgba(165, 167, 152, 0.28) 1.25px, transparent 1.25px);
+  background-color: #0B0B0D;
+  background-image: radial-gradient(rgba(165, 167, 152, 0.14) 1.25px, transparent 1.25px);
   background-size: 22px 22px;
 }
 
@@ -71,6 +72,7 @@
     box-shadow: none !important;
     border: none !important;
     background: #ffffff !important;
+    color: #000000 !important;
   }
 
   .page-break-inside-avoid {
