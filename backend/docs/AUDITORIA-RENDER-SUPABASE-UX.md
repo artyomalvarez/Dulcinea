@@ -55,17 +55,16 @@
 
 ## Bloque 4 — Barra lateral estilo YouTube, Lenguaje Simple y Modo Fácil
 
-- [ ] **4.1 Barra lateral mejorada**:
-  - Subir fuente a `15–16 px`, íconos `22 px`, alto mínimo `48 px`.
-  - Modo riel colapsado (`72 px`) con ícono + etiqueta corta debajo (`Ctrl+B`).
-  - Quitar datos inventados (`CA`, contador `14` fijo, insignia fija `En horno`, avatar externo de Google) y conectar botón de cerrar sesión real (`/api/v1/auth/logout`).
-  - Unificar arreglo `navItems` entre escritorio y móvil.
-  - Bloque *"Lo que más vendo hoy"* con foto para vender en 1 toque.
-- [ ] **4.2 Lenguaje simple de obrador**: reemplazar `Insumos → Ingredientes`, `Lote → Horneada / Tanda`, `Merma → Lo que se perdió`, `Stock → Cuánto tengo`, `Rendimiento → Cuántas salen`, `Balanza & % → Agrandar o achicar receta`.
-- [ ] **4.3 Modo Fácil + PIN de dueña + Lectura en voz (`speechSynthesis`)**:
-  - 4 botones grandes: *Vendí algo*, *Horneé*, *Se acabó algo*, *¿Cómo voy hoy?*.
-  - Flujos ≤ 3 toques con fotos y botones `+/−`.
-  - Proteger Finanzas, Facturación, Respaldos y borrados tras PIN de la dueña.
+- [x] **4.1 Barra lateral mejorada** (`Sidebar.tsx`, `Header.tsx`, `App.tsx`):
+  - Fuente subida a `15 px`, íconos `22 px`, alto mínimo `48 px`.
+  - Modo riel colapsado (`72 px`) con ícono `22 px` + etiqueta corta debajo (`Ctrl+B`).
+  - Retirados datos inventados (`CA`, contador `14` fijo, insignia fija `En horno`, `Camila`, `v1.4` y avatar externo de Google) y conectado el botón real de cerrar sesión (`/api/v1/auth/logout`).
+  - Arreglo `navItems` unificado entre escritorio expandido, riel `72 px`, cajón móvil y barra inferior.
+  - Bloque *"Lo que más vendo"* con foto (`computeTopSellingProducts`) para abrir venta en 1 toque.
+- [x] **4.2 Lenguaje simple de obrador**: actualizadas etiquetas de navegación, `Header`, `DashboardPage`, `InventoryPage`, `ProductList`, `ProductFormModal` y `ProductionList` (*Recetas, Ingredientes, Horneadas, Cuánto tengo, ¿Cuántas salen?, Agrandar/Ajustar receta*).
+- [x] **4.3 Modo Fácil + PIN de dueña + Lectura en voz (`speechSynthesis`)**:
+  - [EasyModeView.tsx](../../src/features/easy-mode/EasyModeView.tsx) con 4 botones grandes (*Vendí algo*, *Horneé*, *Se acabó algo*, *¿Cómo voy hoy?*), flujo `<= 3` toques con fotos y botones `+/−`, botón **"Léemelo"** (`speechSynthesis`).
+  - [PinGuardModal.tsx](../../src/features/easy-mode/PinGuardModal.tsx) + [easyModePrefs.ts](../../src/features/easy-mode/easyModePrefs.ts): PIN numérico de 4–6 dígitos para proteger salida a Modo Completo, Ajustes y Respaldos.
 
 ---
 

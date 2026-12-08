@@ -320,7 +320,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 p-4 rounded-2xl border border-amber-200/70">
             <div>
               <label className="block font-bold text-amber-950 mb-1">
-                Rendimiento del Lote (Unidades / Porciones) *
+                ¿Cuántas salen por tanda? (Unidades / Porciones) *
               </label>
               <input
                 type="number"

@@ -372,7 +372,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif]">
-              + Hornear Lote
+              + Hornear tanda
             </div>
             <p className="text-xs text-dc-accent-ochre/80 mt-0.5">Receta &amp; tiempos</p>
           </div>
@@ -392,9 +392,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif] text-white">
-              Balanza &amp; %
+              Agrandar receta
             </div>
-            <p className="text-xs text-[#D4D5CC] mt-0.5">Factor de escala &amp; pesaje</p>
+            <p className="text-xs text-[#D4D5CC] mt-0.5">Escalar cantidades y pesaje</p>
           </div>
         </button>
       </section>
@@ -603,7 +603,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               onClick={onNavigateToIngredients}
               className="font-mono text-xs font-bold text-dc-ok-icon hover:underline shrink-0 cursor-pointer"
             >
-              Ver insumos →
+              Ver ingredientes →
             </button>
           </div>
         )}

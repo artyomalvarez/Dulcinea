@@ -198,15 +198,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-dc-ink tracking-tight">
-                Inventario de Insumos
+                Ingredientes
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dc-ok-bg text-dc-ok-text text-xs font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#6C855E] animate-pulse" />
-                Sincronizado local
+                Cuánto tengo
               </span>
             </div>
             <p className="text-sm text-dc-ink-muted">
-              Control de existencias, stock mínimo y lista inteligente de reposición
+              Cuánto tienes hoy, alertas mínimas y lista de compras
             </p>
           </div>
 

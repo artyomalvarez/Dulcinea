@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import {
@@ -19,6 +19,14 @@ import { useWorkshop, useOfflineSalesQueue, describeError } from '../adapters/dr
 import { useSession } from '../adapters/driving/react/auth';
 import { DomainError } from '../domain/errors';
 import { StockService } from '../shared/lib';
+import {
+  computeTopSellingProducts,
+  readEasyModeEnabled,
+  readOwnerPinHash,
+  verifyPin,
+  writeEasyModeEnabled,
+  writeOwnerPin,
+} from '../features/easy-mode/easyModePrefs';
 import { Header, ActiveTab } from '../widgets/Header';
 import { Sidebar } from '../widgets/Sidebar';
 import { DulcineaLogoIcon } from '../shared/ui';
@@ -80,6 +88,12 @@ const BakerConversionModal = lazy(() =>
 );
 const SettingsModal = lazy(() =>
   import('../widgets/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const EasyModeView = lazy(() =>
+  import('../features/easy-mode/EasyModeView').then((m) => ({ default: m.EasyModeView }))
+);
+const PinGuardModal = lazy(() =>
+  import('../features/easy-mode/PinGuardModal').then((m) => ({ default: m.PinGuardModal }))
 );
 
 const TAB_TO_HASH: Record<ActiveTab, string> = {
@@ -235,6 +249,40 @@ export default function App() {
   const [isBakerModalOpen, setIsBakerModalOpen] = useState(false);
   const [bakerModalProduct, setBakerModalProduct] = useState<Product | null>(null);
   const [bakerModalMode, setBakerModalMode] = useState<'factor' | 'bakers' | 'units'>('factor');
+
+  // Modo Fácil + PIN de dueña
+  const [isEasyMode, setIsEasyMode] = useState<boolean>(() => readEasyModeEnabled());
+  const [ownerPinHash, setOwnerPinHash] = useState<string | null>(() => readOwnerPinHash());
+  const [pinModal, setPinModal] = useState<{
+    mode: 'verify' | 'setup';
+    title: string;
+    description: string;
+    onVerified?: () => void;
+  } | null>(null);
+
+  const withPinGuard = (title: string, description: string, action: () => void) => {
+    if (!ownerPinHash) {
+      action();
+      return;
+    }
+    setPinModal({ mode: 'verify', title, description, onVerified: action });
+  };
+
+  const toggleEasyMode = () => {
+    if (!isEasyMode) {
+      setIsEasyMode(true);
+      writeEasyModeEnabled(true);
+      return;
+    }
+    withPinGuard(
+      'Volver a Modo Completo',
+      'Ingresa el PIN de la dueña para abrir Finanzas, Facturación y Ajustes.',
+      () => {
+        setIsEasyMode(false);
+        writeEasyModeEnabled(false);
+      }
+    );
+  };
 
   const handleOpenBakerConversion = (
     product?: Product | null,
@@ -451,6 +499,14 @@ export default function App() {
     run(() => saveBusiness(updated), () => toast.success('Configuración del negocio actualizada.'));
 
   const lowStockCount = StockService.buildShoppingList(ingredients).items.length;
+  const activeBatchesCount = useMemo(
+    () =>
+      batches.filter(
+        (b) => (b.totalUnitsProduced || 0) > (b.unitsSold || 0) && b.status !== 'agotado'
+      ).length,
+    [batches]
+  );
+  const topProducts = useMemo(() => computeTopSellingProducts(products, sales, 4), [products, sales]);
 
   return (
     <div className="min-h-screen bg-dulcinea-dots text-dulcinea-text flex flex-col font-sans selection:bg-dulcinea-copper/30 selection:text-dulcinea-midnight">
@@ -459,6 +515,9 @@ export default function App() {
         activeTab={activeTab}
         business={business}
         lowStockCount={lowStockCount}
+        isEasyMode={isEasyMode}
+        hasPinProtection={Boolean(ownerPinHash)}
+        onToggleEasyMode={toggleEasyMode}
         onOpenMobileDrawer={() => setIsMobileDrawerOpen((prev) => !prev)}
         isDesktopSidebarOpen={isDesktopSidebarOpen}
         onToggleDesktopSidebar={toggleDesktopSidebar}
@@ -466,56 +525,77 @@ export default function App() {
           setInventorySubTab('reposicion');
           navigateToTab('inventory');
         }}
-        onOpenSettings={() => {
-          setSettingsInitialTab('settings');
-          setIsSettingsOpen(true);
-        }}
-        onOpenBackup={() => {
-          setSettingsInitialTab('backup');
-          setIsSettingsOpen(true);
-        }}
+        onOpenSettings={() =>
+          withPinGuard(
+            'Abrir Ajustes del Negocio',
+            'Ingresa el PIN de la dueña para editar configuración.',
+            () => {
+              setSettingsInitialTab('settings');
+              setIsSettingsOpen(true);
+            }
+          )
+        }
+        onOpenBackup={() =>
+          withPinGuard(
+            'Abrir Respaldos',
+            'Ingresa el PIN de la dueña para ver o restaurar respaldos.',
+            () => {
+              setSettingsInitialTab('backup');
+              setIsSettingsOpen(true);
+            }
+          )
+        }
       />
 
-      {/* Sidebar: Docked directly below top navbar (top-16) */}
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={navigateToTab}
-        business={business}
-        lowStockCount={lowStockCount}
-        productsCount={products.length}
-        isDrawerOpen={isMobileDrawerOpen}
-        onCloseDrawer={() => setIsMobileDrawerOpen(false)}
-        onLogout={session.canLogout ? () => void session.logout() : undefined}
-        isDesktopOpen={isDesktopSidebarOpen}
-        onToggleDesktopSidebar={toggleDesktopSidebar}
-        onOpenSaleModal={() => {
-          setPreselectedProductForSale(null);
-          setIsSaleModalOpen(true);
-        }}
-        onOpenBatchModal={() => {
-          setPreselectedProductForBatch(null);
-          setTargetYieldForBatch(null);
-          setIsBatchModalOpen(true);
-        }}
-        onOpenShoppingList={() => {
-          setInventorySubTab('reposicion');
-          navigateToTab('inventory');
-        }}
-        onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
-        onOpenSettings={() => {
-          setSettingsInitialTab('settings');
-          setIsSettingsOpen(true);
-        }}
-        onOpenBackup={() => {
-          setSettingsInitialTab('backup');
-          setIsSettingsOpen(true);
-        }}
-      />
+      {/* Sidebar: YouTube Style (240px expandida o riel 72px colapsado), oculta en Modo Fácil */}
+      {!isEasyMode && (
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={navigateToTab}
+          business={business}
+          lowStockCount={lowStockCount}
+          productsCount={products.length}
+          activeBatchesCount={activeBatchesCount}
+          topProducts={topProducts}
+          isDemoMode={mode === 'local'}
+          isDrawerOpen={isMobileDrawerOpen}
+          onCloseDrawer={() => setIsMobileDrawerOpen(false)}
+          onLogout={session.canLogout ? () => void session.logout() : undefined}
+          isDesktopOpen={isDesktopSidebarOpen}
+          onToggleDesktopSidebar={toggleDesktopSidebar}
+          onQuickSellProduct={(product) => {
+            setPreselectedProductForSale(product);
+            setIsSaleModalOpen(true);
+          }}
+          onOpenSaleModal={() => {
+            setPreselectedProductForSale(null);
+            setIsSaleModalOpen(true);
+          }}
+          onOpenBatchModal={() => {
+            setPreselectedProductForBatch(null);
+            setTargetYieldForBatch(null);
+            setIsBatchModalOpen(true);
+          }}
+          onOpenShoppingList={() => {
+            setInventorySubTab('reposicion');
+            navigateToTab('inventory');
+          }}
+          onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
+          onOpenSettings={() => {
+            setSettingsInitialTab('settings');
+            setIsSettingsOpen(true);
+          }}
+          onOpenBackup={() => {
+            setSettingsInitialTab('backup');
+            setIsSettingsOpen(true);
+          }}
+        />
+      )}
 
-      {/* Main Content Area: Padded pt-16 for header and dynamic md:pl-52 for sidebar */}
+      {/* Main Content Area: Padded pt-16 for header and dynamic sidebar/rail */}
       <div
-        className={`flex-1 flex flex-col min-w-0 pt-16 transition-[padding] duration-300 ease-in-out ${
-          isDesktopSidebarOpen ? 'md:pl-52 lg:pl-52' : 'md:pl-0'
+        className={`flex-1 flex flex-col min-w-0 pt-16 transition-[padding] duration-200 ease-in-out ${
+          isEasyMode ? 'md:pl-0' : isDesktopSidebarOpen ? 'md:pl-60' : 'md:pl-[72px]'
         }`}
       >
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-12">
@@ -542,6 +622,33 @@ export default function App() {
             </div>
           )}
           <Suspense fallback={<PageLoader />}>
+            {isEasyMode ? (
+              <EasyModeView
+                business={business}
+                products={products}
+                ingredients={ingredients}
+                batches={batches}
+                sales={sales}
+                hasPin={Boolean(ownerPinHash)}
+                onSaveSale={handleSaveSale}
+                onSaveBatch={handleSaveBatch}
+                onSaveWaste={handleSaveWaste}
+                onConfigurePin={() =>
+                  withPinGuard(
+                    'PIN actual de dueña',
+                    'Confirma tu PIN actual antes de definir uno nuevo.',
+                    () =>
+                      setPinModal({
+                        mode: 'setup',
+                        title: ownerPinHash ? 'Cambiar PIN de dueña' : 'Crear PIN de dueña',
+                        description: 'Elige 4 a 6 números para proteger Finanzas, Facturas y Modo Completo.',
+                      })
+                  )
+                }
+                onExitEasyMode={toggleEasyMode}
+              />
+            ) : (
+            <>
             {activeTab === 'dashboard' && (
               <DashboardPage
                 products={products}
@@ -685,6 +792,8 @@ export default function App() {
                 onUpdateInvoiceStatus={handleUpdateInvoiceStatus}
               />
             )}
+            </>
+            )}
           </Suspense>
         </main>
 
@@ -697,7 +806,7 @@ export default function App() {
               </span>
             </div>
             <span className="font-mono text-[11px] text-dc-ink-muted bg-dc-elevated px-3 py-1 rounded-full border border-dc-border">
-              Costo Unitario = Insumos ÷ Rendimiento | Utilidad = Venta - Costo
+              Costo Unitario = Ingredientes ÷ ¿Cuántas salen? | Ganancia = Venta - Costo
             </span>
           </div>
         </footer>
@@ -817,6 +926,29 @@ export default function App() {
             business={business}
             onSaveBusiness={handleSaveBusiness}
             initialTab={settingsInitialTab}
+          />
+        )}
+
+        {pinModal && (
+          <PinGuardModal
+            isOpen={Boolean(pinModal)}
+            mode={pinModal.mode}
+            title={pinModal.title}
+            description={pinModal.description}
+            onVerify={(pin) => {
+              if (!verifyPin(pin, ownerPinHash)) return false;
+              const nextAction = pinModal.onVerified;
+              setPinModal(null);
+              nextAction?.();
+              return true;
+            }}
+            onSaveNewPin={(newPin) => {
+              const savedHash = writeOwnerPin(newPin);
+              setOwnerPinHash(savedHash);
+              setPinModal(null);
+              toast.success('PIN de dueña guardado.');
+            }}
+            onCancel={() => setPinModal(null)}
           />
         )}
       </Suspense>
