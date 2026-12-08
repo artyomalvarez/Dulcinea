@@ -43,13 +43,13 @@
 
 ## Bloque 3 — Seguridad en Supabase + Eventos críticos en UI
 
-- [ ] **3.1 Supabase Security Checklist**: quitar `public` de Data API si no se usa desde cliente JS, activar RLS en tablas expuestas y revisar *Security Advisor*.
-- [ ] **3.2 Manejo de eventos críticos en UI**:
-  - Stock bajo con botón directo de pedido por WhatsApp al proveedor.
-  - Aviso cuando el precio de venta queda por debajo del costo.
-  - Confirmación + botón *"Deshacer"* (10 s) en cancelaciones/borrados reversibles.
-  - Aviso en Inicio para facturas pendientes de cobro por varios días.
-  - Cola local offline para ventas sin internet (cuando opere con backend).
+- [x] **3.1 Supabase Security Checklist (código + guía)**: agregada migración EF Core `20261208050000_HardenSupabaseRls` (activa `ROW LEVEL SECURITY` en todas las tablas de `public` y revoca privilegios a `anon`/`authenticated` si existen) + guía [DEPLOY-RENDER-SUPABASE.md](./DEPLOY-RENDER-SUPABASE.md) *(al crear el proyecto en Supabase, confirmar `public` fuera de Data API y revisar Security Advisor)*.
+- [x] **3.2 Manejo de eventos críticos en UI**:
+  - Stock bajo en `DashboardPage` (*"Te queda poco X. ¿Se lo pedimos a tu proveedor?"*) con botón directo **"Pedir por WhatsApp"** (`whatsappOrders.ts` compartido con `InventoryPage`).
+  - Aviso cuando el precio de venta queda por debajo del costo en `ProductFormModal` y en `SaleFormModal`.
+  - Confirmación + toast **"Deshacer" (10 s)** en eliminaciones reversibles de productos, insumos, lotes, ventas y mermas (`App.tsx`).
+  - Aviso en `DashboardPage` para facturas `Emitida` con `>= 3` días o vencidas y acceso directo a Facturación.
+  - Cola local offline (`offlineSalesQueue.ts` + `useOfflineSalesQueue.ts`) aislada por negocio para ventas sin internet en modo `http`, con sincronización automática al evento `online` y botón **"Reintentar ahora"**.
 
 ---
 

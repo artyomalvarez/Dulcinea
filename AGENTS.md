@@ -142,3 +142,14 @@ Para cada endpoint acordar:
 
 - `README.md` y `DEPLOY.md` describen el despliegue actual, pero `DEPLOY.md` contiene enlaces `file://` a una ruta local ajena a este workspace y nombres de workflows que no coinciden en todos los pasos. Revisarlos al actualizar la documentación de despliegue.
 - El pipeline de Azure despliega el frontend estático `dist`; que existan dependencias como Express no significa que este repositorio despliegue un servidor backend.
+
+## Regla de entrega (Git)
+
+- Cada vez que se termine un bloque, tarea o entrega de cambios en este repositorio, incluir siempre al final de la respuesta los comandos listos para copiar y pegar con el mensaje de commit adecuado (y **no** ejecutar `git push` salvo que el usuario lo pida explícitamente):
+
+```bash
+git status
+git add .
+git commit -m "<tipo>: <resumen concreto de los cambios>"
+git push -u origin prueba-yolo
+```

@@ -15,7 +15,7 @@ import {
   Sale,
   WasteRecord,
 } from '../entities';
-import { useWorkshop, describeError } from '../adapters/driving/react/workshop';
+import { useWorkshop, useOfflineSalesQueue, describeError } from '../adapters/driving/react/workshop';
 import { useSession } from '../adapters/driving/react/auth';
 import { DomainError } from '../domain/errors';
 import { StockService } from '../shared/lib';
@@ -202,6 +202,11 @@ export default function App() {
     saveBusiness,
   } = useWorkshop();
   const session = useSession();
+  const offlineSales = useOfflineSalesQueue(
+    mode === 'remote',
+    session.user?.businessId ?? '',
+    saveSale
+  );
 
   // Modal UI States
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -261,17 +266,63 @@ export default function App() {
     }
   };
 
+  const notifyWithUndo = (
+    message: string,
+    restoreAction: () => Promise<unknown>,
+    restoredMessage: string
+  ) => {
+    toast.info(message, {
+      duration: 10000,
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          void run(restoreAction, () => toast.success(restoredMessage));
+        },
+      },
+    });
+  };
+
   const handleSaveProduct = (prod: Product) =>
     run(() => saveProduct(prod), () => toast.success(`Receta "${prod.name}" guardada correctamente.`));
 
-  const handleDeleteProduct = (id: string) =>
-    run(() => deleteProduct(id), () => toast.info('Producto eliminado del catálogo.'));
+  const handleDeleteProduct = (id: string) => {
+    const snapshot = products.find((p) => p.id === id);
+    return run(
+      () => deleteProduct(id),
+      () => {
+        if (snapshot) {
+          notifyWithUndo(
+            `Producto "${snapshot.name}" eliminado.`,
+            () => saveProduct(snapshot),
+            `Producto "${snapshot.name}" restaurado.`
+          );
+        } else {
+          toast.info('Producto eliminado del catálogo.');
+        }
+      }
+    );
+  };
 
   const handleSaveIngredient = (ing: Ingredient) =>
     run(() => saveIngredient(ing), () => toast.success(`Insumo "${ing.name}" guardado.`));
 
-  const handleDeleteIngredient = (id: string) =>
-    run(() => deleteIngredient(id), () => toast.info('Insumo eliminado.'));
+  const handleDeleteIngredient = (id: string) => {
+    const snapshot = ingredients.find((i) => i.id === id);
+    return run(
+      () => deleteIngredient(id),
+      () => {
+        if (snapshot) {
+          notifyWithUndo(
+            `Insumo "${snapshot.name}" eliminado.`,
+            () => saveIngredient(snapshot),
+            `Insumo "${snapshot.name}" restaurado.`
+          );
+        } else {
+          toast.info('Insumo eliminado.');
+        }
+      }
+    );
+  };
 
   const handleUpdateIngredientStock = (id: string, newStock: number) =>
     run(() => updateIngredientStock(id, newStock), () => toast.success('Stock de inventario actualizado.'));
@@ -282,25 +333,71 @@ export default function App() {
       () => toast.success(`Lote ${mode === 'remote' ? '' : batch.batchCode + ' '}registrado e insumos descontados.`)
     );
 
-  const handleDeleteBatch = (id: string) =>
-    run(() => deleteBatch(id), () => toast.info('Lote eliminado y stock de insumos restaurado.'));
-
-  const handleSaveSale = (sale: Sale) =>
-    run(
-      () => saveSale(sale),
+  const handleDeleteBatch = (id: string) => {
+    const snapshot = batches.find((b) => b.id === id);
+    return run(
+      () => deleteBatch(id),
       () => {
-        setSaleStockConflictSeq(0);
-        toast.success(mode === 'remote' ? 'Venta guardada con éxito.' : `Venta ${sale.saleNumber} guardada con éxito.`);
-      },
-      (error) => {
-        if (error instanceof DomainError && error.code === 'INSUFFICIENT_STOCK') {
-          setSaleStockConflictSeq((n) => n + 1);
+        if (snapshot) {
+          const restored: ProductionBatch = {
+            ...snapshot,
+            id: mode === 'remote' ? `batch-undo-${Date.now()}` : snapshot.id,
+          };
+          notifyWithUndo(
+            'Lote eliminado y stock de insumos restaurado.',
+            () => saveBatch(restored),
+            'Lote restaurado.'
+          );
+        } else {
+          toast.info('Lote eliminado y stock de insumos restaurado.');
         }
       }
     );
+  };
 
-  const handleDeleteSale = (id: string) =>
-    run(() => deleteSale(id), () => toast.info('Venta eliminada y stock restaurado.'));
+  const handleSaveSale = async (sale: Sale): Promise<boolean> => {
+    try {
+      await saveSale(sale);
+      setSaleStockConflictSeq(0);
+      toast.success(
+        mode === 'remote' ? 'Venta guardada con éxito.' : `Venta ${sale.saleNumber} guardada con éxito.`
+      );
+      return true;
+    } catch (error) {
+      if (offlineSales.enqueueIfOffline(sale, error)) {
+        setSaleStockConflictSeq(0);
+        toast.warning('Tu venta quedó guardada y se enviará cuando vuelva la conexión.');
+        return true;
+      }
+      if (error instanceof DomainError && error.code === 'INSUFFICIENT_STOCK') {
+        setSaleStockConflictSeq((n) => n + 1);
+      }
+      toast.error(describeError(error));
+      return false;
+    }
+  };
+
+  const handleDeleteSale = (id: string) => {
+    const snapshot = sales.find((s) => s.id === id);
+    return run(
+      () => deleteSale(id),
+      () => {
+        if (snapshot) {
+          const restored: Sale = {
+            ...snapshot,
+            id: mode === 'remote' ? `sale-undo-${Date.now()}` : snapshot.id,
+          };
+          notifyWithUndo(
+            'Venta eliminada y stock restaurado.',
+            () => saveSale(restored),
+            'Venta restaurada.'
+          );
+        } else {
+          toast.info('Venta eliminada y stock restaurado.');
+        }
+      }
+    );
+  };
 
   const handleSaveInvoice = (inv: Invoice) =>
     run(
@@ -328,8 +425,27 @@ export default function App() {
   const handleSaveWaste = (waste: WasteRecord) =>
     run(() => saveWaste(waste), () => toast.success(`Merma de "${waste.itemName}" registrada.`));
 
-  const handleDeleteWaste = (id: string) =>
-    run(() => deleteWaste(id), () => toast.info('Registro de merma eliminado.'));
+  const handleDeleteWaste = (id: string) => {
+    const snapshot = wastes.find((w) => w.id === id);
+    return run(
+      () => deleteWaste(id),
+      () => {
+        if (snapshot) {
+          const restored: WasteRecord = {
+            ...snapshot,
+            id: mode === 'remote' ? `waste-undo-${Date.now()}` : snapshot.id,
+          };
+          notifyWithUndo(
+            'Registro de merma eliminado.',
+            () => saveWaste(restored),
+            'Registro de merma restaurado.'
+          );
+        } else {
+          toast.info('Registro de merma eliminado.');
+        }
+      }
+    );
+  };
 
   const handleSaveBusiness = (updated: BusinessProfile) =>
     run(() => saveBusiness(updated), () => toast.success('Configuración del negocio actualizada.'));
@@ -403,6 +519,28 @@ export default function App() {
         }`}
       >
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-12">
+          {mode === 'remote' && offlineSales.pendingCount > 0 && (
+            <div
+              role="status"
+              className="mb-4 p-3.5 rounded-2xl border border-amber-300 bg-dc-warn-bg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-dc-ink"
+            >
+              <span className="font-semibold">
+                Tienes {offlineSales.pendingCount}{' '}
+                {offlineSales.pendingCount === 1
+                  ? 'venta guardada sin internet.'
+                  : 'ventas guardadas sin internet.'}{' '}
+                Se enviarán automáticamente cuando vuelva la conexión.
+              </span>
+              <button
+                type="button"
+                disabled={offlineSales.isSyncing}
+                onClick={() => void offlineSales.syncNow()}
+                className="px-3.5 py-1.5 rounded-xl bg-dc-brand hover:bg-dc-brand-hover disabled:opacity-50 text-white font-bold cursor-pointer shrink-0"
+              >
+                {offlineSales.isSyncing ? 'Enviando...' : 'Reintentar ahora'}
+              </button>
+            </div>
+          )}
           <Suspense fallback={<PageLoader />}>
             {activeTab === 'dashboard' && (
               <DashboardPage
@@ -411,7 +549,9 @@ export default function App() {
                 sales={sales}
                 ingredients={ingredients}
                 wastes={wastes}
+                invoices={invoices}
                 business={business}
+                onNavigateToInvoices={() => navigateToTab('invoicing')}
                 onOpenSaleModal={() => {
                   setPreselectedProductForSale(null);
                   setIsSaleModalOpen(true);

@@ -581,19 +581,30 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               </div>
 
               {/* Profit per Unit & Total */}
-              <div className="bg-dc-card p-3 rounded-2xl border border-emerald-300 shadow-2xs">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase">
+              <div className={`bg-dc-card p-3 rounded-2xl border shadow-2xs ${profitPerUnit < 0 ? 'border-dc-danger-border bg-dc-danger-bg/30' : 'border-emerald-300'}`}>
+                <span className={`text-[10px] font-bold uppercase ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-800'}`}>
                   4. Utilidad Neta
                 </span>
-                <div className="text-lg font-bold text-emerald-700 font-mono mt-0.5">
-                  +{formatCurrency(profitPerUnit, business.currencySymbol)}
+                <div className={`text-lg font-bold font-mono mt-0.5 ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-700'}`}>
+                  {profitPerUnit >= 0 ? '+' : ''}{formatCurrency(profitPerUnit, business.currencySymbol)}
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-emerald-800 font-semibold mt-1">
+                <div className={`flex items-center justify-between text-[10px] font-semibold mt-1 ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-800'}`}>
                   <span>Margen: {formatPercent(profitMarginPercent)}</span>
-                  <span>Lote: +{formatCurrency(totalBatchProfit, business.currencySymbol)}</span>
+                  <span>Lote: {totalBatchProfit >= 0 ? '+' : ''}{formatCurrency(totalBatchProfit, business.currencySymbol)}</span>
                 </div>
               </div>
             </div>
+
+            {costPerUnit > 0 && Number(sellingPrice) < costPerUnit && (
+              <div
+                role="alert"
+                className="p-3 rounded-2xl border border-dc-danger-border bg-dc-danger-bg text-dc-danger-text text-xs font-semibold"
+              >
+                ⚠️ Estás vendiendo este producto por menos de lo que cuesta hacerlo (
+                {formatCurrency(sellingPrice, business.currencySymbol)} &lt;{' '}
+                {formatCurrency(costPerUnit, business.currencySymbol)}). Cada unidad vendida te deja pérdida.
+              </div>
+            )}
 
             {/* Explanation box */}
             <div className="p-3 bg-dc-card/90 rounded-2xl border border-amber-200 text-[11px] text-dc-ink-muted leading-relaxed">

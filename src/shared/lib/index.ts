@@ -4,3 +4,4 @@ export * from './SalesService';
 export * from './AnalyticsService';
 export * from './BakerMathService';
 export * from './formatters';
+export * from './whatsappOrders';

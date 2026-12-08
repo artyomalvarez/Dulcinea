@@ -25,7 +25,7 @@ import {
   ProductionBatch,
   WasteRecord,
 } from '../entities';
-import { formatCurrency, StockService, normalizeCategoryName } from '../shared/lib';
+import { formatCurrency, StockService, normalizeCategoryName, buildSupplierWhatsAppUrl } from '../shared/lib';
 import { ConfirmDialog, PRODUCT_FALLBACK_SVG } from '../shared/ui';
 import { IngredientFormModal } from '../features/ingredients/components/IngredientFormModal';
 import { CATEGORY_DEFINITIONS } from '../features/ingredients/components/ingredientCategories';
@@ -165,12 +165,13 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       toast.info('No hay insumos por reponer actualmente.');
       return;
     }
-    let text = `*LISTA DE COMPRAS - ${business.businessName || 'Dulcinea'}*\n\n`;
-    shoppingListItems.forEach((item, idx) => {
-      text += `${idx + 1}. *${item.ingredient.name}* -> ${item.packagesNeeded} paq. (${item.ingredient.purchasePackageUnit})\n`;
-    });
-    text += `\n*Presupuesto total estimado:* ${formatCurrency(totalEstimatedRestockCost, business.currencySymbol)}`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    const url = buildSupplierWhatsAppUrl(
+      shoppingListItems,
+      business.businessName || 'Dulcinea',
+      business.currencySymbol,
+      totalEstimatedRestockCost
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleRestockEntry = (

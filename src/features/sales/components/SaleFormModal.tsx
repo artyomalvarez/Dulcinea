@@ -613,6 +613,21 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
           )}
         </div>
 
+        {/* Aviso si algún producto del carrito se vende por debajo de su costo */}
+        {saleItems.some((it) => it.unitCost > 0 && it.unitPrice < it.unitCost) && (
+          <div
+            role="status"
+            className="rounded-2xl border border-amber-300 bg-dc-warn-bg px-3.5 py-2.5 text-xs font-semibold text-dc-ink"
+          >
+            ⚠️ Estás vendiendo{' '}
+            {saleItems
+              .filter((it) => it.unitCost > 0 && it.unitPrice < it.unitCost)
+              .map((it) => it.productName)
+              .join(', ')}{' '}
+            por menos de lo que cuesta hacerlo.
+          </div>
+        )}
+
         {/* Aviso amable ante 409 INSUFFICIENT_STOCK */}
         {stockConflictSeq > 0 && stockConflictSeq !== dismissedConflictSeq && (
           <div
