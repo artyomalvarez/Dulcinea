@@ -95,6 +95,9 @@ const EasyModeView = lazy(() =>
 const PinGuardModal = lazy(() =>
   import('../features/easy-mode/PinGuardModal').then((m) => ({ default: m.PinGuardModal }))
 );
+const WorkshopToolsModal = lazy(() =>
+  import('../features/operations/WorkshopToolsModal').then((m) => ({ default: m.WorkshopToolsModal }))
+);
 
 const TAB_TO_HASH: Record<ActiveTab, string> = {
   dashboard: '#/inicio',
@@ -253,6 +256,8 @@ export default function App() {
   // Modo Fácil + PIN de dueña
   const [isEasyMode, setIsEasyMode] = useState<boolean>(() => readEasyModeEnabled());
   const [ownerPinHash, setOwnerPinHash] = useState<string | null>(() => readOwnerPinHash());
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const [toolsInitialTab, setToolsInitialTab] = useState<'close' | 'orders' | 'timers' | 'catalog'>('close');
   const [pinModal, setPinModal] = useState<{
     mode: 'verify' | 'setup';
     title: string;
@@ -581,6 +586,10 @@ export default function App() {
             navigateToTab('inventory');
           }}
           onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
+          onOpenWorkshopTools={() => {
+            setToolsInitialTab('close');
+            setIsToolsOpen(true);
+          }}
           onOpenSettings={() => {
             setSettingsInitialTab('settings');
             setIsSettingsOpen(true);
@@ -659,6 +668,10 @@ export default function App() {
                 invoices={invoices}
                 business={business}
                 onNavigateToInvoices={() => navigateToTab('invoicing')}
+                onOpenWorkshopTools={(tab) => {
+                  setToolsInitialTab(tab);
+                  setIsToolsOpen(true);
+                }}
                 onOpenSaleModal={() => {
                   setPreselectedProductForSale(null);
                   setIsSaleModalOpen(true);
@@ -949,6 +962,17 @@ export default function App() {
               toast.success('PIN de dueña guardado.');
             }}
             onCancel={() => setPinModal(null)}
+          />
+        )}
+
+        {isToolsOpen && (
+          <WorkshopToolsModal
+            isOpen={isToolsOpen}
+            initialTab={toolsInitialTab}
+            onClose={() => setIsToolsOpen(false)}
+            business={business}
+            products={products}
+            sales={sales}
           />
         )}
       </Suspense>

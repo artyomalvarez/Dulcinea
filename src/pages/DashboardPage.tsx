@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   ChefHat,
   ChevronRight,
+  Clock,
   CloudCheck,
   Flame,
   Lightbulb,
@@ -23,6 +24,7 @@ import {
   PieChart,
   Receipt,
   RefreshCw,
+  Share2,
   ShoppingBag,
   TrendingUp,
   TriangleAlert,
@@ -45,6 +47,7 @@ import {
   StockService,
   AnalyticsService,
   buildSupplierWhatsAppUrl,
+  getExpirationAlert,
 } from '../shared/lib';
 
 type PeriodFilter = 'hoy' | 'ultimos_7_dias' | 'este_mes' | 'todos';
@@ -89,6 +92,7 @@ interface DashboardPageProps {
   onNavigateToCatalog: () => void;
   onNavigateToWorkshop: () => void;
   onNavigateToInvoices?: () => void;
+  onOpenWorkshopTools?: (tab: 'close' | 'orders' | 'timers' | 'catalog') => void;
   onOpenCalculator: () => void;
   onOpenLossSimulator: () => void;
   onOpenBakerConversion?: () => void;
@@ -150,6 +154,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onNavigateToIngredients,
   onNavigateToWorkshop,
   onNavigateToInvoices,
+  onOpenWorkshopTools,
   onOpenBakerConversion,
 }) => {
   const [period, setPeriod] = useState<PeriodFilter>('este_mes');
@@ -183,6 +188,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const pendingInvoicesTotal = useMemo(
     () => agingPendingInvoices.reduce((sum, x) => sum + x.invoice.total, 0),
     [agingPendingInvoices]
+  );
+
+  // Ingredientes vencidos o próximos a vencer (<= 7 días)
+  const expiringIngredients = useMemo(
+    () =>
+      ingredients
+        .map((ing) => ({ ingredient: ing, alert: getExpirationAlert(ing) }))
+        .filter((x) => x.alert.status === 'expired' || x.alert.status === 'expiring_soon'),
+    [ingredients]
   );
 
   const handleOrderSupplierWhatsApp = () => {
@@ -399,6 +413,38 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </button>
       </section>
 
+      {/* Accesos directos a Herramientas Operativas (Bloque 5) */}
+      {onOpenWorkshopTools && (
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {(
+            [
+              { id: 'close', label: 'Cierre de caja', sub: 'Efectivo vs transf.', icon: Banknote },
+              { id: 'orders', label: 'Encargos', sub: 'Calendario entregas', icon: Calendar },
+              { id: 'timers', label: 'Horno', sub: 'Relojes en paralelo', icon: Clock },
+              { id: 'catalog', label: 'Catálogo', sub: 'WhatsApp y tienda', icon: Share2 },
+            ] as const
+          ).map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => onOpenWorkshopTools(tool.id)}
+                className="p-3 rounded-2xl bg-dc-card hover:bg-dc-elevated border border-dc-border text-left flex items-center gap-3 transition-colors cursor-pointer"
+              >
+                <div className="w-9 h-9 rounded-xl bg-dc-input text-dc-accent flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-dc-ink block truncate">{tool.label}</span>
+                  <span className="text-[11px] text-dc-ink-muted block truncate">{tool.sub}</span>
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
       {/* Indicadores de Negocio (KPIs) */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -604,6 +650,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               className="font-mono text-xs font-bold text-dc-ok-icon hover:underline shrink-0 cursor-pointer"
             >
               Ver ingredientes →
+            </button>
+          </div>
+        )}
+
+        {/* Alerta de Ingredientes próximos a vencer */}
+        {expiringIngredients.length > 0 && (
+          <div className="p-4 bg-dc-danger-bg/60 border border-dc-danger-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-full bg-dc-danger-bg text-dc-danger-text flex items-center justify-center shrink-0 mt-0.5">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-dc-ink">
+                  {expiringIngredients.length === 1
+                    ? `"${expiringIngredients[0]?.ingredient.name}" ${
+                        expiringIngredients[0]?.alert.status === 'expired'
+                          ? 'está vencido'
+                          : expiringIngredients[0]?.alert.daysLeft === 0
+                          ? 'vence hoy'
+                          : `vence en ${expiringIngredients[0]?.alert.daysLeft} días`
+                      }`
+                    : `${expiringIngredients.length} ingredientes están vencidos o vencen en los próximos 7 días`}
+                </span>
+                <span className="text-xs text-dc-ink-muted">
+                  Revisa qué usar primero para no perder mercancía.
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToIngredients}
+              className="px-3.5 py-2 rounded-xl bg-dc-card text-dc-accent hover:bg-dc-hover font-mono text-xs font-bold shadow-2xs cursor-pointer shrink-0"
+            >
+              Revisar en Ingredientes →
             </button>
           </div>
         )}

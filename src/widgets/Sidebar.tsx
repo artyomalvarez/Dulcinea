@@ -17,6 +17,7 @@ import {
   ArrowRight,
   LogOut,
   Flame,
+  Timer,
 } from 'lucide-react';
 import { BusinessProfile, Product } from '../entities';
 import { PRODUCT_FALLBACK_SVG } from '../shared/ui';
@@ -42,6 +43,7 @@ interface SidebarProps {
   onOpenBatchModal?: () => void;
   onOpenShoppingList?: () => void;
   onOpenBakerConversion?: () => void;
+  onOpenWorkshopTools?: () => void;
   onOpenSettings: () => void;
   onOpenBackup: () => void;
 }
@@ -85,6 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenBatchModal,
   onOpenShoppingList,
   onOpenBakerConversion,
+  onOpenWorkshopTools,
   onOpenSettings,
   onOpenBackup,
 }) => {
@@ -347,6 +350,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Wheat className="w-[22px] h-[22px] shrink-0 text-[#B4B5AA]" />
                   <span className={isDesktopOpen ? 'truncate' : 'text-[11px] leading-tight'}>
                     {isDesktopOpen ? 'Ajustar receta' : 'Escalar'}
+                  </span>
+                </button>
+              )}
+
+              {onOpenWorkshopTools && (
+                <button
+                  type="button"
+                  onClick={onOpenWorkshopTools}
+                  title="Cierre de caja, encargos, relojes de horno y catálogo"
+                  className={
+                    isDesktopOpen
+                      ? 'w-full min-h-[48px] flex items-center gap-3 px-3 py-2 rounded-xl text-[15px] font-semibold text-[#D4D5CC] bg-dc-sidebar-btn hover:bg-dc-sidebar-btn-hover border border-dc-sidebar-border transition-all cursor-pointer'
+                      : 'w-full min-h-[48px] flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-xl text-[#D4D5CC] bg-dc-sidebar-btn hover:bg-dc-sidebar-btn-hover cursor-pointer'
+                  }
+                >
+                  <Timer className="w-[22px] h-[22px] shrink-0 text-[#E8D2B5]" />
+                  <span className={isDesktopOpen ? 'truncate' : 'text-[11px] leading-tight'}>
+                    {isDesktopOpen ? 'Caja y Horno' : 'Horno'}
                   </span>
                 </button>
               )}

@@ -70,9 +70,9 @@
 
 ## Bloque 5 — Nuevas herramientas operativas y limpieza de plantilla
 
-- [ ] **5.1 Cierre de caja del día** (totales en efectivo vs transferencia).
-- [ ] **5.2 Encargos con fecha de entrega** en vista calendario.
-- [ ] **5.3 Temporizadores de horno** múltiples simultáneos.
-- [ ] **5.4 Catálogo público / compartible por WhatsApp** con fotos y precios (y base para storefront **Next.js**).
-- [ ] **5.5 Fecha de vencimiento de ingredientes** con alertas tempranas.
-- [ ] **5.6 Limpieza de plantilla**: renombrar `package.json` (`react-example` → `dulcinea-web`), limpiar menciones obsoletas de `Azure`/`Motion`/`AI Studio` en `README.md`, `vite.config.ts` y `.env.example`.
+- [x] **5.1 Cierre de caja del día**: [WorkshopToolsModal.tsx](../../src/features/operations/WorkshopToolsModal.tsx) y [operationsUtils.ts](../../src/features/operations/operationsUtils.ts) (totales en efectivo vs transferencia vs tarjeta, cuadre contra efectivo contado y resumen para copiar/WhatsApp).
+- [x] **5.2 Encargos con fecha de entrega**: fecha de entrega en `SaleFormModal` (etiqueta `[Entrega: YYYY-MM-DD]` compatible con backend) y calendario interactivo en `WorkshopToolsModal`.
+- [x] **5.3 Temporizadores de horno**: múltiples cronómetros simultáneos con presets, persistencia en `localStorage`, barra de progreso y aviso sonoro/visual al terminar.
+- [x] **5.4 Catálogo compartible por WhatsApp**: selección de productos, texto formateado para WhatsApp y exportación JSON (`schemaVersion: 1`) lista para storefront **Next.js**.
+- [x] **5.5 Fecha de vencimiento de ingredientes**: campo `expirationDate` / `[Vence: YYYY-MM-DD]` en `IngredientFormModal`, insignias en `InventoryPage` y alerta temprana (`<= 7 días` / vencido) en `DashboardPage`.
+- [x] **5.6 Limpieza de plantilla**: `package.json` renombrado a `dulcinea-web`, y actualizados `README.md`, `vite.config.ts` y `.env.example` sin referencias obsoletas a Azure/Motion/AI Studio.

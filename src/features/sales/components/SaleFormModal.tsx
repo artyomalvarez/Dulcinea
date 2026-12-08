@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
-import { format } from 'date-fns';
+import { addDays, format } from 'date-fns';
 import {
   X,
   Store,
@@ -23,7 +23,7 @@ import {
   Sale,
   SaleItem,
 } from '../../../entities';
-import { CostCalculator, SalesService, formatCurrency } from '../../../shared/lib';
+import { CostCalculator, SalesService, formatCurrency, upsertTagDate } from '../../../shared/lib';
 import { useModalA11y, PRODUCT_FALLBACK_SVG } from '../../../shared/ui';
 import {
   clampQuantitiesToAvailable,
@@ -64,6 +64,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
   onSaveSale,
 }) => {
   const [orderType, setOrderType] = useState<'counter' | 'order'>('counter');
+  const [deliveryDate, setDeliveryDate] = useState(() => format(addDays(new Date(), 1), 'yyyy-MM-dd'));
   const [customerName, setCustomerName] = useState('Cliente Mostrador');
   const [customerPhone, setCustomerPhone] = useState('');
   const [showCustomerEdit, setShowCustomerEdit] = useState(false);
@@ -80,6 +81,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setOrderType('counter');
+    setDeliveryDate(format(addDays(new Date(), 1), 'yyyy-MM-dd'));
     setCustomerName('Cliente Mostrador');
     setCustomerPhone('');
     setShowCustomerEdit(false);
@@ -214,7 +216,11 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
       netProfit,
       paymentMethod,
       paymentStatus: 'Pagado',
-      notes: orderType === 'counter' ? 'Venta mostrador inmediata' : 'Encargo programado',
+      deliveryDate: orderType === 'order' ? deliveryDate : undefined,
+      notes:
+        orderType === 'counter'
+          ? 'Venta mostrador inmediata'
+          : upsertTagDate('Encargo programado', 'Entrega', deliveryDate),
     };
 
     const ok = await onSaveSale(newSale);
@@ -302,6 +308,21 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
               <span>Encargo / Fecha</span>
             </button>
           </div>
+
+          {orderType === 'order' && (
+            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-dc-warn-bg/60 border border-amber-300/60 text-xs">
+              <label htmlFor="sale-delivery-date" className="font-bold text-dc-ink shrink-0">
+                Fecha de entrega:
+              </label>
+              <input
+                id="sale-delivery-date"
+                type="date"
+                value={deliveryDate}
+                onChange={(e) => setDeliveryDate(e.target.value)}
+                className="px-2.5 py-1 rounded-lg border border-dc-border bg-dc-card text-dc-ink font-mono text-xs"
+              />
+            </div>
+          )}
 
           {/* Asignación Rápida de Cliente */}
           <div className="flex flex-col gap-2 p-2.5 bg-dc-card rounded-xl border border-dc-border">
