@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { addDays, format } from 'date-fns';
 import {
   X,
@@ -13,7 +13,7 @@ import { useModalA11y } from '../../../shared/ui';
 interface InvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaveInvoice: (invoice: Invoice) => void;
+  onSaveInvoice: (invoice: Invoice) => boolean | void | Promise<boolean | void>;
   business: BusinessProfile;
   products: Product[];
   initialSale?: Sale | null;
@@ -40,6 +40,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   const [taxRatePercent, setTaxRatePercent] = useState<number>(16);
   const [notes, setNotes] = useState('Gracias por su preferencia.');
   const [items, setItems] = useState<InvoiceItem[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const invoiceIdRef = useRef(`inv-${Date.now()}`);
 
   // Item input
   const [newItemDesc, setNewItemDesc] = useState('');
@@ -122,12 +124,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   const taxAmount = Math.round((subtotal * (taxRatePercent / 100)) * 100) / 100;
   const total = subtotal + taxAmount;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || items.length === 0) return;
+    if (!customerName.trim() || items.length === 0 || isSaving) return;
 
     const newInvoice: Invoice = {
-      id: `inv-${Date.now()}`,
+      id: invoiceIdRef.current,
       invoiceNumber: invoiceNumber.trim(),
       issueDate,
       dueDate,
@@ -152,7 +154,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
       saleId: initialSale?.id,
     };
 
-    onSaveInvoice(newInvoice);
+    setIsSaving(true);
+    const ok = await onSaveInvoice(newInvoice);
+    setIsSaving(false);
+    if (ok === false) return;
+    invoiceIdRef.current = `inv-${Date.now()}`;
     onClose();
   };
 
@@ -495,10 +501,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={items.length === 0 || !customerName.trim()}
+            disabled={items.length === 0 || !customerName.trim() || isSaving}
             className="px-6 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
-            Emitir Factura
+            {isSaving ? 'Emitiendo...' : 'Emitir Factura'}
           </button>
         </div>
       </div>

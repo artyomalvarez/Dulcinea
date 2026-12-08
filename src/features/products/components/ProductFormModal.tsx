@@ -28,7 +28,7 @@ interface ProductFormModalProps {
   business: BusinessProfile;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (product: Product) => void;
+  onSave: (product: Product) => boolean | void | Promise<boolean | void>;
 }
 
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
@@ -50,6 +50,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [targetMarginPercent, setTargetMarginPercent] = useState<number>(55);
   const [notes, setNotes] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useModalA11y(isOpen, onClose);
 
@@ -182,9 +183,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || isSaving) return;
 
     const savedProduct: Product = {
       id: product?.id || `prod-${Date.now()}`,
@@ -201,7 +202,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       imageUrl: imageUrl.trim() || undefined,
     };
 
-    onSave(savedProduct);
+    setIsSaving(true);
+    const ok = await onSave(savedProduct);
+    setIsSaving(false);
+    if (ok === false) return;
     onClose();
   };
 
@@ -628,9 +632,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <button
             type="button"
             onClick={handleSubmit}
-            className="px-6 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+            disabled={isSaving}
+            className="px-6 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
-            Guardar Producto y Costeo
+            {isSaving ? 'Guardando...' : 'Guardar Producto y Costeo'}
           </button>
         </div>
       </div>

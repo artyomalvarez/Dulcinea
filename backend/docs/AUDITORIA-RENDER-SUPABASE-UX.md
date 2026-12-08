@@ -1,0 +1,79 @@
+# Auditoría Dulcinea y Plan Maestro por Bloques (Render + Supabase + UX)
+
+> Documento maestro de seguimiento para llevar **Dulcinea** a producción real en **Render + Supabase**, conectar el frontend a la API `.NET 10` hexagonal y evolucionar la experiencia de uso.
+>
+> Regla de avance: trabajaremos **bloque por bloque**, marcando cada punto `[x]` conforme quede implementado y verificado.
+
+---
+
+## Diagnóstico inicial (qué falta hoy)
+
+1. **La UI sigue usando `useAppStore` (`Zustand + localStorage`)**: `src/app/App.tsx` todavía no consume `src/app/composition.ts` ni los adaptadores HTTP de `src/adapters/driven/http/`, por lo que `VITE_DATA_SOURCE=http` no afecta a la interfaz.
+2. **Reglas duplicadas en 3 sitios**: `CostCalculator`, `StockService`, `SalesService` y `BakerMathService` existen en `src/shared/lib/`, `src/domain/services/` y `backend/src/Dulcinea.Domain/Services/`.
+3. **Bloqueadores para Render + Supabase**: faltan `MigrateAsync()` al arrancar, fallo rápido sin cadena de conexión en Producción, `UseForwardedHeaders()` detrás del proxy HTTPS de Render, soporte `PORT`, cookie cross-site (`SameSite=None; Secure`), cierre/límite del registro público, `render.yaml` y pantalla de login en el frontend.
+4. **Simplicidad y lenguaje de obrador**: simplificar términos técnicos (`Insumos → Ingredientes`, `Lote → Horneada/Tanda`, `Merma → Lo que se perdió`), mejorar legibilidad de la barra lateral (`riel` de 72px estilo YouTube, quitar datos demo/ficticios), Modo Fácil con fotos y nuevas herramientas operativas.
+
+---
+
+## Bloque 1 — Backend listo para Render + Supabase + `render.yaml`
+
+- [x] **1.1 Migraciones automáticas al iniciar (`MigrateAsync`)** en `Program.cs` (`MigrateDatabaseAsync` en `DependencyInjection.cs`) cuando la BD es relacional (para inicializar Supabase vacío al desplegar).
+- [x] **1.2 Cadena de conexión fail-fast**: en `DependencyInjection.cs`, fallar inmediatamente en no-Development (`!isDevelopment`) si falta `ConnectionStrings__DefaultConnection` o conserva `dulcinea_dev` (usar Session Pooler IPv4 de Supabase: puerto `5432`, usuario `postgres.[PROJECT-REF]`).
+- [x] **1.3 `UseForwardedHeaders()` + Cookies + CORS configurable**:
+  - Configurar `ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto` (limpiando `KnownIPNetworks` y `KnownProxies`) antes de CORS/Auth.
+  - Soportar `Auth:CrossSiteCookie=true` (`SameSite=None` + `SameAsRequest`, que emite `Secure` detrás del proxy TLS de Render) cuando frontend y backend estén en subdominios distintos de `onrender.com`.
+  - Mantener `Cors:AllowedOrigins` configurable por variables (`Cors__AllowedOrigins__0`).
+- [x] **1.4 Puerto dinámico `PORT`**: leer `Environment.GetEnvironmentVariable("PORT")` en `Program.cs` (`http://0.0.0.0:{PORT}`) y mantener `/health` como health check de Render.
+- [x] **1.5 Registro protegido + Rate Limiting**:
+  - Soportar `Auth:AllowOpenRegistration` (cerrado por defecto fuera de Development) y `Auth:RegistrationInviteCode` (validación constante con SHA-256 + `FixedTimeEquals` y HTTP `403` vía `GlobalExceptionHandler`) en `/api/v1/auth/register`.
+  - Agregar `AddRateLimiter` (`"auth"`, ventana fija con respuesta `429`) sobre `/api/v1/auth/login` y `/api/v1/auth/register`.
+- [x] **1.6 Blueprint `render.yaml`**: Web Service Docker (`backend/Dockerfile`) + Static Site Vite (`VITE_DATA_SOURCE=http`, `VITE_API_BASE_URL` y rewrite SPA `/* -> /index.html`).
+
+---
+
+## Bloque 2 — Acceso (Login) + Conectar UI módulo por módulo (Ventas primero)
+
+- [x] **2.1 Servicio HTTP de Auth en frontend + Pantalla Login / Registro** (`AuthApi`, `useAuthStore`, `RemoteGate`, `AuthScreen` con campo opcional de `inviteCode`, traducción amable de `403`/`429` y aviso de servidor dormido al iniciar).
+- [x] **2.2 Conectar `Ventas` a `composition.ts` HTTP**: `useWorkshop()` / `remoteWorkshop.ts` conecta ventas al backend con `Idempotency-Key`, FIFO delegado al servidor, espera de respuesta en `SaleFormModal`, manejo `401`, offline y diálogo contextual *"Solo quedan X. ¿Vendemos X?"* con ajuste al máximo ante `409 INSUFFICIENT_STOCK`.
+- [x] **2.3 Conectar resto de módulos**: `useRemoteWorkshop` conecta Ingredientes, Productos, Horneadas, Facturación, Mermas, Perfil y Respaldos; todos los modales (`ProductFormModal`, `IngredientFormModal`, `ProductionBatchModal`, `SaleFormModal`, `InvoiceModal` con `Idempotency-Key` y `LossSimulatorModal`) esperan confirmación y quedan abiertos si falla la API.
+- [x] **2.4 Retirar datos demo automáticos ("Mariana Valenzuela") en cuentas reales**: el modo `http` inicia limpio con los datos de la cuenta registrada (`BLANK_BUSINESS` antes de cargar) y el modo `local` queda etiquetado explícitamente como **Modo Demostración** en `SettingsModal`.
+- [ ] **2.5 Limpiar doble estructura (`useAppStore` + reglas duplicadas en `shared/lib`)**: queda opcional para una refactorización final una vez validado el uso en producción (hoy `useLocalWorkshop` mantiene `useAppStore` para el modo demo).
+
+---
+
+## Bloque 3 — Seguridad en Supabase + Eventos críticos en UI
+
+- [ ] **3.1 Supabase Security Checklist**: quitar `public` de Data API si no se usa desde cliente JS, activar RLS en tablas expuestas y revisar *Security Advisor*.
+- [ ] **3.2 Manejo de eventos críticos en UI**:
+  - Stock bajo con botón directo de pedido por WhatsApp al proveedor.
+  - Aviso cuando el precio de venta queda por debajo del costo.
+  - Confirmación + botón *"Deshacer"* (10 s) en cancelaciones/borrados reversibles.
+  - Aviso en Inicio para facturas pendientes de cobro por varios días.
+  - Cola local offline para ventas sin internet (cuando opere con backend).
+
+---
+
+## Bloque 4 — Barra lateral estilo YouTube, Lenguaje Simple y Modo Fácil
+
+- [ ] **4.1 Barra lateral mejorada**:
+  - Subir fuente a `15–16 px`, íconos `22 px`, alto mínimo `48 px`.
+  - Modo riel colapsado (`72 px`) con ícono + etiqueta corta debajo (`Ctrl+B`).
+  - Quitar datos inventados (`CA`, contador `14` fijo, insignia fija `En horno`, avatar externo de Google) y conectar botón de cerrar sesión real (`/api/v1/auth/logout`).
+  - Unificar arreglo `navItems` entre escritorio y móvil.
+  - Bloque *"Lo que más vendo hoy"* con foto para vender en 1 toque.
+- [ ] **4.2 Lenguaje simple de obrador**: reemplazar `Insumos → Ingredientes`, `Lote → Horneada / Tanda`, `Merma → Lo que se perdió`, `Stock → Cuánto tengo`, `Rendimiento → Cuántas salen`, `Balanza & % → Agrandar o achicar receta`.
+- [ ] **4.3 Modo Fácil + PIN de dueña + Lectura en voz (`speechSynthesis`)**:
+  - 4 botones grandes: *Vendí algo*, *Horneé*, *Se acabó algo*, *¿Cómo voy hoy?*.
+  - Flujos ≤ 3 toques con fotos y botones `+/−`.
+  - Proteger Finanzas, Facturación, Respaldos y borrados tras PIN de la dueña.
+
+---
+
+## Bloque 5 — Nuevas herramientas operativas y limpieza de plantilla
+
+- [ ] **5.1 Cierre de caja del día** (totales en efectivo vs transferencia).
+- [ ] **5.2 Encargos con fecha de entrega** en vista calendario.
+- [ ] **5.3 Temporizadores de horno** múltiples simultáneos.
+- [ ] **5.4 Catálogo público / compartible por WhatsApp** con fotos y precios (y base para storefront **Next.js**).
+- [ ] **5.5 Fecha de vencimiento de ingredientes** con alertas tempranas.
+- [ ] **5.6 Limpieza de plantilla**: renombrar `package.json` (`react-example` → `dulcinea-web`), limpiar menciones obsoletas de `Azure`/`Motion`/`AI Studio` en `README.md`, `vite.config.ts` y `.env.example`.

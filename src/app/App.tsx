@@ -15,7 +15,9 @@ import {
   Sale,
   WasteRecord,
 } from '../entities';
-import { useAppStore } from '../shared/store/useAppStore';
+import { useWorkshop, describeError } from '../adapters/driving/react/workshop';
+import { useSession } from '../adapters/driving/react/auth';
+import { DomainError } from '../domain/errors';
 import { StockService } from '../shared/lib';
 import { Header, ActiveTab } from '../widgets/Header';
 import { Sidebar } from '../widgets/Sidebar';
@@ -172,8 +174,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleDesktopSidebar]);
 
-  // Global Zustand Store
+  // Datos del taller: modo local (navegador) o servidor, según VITE_DATA_SOURCE
   const {
+    mode,
+    deleteInvoiceMeansVoid,
     business,
     ingredients,
     products,
@@ -196,7 +200,8 @@ export default function App() {
     saveWaste,
     deleteWaste,
     saveBusiness,
-  } = useAppStore();
+  } = useWorkshop();
+  const session = useSession();
 
   // Modal UI States
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -208,6 +213,7 @@ export default function App() {
 
   const [isSaleModalOpen, setIsSaleModalOpen] = useState(false);
   const [preselectedProductForSale, setPreselectedProductForSale] = useState<Product | null>(null);
+  const [saleStockConflictSeq, setSaleStockConflictSeq] = useState(0);
 
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [saleForInvoice, setSaleForInvoice] = useState<Sale | null>(null);
@@ -234,83 +240,99 @@ export default function App() {
     setIsBakerModalOpen(true);
   };
 
-  const handleSaveProduct = (prod: Product) => {
-    saveProduct(prod);
-    toast.success(`Receta "${prod.name}" guardada correctamente.`);
-  };
-
-  const handleDeleteProduct = (id: string) => {
-    deleteProduct(id);
-    toast.info('Producto eliminado del catálogo.');
-  };
-
-  const handleSaveIngredient = (ing: Ingredient) => {
-    saveIngredient(ing);
-    toast.success(`Insumo "${ing.name}" guardado.`);
-  };
-
-  const handleDeleteIngredient = (id: string) => {
-    deleteIngredient(id);
-    toast.info('Insumo eliminado.');
-  };
-
-  const handleUpdateIngredientStock = (id: string, newStock: number) => {
-    updateIngredientStock(id, newStock);
-    toast.success('Stock de inventario actualizado.');
-  };
-
-  const handleSaveBatch = (batch: ProductionBatch) => {
-    saveBatch(batch);
-    toast.success(`Lote ${batch.batchCode} registrado e insumos descontados.`);
-  };
-
-  const handleDeleteBatch = (id: string) => {
-    deleteBatch(id);
-    toast.info('Lote eliminado y stock de insumos restaurado.');
-  };
-
-  const handleSaveSale = (sale: Sale) => {
-    saveSale(sale);
-    toast.success(`Venta ${sale.saleNumber} guardada con éxito.`);
-  };
-
-  const handleDeleteSale = (id: string) => {
-    deleteSale(id);
-    toast.info('Venta eliminada y stock restaurado.');
-  };
-
-  const handleSaveInvoice = (inv: Invoice) => {
-    saveInvoice(inv);
-    toast.success(`Factura ${inv.invoiceNumber} generada.`);
-  };
-
-  const handleDeleteInvoice = (id: string) => {
-    deleteInvoice(id);
-    toast.info('Factura eliminada.');
-  };
-
-  const handleUpdateInvoiceStatus = (id: string, status: Invoice['status']) => {
-    updateInvoiceStatus(id, status);
-    if (viewingInvoice && viewingInvoice.id === id) {
-      setViewingInvoice({ ...viewingInvoice, status });
+  /**
+   * Ejecuta una acción del taller. Si funciona, avisa; si falla (sin stock,
+   * sin internet…), explica en palabras simples y devuelve false para que el
+   * formulario se quede abierto y la persona no pierda lo que escribió.
+   */
+  const run = async (
+    action: () => Promise<unknown>,
+    onSuccess: () => void,
+    onError?: (error: unknown) => void
+  ): Promise<boolean> => {
+    try {
+      await action();
+      onSuccess();
+      return true;
+    } catch (error) {
+      onError?.(error);
+      toast.error(describeError(error));
+      return false;
     }
-    toast.success(`Estado actualizado a "${status}".`);
   };
 
-  const handleSaveWaste = (waste: WasteRecord) => {
-    saveWaste(waste);
-    toast.success(`Merma de "${waste.itemName}" registrada.`);
-  };
+  const handleSaveProduct = (prod: Product) =>
+    run(() => saveProduct(prod), () => toast.success(`Receta "${prod.name}" guardada correctamente.`));
 
-  const handleDeleteWaste = (id: string) => {
-    deleteWaste(id);
-    toast.info('Registro de merma eliminado.');
-  };
+  const handleDeleteProduct = (id: string) =>
+    run(() => deleteProduct(id), () => toast.info('Producto eliminado del catálogo.'));
 
-  const handleSaveBusiness = (updated: BusinessProfile) => {
-    saveBusiness(updated);
-    toast.success('Configuración del negocio actualizada.');
-  };
+  const handleSaveIngredient = (ing: Ingredient) =>
+    run(() => saveIngredient(ing), () => toast.success(`Insumo "${ing.name}" guardado.`));
+
+  const handleDeleteIngredient = (id: string) =>
+    run(() => deleteIngredient(id), () => toast.info('Insumo eliminado.'));
+
+  const handleUpdateIngredientStock = (id: string, newStock: number) =>
+    run(() => updateIngredientStock(id, newStock), () => toast.success('Stock de inventario actualizado.'));
+
+  const handleSaveBatch = (batch: ProductionBatch) =>
+    run(
+      () => saveBatch(batch),
+      () => toast.success(`Lote ${mode === 'remote' ? '' : batch.batchCode + ' '}registrado e insumos descontados.`)
+    );
+
+  const handleDeleteBatch = (id: string) =>
+    run(() => deleteBatch(id), () => toast.info('Lote eliminado y stock de insumos restaurado.'));
+
+  const handleSaveSale = (sale: Sale) =>
+    run(
+      () => saveSale(sale),
+      () => {
+        setSaleStockConflictSeq(0);
+        toast.success(mode === 'remote' ? 'Venta guardada con éxito.' : `Venta ${sale.saleNumber} guardada con éxito.`);
+      },
+      (error) => {
+        if (error instanceof DomainError && error.code === 'INSUFFICIENT_STOCK') {
+          setSaleStockConflictSeq((n) => n + 1);
+        }
+      }
+    );
+
+  const handleDeleteSale = (id: string) =>
+    run(() => deleteSale(id), () => toast.info('Venta eliminada y stock restaurado.'));
+
+  const handleSaveInvoice = (inv: Invoice) =>
+    run(
+      () => saveInvoice(inv),
+      () => toast.success(mode === 'remote' ? 'Factura generada.' : `Factura ${inv.invoiceNumber} generada.`)
+    );
+
+  const handleDeleteInvoice = (id: string) =>
+    run(
+      () => deleteInvoice(id),
+      () => toast.info(deleteInvoiceMeansVoid ? 'Factura anulada.' : 'Factura eliminada.')
+    );
+
+  const handleUpdateInvoiceStatus = (id: string, status: Invoice['status']) =>
+    run(
+      () => updateInvoiceStatus(id, status),
+      () => {
+        if (viewingInvoice && viewingInvoice.id === id) {
+          setViewingInvoice({ ...viewingInvoice, status });
+        }
+        toast.success(`Estado actualizado a "${status}".`);
+      }
+    );
+
+  const handleSaveWaste = (waste: WasteRecord) =>
+    run(() => saveWaste(waste), () => toast.success(`Merma de "${waste.itemName}" registrada.`));
+
+  const handleDeleteWaste = (id: string) =>
+    run(() => deleteWaste(id), () => toast.info('Registro de merma eliminado.'));
+
+  const handleSaveBusiness = (updated: BusinessProfile) =>
+    run(() => saveBusiness(updated), () => toast.success('Configuración del negocio actualizada.'));
 
   const lowStockCount = StockService.buildShoppingList(ingredients).items.length;
 
@@ -347,6 +369,7 @@ export default function App() {
         productsCount={products.length}
         isDrawerOpen={isMobileDrawerOpen}
         onCloseDrawer={() => setIsMobileDrawerOpen(false)}
+        onLogout={session.canLogout ? () => void session.logout() : undefined}
         isDesktopOpen={isDesktopSidebarOpen}
         onToggleDesktopSidebar={toggleDesktopSidebar}
         onOpenSaleModal={() => {
@@ -485,6 +508,7 @@ export default function App() {
                   setSaleForInvoice(sale);
                   setIsInvoiceModalOpen(true);
                 }}
+                stockConflictSeq={saleStockConflictSeq}
                 onOpenNewModal={() => {
                   setPreselectedProductForSale(null);
                   setIsSaleModalOpen(true);
@@ -578,6 +602,7 @@ export default function App() {
             onClose={() => {
               setIsSaleModalOpen(false);
               setPreselectedProductForSale(null);
+              setSaleStockConflictSeq(0);
             }}
             onSaveSale={handleSaveSale}
             products={products}
@@ -585,6 +610,7 @@ export default function App() {
             salesCount={sales.length}
             business={business}
             preselectedProduct={preselectedProductForSale}
+            stockConflictSeq={saleStockConflictSeq}
           />
         )}
 

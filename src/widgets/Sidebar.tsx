@@ -35,6 +35,8 @@ interface SidebarProps {
   onCloseDrawer?: () => void;
   isDesktopOpen?: boolean;
   onToggleDesktopSidebar?: () => void;
+  /** Solo en modo servidor: cierra la sesión de verdad. */
+  onLogout?: () => void;
   onOpenSaleModal?: () => void;
   onOpenBatchModal?: () => void;
   onOpenShoppingList?: () => void;
@@ -61,6 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseDrawer,
   isDesktopOpen = true,
   onToggleDesktopSidebar,
+  onLogout,
   onOpenSaleModal,
   onOpenBatchModal,
   onOpenShoppingList,
@@ -593,9 +596,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
               <button
                 type="button"
-                onClick={onCloseDrawer}
+                onClick={onLogout ?? onCloseDrawer}
                 className="w-8 h-8 rounded-lg text-[#A5A798] hover:text-[#E8D2B5] hover:bg-dc-sidebar-btn flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title="Cerrar Cajón"
+                title={onLogout ? 'Cerrar sesión' : 'Cerrar Cajón'}
+                aria-label={onLogout ? 'Cerrar sesión' : 'Cerrar Cajón'}
               >
                 <LogOut className="w-4 h-4" />
               </button>

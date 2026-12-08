@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { format } from 'date-fns';
 import {
   X,
@@ -25,6 +25,11 @@ import {
 } from '../../../entities';
 import { CostCalculator, SalesService, formatCurrency } from '../../../shared/lib';
 import { useModalA11y, PRODUCT_FALLBACK_SVG } from '../../../shared/ui';
+import {
+  clampQuantitiesToAvailable,
+  computeStockShortfalls,
+  formatStockShortfallMessage,
+} from '../lib/stockConflict';
 
 export interface SaleFormModalProps {
   isOpen: boolean;
@@ -34,7 +39,10 @@ export interface SaleFormModalProps {
   salesCount: number;
   business: BusinessProfile;
   preselectedProduct?: Product | null;
-  onSaveSale: (sale: Sale) => void;
+  /** Incrementa cuando el servidor responde 409 INSUFFICIENT_STOCK para ofrecer ajustar cantidades. */
+  stockConflictSeq?: number;
+  /** Devuelve false si el guardado falló: el formulario se queda abierto para reintentar. */
+  onSaveSale: (sale: Sale) => boolean | void | Promise<boolean | void>;
 }
 
 const PASTEL_IMGS = [
@@ -52,6 +60,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
   salesCount,
   business,
   preselectedProduct,
+  stockConflictSeq = 0,
   onSaveSale,
 }) => {
   const [orderType, setOrderType] = useState<'counter' | 'order'>('counter');
@@ -63,6 +72,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<'Efectivo' | 'Tarjeta' | 'Transferencia'>('Efectivo');
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dismissedConflictSeq, setDismissedConflictSeq] = useState(0);
 
   // Cart: Map of productId -> quantity
   const [cartQuantities, setCartQuantities] = useState<Record<string, number>>({});
@@ -78,6 +88,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
     setPaymentMethod('Efectivo');
     setCashTendered(0);
     setIsSubmitting(false);
+    setDismissedConflictSeq(0);
 
     if (preselectedProduct) {
       setCartQuantities({ [preselectedProduct.id]: 1 });
@@ -112,6 +123,7 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
   };
 
   const handleUpdateQty = (productId: string, delta: number) => {
+    setDismissedConflictSeq(stockConflictSeq);
     setCartQuantities((prev) => {
       const current = prev[productId] || 0;
       const next = Math.max(0, current + delta);
@@ -151,6 +163,17 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
       .filter((it): it is SaleItem => it !== null);
   }, [cartQuantities, products]);
 
+  const stockShortfalls = useMemo(() => {
+    if (stockConflictSeq === 0 || stockConflictSeq === dismissedConflictSeq) return [];
+    return computeStockShortfalls(cartQuantities, products, batches);
+  }, [stockConflictSeq, dismissedConflictSeq, cartQuantities, products, batches]);
+
+  const handleAdjustToAvailable = () => {
+    setCartQuantities((prev) => clampQuantitiesToAvailable(prev, batches));
+    saleIdRef.current = `sale-${Date.now()}`;
+    setDismissedConflictSeq(stockConflictSeq);
+  };
+
   const taxRate = business.defaultTaxRate || 0;
   const { subtotal, totalCost, netProfit, taxAmount, totalAmount } =
     SalesService.calculateSaleTotals(saleItems, taxRate);
@@ -164,11 +187,15 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
     return Math.max(0, cashTendered - totalAmount);
   }, [paymentMethod, cashTendered, totalAmount]);
 
-  const handleConfirm = () => {
+  // El mismo id en cada reintento: si la respuesta se pierde y la persona vuelve a
+  // pulsar, el servidor reconoce la clave de idempotencia y no duplica la venta.
+  const saleIdRef = useRef(`sale-${Date.now()}`);
+
+  const handleConfirm = async () => {
     if (saleItems.length === 0 || isSubmitting) return;
 
     setIsSubmitting(true);
-    const saleId = `sale-${Date.now()}`;
+    const saleId = saleIdRef.current;
     const saleNum = `VTA-${String(salesCount + 1).padStart(3, '0')}`;
 
     const newSale: Sale = {
@@ -190,7 +217,12 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
       notes: orderType === 'counter' ? 'Venta mostrador inmediata' : 'Encargo programado',
     };
 
-    onSaveSale(newSale);
+    const ok = await onSaveSale(newSale);
+    if (ok === false) {
+      setIsSubmitting(false);
+      return;
+    }
+    saleIdRef.current = `sale-${Date.now()}`;
     setTimeout(() => {
       setIsSubmitting(false);
       onClose();
@@ -580,6 +612,35 @@ export const SaleFormModal: React.FC<SaleFormModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Aviso amable ante 409 INSUFFICIENT_STOCK */}
+        {stockConflictSeq > 0 && stockConflictSeq !== dismissedConflictSeq && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-dc-danger-border bg-dc-danger-bg p-3.5 space-y-2 text-xs text-dc-danger-text"
+          >
+            {stockShortfalls.length > 0 ? (
+              <>
+                <p className="font-semibold text-sm">
+                  {formatStockShortfallMessage(stockShortfalls)}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleAdjustToAvailable}
+                  className="min-h-[40px] px-4 py-1.5 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold text-xs cursor-pointer transition-all"
+                >
+                  {stockShortfalls.some((s) => s.available > 0)
+                    ? 'Sí, ajustar a lo disponible'
+                    : 'Quitar agotados del carrito'}
+                </button>
+              </>
+            ) : (
+              <p className="font-semibold">
+                Alguien vendió unidades al mismo tiempo. Revisa las cantidades antes de confirmar de nuevo.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Botón de Confirmación */}
         <button

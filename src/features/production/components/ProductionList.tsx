@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { format } from 'date-fns';
 import {
   ChefHat,
@@ -18,7 +18,7 @@ interface ProductionListProps {
   batches: ProductionBatch[];
   products: Product[];
   business: BusinessProfile;
-  onSaveBatch: (batch: ProductionBatch) => void;
+  onSaveBatch: (batch: ProductionBatch) => boolean | void | Promise<boolean | void>;
   onDeleteBatch: (id: string) => void;
   onOpenSaleModalForProduct?: (product: Product, batch?: ProductionBatch) => void;
   preselectedProduct?: Product | null;
@@ -35,7 +35,7 @@ interface ProductionBatchModalProps {
   business: BusinessProfile;
   preselectedProduct?: Product | null;
   initialTargetYield?: number | null;
-  onSaveBatch: (batch: ProductionBatch) => void;
+  onSaveBatch: (batch: ProductionBatch) => boolean | void | Promise<boolean | void>;
 }
 
 export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
@@ -142,13 +142,17 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
     suggestedMarginPercent: currentProduct?.suggestedMarginPercent || 50,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Mismo id en los reintentos: el servidor lo usa como clave de idempotencia.
+  const batchIdRef = useRef(`batch-${Date.now()}`);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedProductId || totalUnitsProduced <= 0) return;
+    if (!selectedProductId || totalUnitsProduced <= 0 || isSaving) return;
 
     const prod = products.find((p) => p.id === selectedProductId);
     const newBatch: ProductionBatch = {
-      id: `batch-${Date.now()}`,
+      id: batchIdRef.current,
       batchCode: `LOTE-${new Date().getFullYear()}-${String(batchesCount + 1).padStart(3, '0')}`,
       date,
       productId: selectedProductId,
@@ -163,7 +167,11 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
       status: 'completado',
     };
 
-    onSaveBatch(newBatch);
+    setIsSaving(true);
+    const ok = await onSaveBatch(newBatch);
+    setIsSaving(false);
+    if (ok === false) return; // se queda abierto para reintentar
+    batchIdRef.current = `batch-${Date.now()}`;
     onClose();
   };
 

@@ -12,7 +12,8 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { BusinessProfile } from '../entities';
-import { useAppStore } from '../shared/store/useAppStore';
+import { useWorkshop, describeError } from '../adapters/driving/react/workshop';
+import { useSession } from '../adapters/driving/react/auth';
 import { DulcineaBrand, ConfirmDialog, useModalA11y } from '../shared/ui';
 
 interface SettingsModalProps {
@@ -74,10 +75,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useModalA11y(isOpen, onClose);
 
-  const exportBackup = useAppStore((s) => s.exportBackup);
-  const importBackup = useAppStore((s) => s.importBackup);
-  const resetToDefaults = useAppStore((s) => s.resetToDefaults);
-  const clearAllData = useAppStore((s) => s.clearAllData);
+  const { exportBackup, importBackup, resetToDefaults, clearAllData, canResetData } = useWorkshop();
+  const session = useSession();
 
   if (!isOpen) return null;
 
@@ -105,8 +104,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onClose();
   };
 
-  const handleDownloadBackup = () => {
-    const jsonStr = exportBackup();
+  const handleDownloadBackup = async () => {
+    let jsonStr: string;
+    try {
+      jsonStr = await exportBackup();
+    } catch (error) {
+      toast.error(describeError(error));
+      return;
+    }
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -117,9 +122,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     toast.success('Respaldo JSON descargado.');
   };
 
-  const handleImportBackup = () => {
+  const handleImportBackup = async () => {
     if (!importText.trim()) return;
-    const ok = importBackup(importText.trim());
+    let ok = false;
+    try {
+      ok = await importBackup(importText.trim());
+    } catch (error) {
+      toast.error(describeError(error));
+    }
     if (ok) {
       setImportStatus('success');
       toast.success('Copia de seguridad restaurada con éxito.');
@@ -441,8 +451,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
-            {/* Reset / Start Empty Actions */}
+            {/* Reset / Start Empty Actions (solo existen en el modo de prueba local) */}
+            {canResetData && (
             <div className="p-4 bg-dc-card rounded-2xl border border-dc-border space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-dc-border">
+                <div>
+                  <strong className="text-dc-ink block">Modo Demostración (sin servidor)</strong>
+                  <span className="text-dc-ink-muted">
+                    Estás usando datos locales guardados solo en este navegador. En el modo con cuenta cada taller empieza vacío.
+                  </span>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-dc-input text-dc-accent shrink-0">
+                  Demo Local
+                </span>
+              </div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-dc-border">
                 <div>
                   <strong className="text-dc-ink block">Restablecer Ejemplos de Fábrica</strong>
@@ -477,6 +499,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
             </div>
+            )}
+
+            {/* Cuenta en línea */}
+            {session.canLogout && (
+              <div className="p-4 bg-dc-card rounded-2xl border border-dc-border space-y-3">
+                <div>
+                  <strong className="text-dc-ink block">Tu cuenta</strong>
+                  <span className="text-dc-ink-muted">
+                    {session.user ? `Sesión abierta como ${session.user.email}. ` : ''}
+                    Tus datos están guardados en tu cuenta, no en este aparato.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void session.logout()}
+                  className="inline-flex items-center justify-center min-h-[48px] px-5 rounded-xl border border-dc-border bg-dc-card text-dc-ink hover:bg-dc-input font-semibold cursor-pointer"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -495,15 +538,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         }
         confirmLabel={confirmAction === 'clear' ? 'Sí, vaciar taller' : 'Sí, restablecer'}
         variant={confirmAction === 'clear' ? 'danger' : 'warning'}
-        onConfirm={() => {
-          if (confirmAction === 'clear') {
-            clearAllData();
-            toast.success('Taller vaciado. ¡Listo para comenzar desde cero!');
-            onClose();
-          } else if (confirmAction === 'reset') {
-            resetToDefaults();
-            toast.info('Datos restablecidos a los ejemplos de fábrica.');
-            onClose();
+        onConfirm={async () => {
+          try {
+            if (confirmAction === 'clear') {
+              await clearAllData();
+              toast.success('Taller vaciado. ¡Listo para comenzar desde cero!');
+              onClose();
+            } else if (confirmAction === 'reset') {
+              await resetToDefaults();
+              toast.info('Datos restablecidos a los ejemplos de fábrica.');
+              onClose();
+            }
+          } catch (error) {
+            toast.error(describeError(error));
+            setConfirmAction(null);
           }
         }}
         onCancel={() => setConfirmAction(null)}

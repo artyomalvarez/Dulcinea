@@ -30,7 +30,7 @@ interface LossSimulatorModalProps {
   ingredients: Ingredient[];
   wastes: WasteRecord[];
   business: BusinessProfile;
-  onSaveWaste: (waste: WasteRecord) => void;
+  onSaveWaste: (waste: WasteRecord) => boolean | void | Promise<boolean | void>;
   onDeleteWaste: (id: string) => void;
 }
 
@@ -131,10 +131,12 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
   useModalA11y(isOpen, onClose);
 
+  const [isSavingWaste, setIsSavingWaste] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleRegisterProductLoss = () => {
-    if (!selectedProduct || !productMetrics || damagedUnits <= 0) return;
+  const handleRegisterProductLoss = async () => {
+    if (!selectedProduct || !productMetrics || damagedUnits <= 0 || isSavingWaste) return;
 
     const record: WasteRecord = {
       id: `waste-prod-${Date.now()}`,
@@ -150,12 +152,15 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
       notes: productNotes || `Pérdida de ${damagedUnits} unidades de ${selectedProduct.name}`,
     };
 
-    onSaveWaste(record);
+    setIsSavingWaste(true);
+    const ok = await onSaveWaste(record);
+    setIsSavingWaste(false);
+    if (ok === false) return;
     setProductNotes('');
   };
 
-  const handleRegisterIngredientLoss = () => {
-    if (!selectedIngredient || wastedQty <= 0) return;
+  const handleRegisterIngredientLoss = async () => {
+    if (!selectedIngredient || wastedQty <= 0 || isSavingWaste) return;
 
     const record: WasteRecord = {
       id: `waste-ing-${Date.now()}`,
@@ -171,7 +176,10 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
       notes: ingredientNotes || `Merma de ${wastedQty} ${selectedIngredient.purchasePackageUnit} de ${selectedIngredient.name}`,
     };
 
-    onSaveWaste(record);
+    setIsSavingWaste(true);
+    const ok = await onSaveWaste(record);
+    setIsSavingWaste(false);
+    if (ok === false) return;
     setIngredientNotes('');
   };
 
@@ -340,10 +348,11 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
                   <button
                     onClick={handleRegisterProductLoss}
-                    className="w-full py-2.5 rounded-xl bg-dulcinea-cherry text-white font-bold text-xs sm:text-sm hover:bg-[#a02c20] transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                    disabled={isSavingWaste}
+                    className="w-full py-2.5 rounded-xl bg-dulcinea-cherry text-white font-bold text-xs sm:text-sm hover:bg-[#a02c20] disabled:opacity-50 transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                   >
                     <AlertOctagon className="w-4 h-4" />
-                    <span>Registrar Pérdida en el Sistema</span>
+                    <span>{isSavingWaste ? 'Registrando...' : 'Registrar Pérdida en el Sistema'}</span>
                   </button>
                 </div>
 
@@ -515,10 +524,11 @@ export const LossSimulatorModal: React.FC<LossSimulatorModalProps> = ({
 
                   <button
                     onClick={handleRegisterIngredientLoss}
-                    className="w-full py-2.5 rounded-xl bg-dulcinea-cherry text-white font-bold text-xs sm:text-sm hover:bg-[#a02c20] transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                    disabled={isSavingWaste}
+                    className="w-full py-2.5 rounded-xl bg-dulcinea-cherry text-white font-bold text-xs sm:text-sm hover:bg-[#a02c20] disabled:opacity-50 transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Trash2 className="w-4 h-4" />
-                    <span>Descontar de Stock y Registrar Merma</span>
+                    <span>{isSavingWaste ? 'Registrando...' : 'Descontar de Stock y Registrar Merma'}</span>
                   </button>
                 </div>
 

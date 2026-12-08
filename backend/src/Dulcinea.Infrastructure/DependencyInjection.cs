@@ -19,13 +19,30 @@ namespace Dulcinea.Infrastructure;
 /// </summary>
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        bool isDevelopment = true)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Host=localhost;Port=5432;Database=dulcinea;Username=dulcinea;Password=dulcinea_dev";
+        var configuredConnectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!isDevelopment &&
+            (string.IsNullOrWhiteSpace(configuredConnectionString) ||
+             configuredConnectionString.Contains("dulcinea_dev", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:DefaultConnection no está configurada para este entorno. " +
+                "Define el secreto ConnectionStrings__DefaultConnection (en Render + Supabase usa el Session Pooler puerto 5432, IPv4) antes de iniciar.");
+        }
+
+        var connectionString = string.IsNullOrWhiteSpace(configuredConnectionString)
+            ? "Host=localhost;Port=5432;Database=dulcinea;Username=dulcinea;Password=dulcinea_dev"
+            : configuredConnectionString;
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         services.AddHttpContextAccessor();
+
+        var allowOpenRegistration = configuration.GetValue<bool?>("Auth:AllowOpenRegistration") ?? isDevelopment;
+        services.AddSingleton(new RegistrationPolicy(allowOpenRegistration));
 
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
@@ -41,11 +58,13 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
 
+        var crossSiteCookie = configuration.GetValue<bool>("Auth:CrossSiteCookie");
+
         services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = "dulcinea.auth";
             options.Cookie.HttpOnly = true;
-            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SameSite = crossSiteCookie ? SameSiteMode.None : SameSiteMode.Lax;
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             options.ExpireTimeSpan = TimeSpan.FromDays(7);
             options.SlidingExpiration = true;
@@ -90,5 +109,19 @@ public static class DependencyInjection
         services.AddScoped<IBackupImportUseCase, BackupImportService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Aplica migraciones pendientes de EF Core al arrancar cuando el proveedor es relacional.
+    /// Permite desplegar sobre bases de datos vacías (p. ej. Supabase recién provisionado).
+    /// </summary>
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (db.Database.IsRelational())
+        {
+            await db.Database.MigrateAsync(ct);
+        }
     }
 }

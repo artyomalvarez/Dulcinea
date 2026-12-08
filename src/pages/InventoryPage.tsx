@@ -37,7 +37,7 @@ interface InventoryPageProps {
   wastes: WasteRecord[];
   business: BusinessProfile;
   initialSubTab?: 'existencias' | 'reposicion' | 'movimientos';
-  onSaveIngredient: (ingredient: Ingredient) => void;
+  onSaveIngredient: (ingredient: Ingredient) => boolean | void | Promise<boolean | void>;
   onDeleteIngredient: (id: string) => void;
   onUpdateIngredientStock: (id: string, newStock: number) => void;
   onOpenLossSimulator: () => void;
@@ -731,10 +731,12 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             setIsModalOpen(false);
             setEditingIngredient(null);
           }}
-          onSave={(ing) => {
-            onSaveIngredient(ing);
+          onSave={async (ing) => {
+            const ok = await onSaveIngredient(ing);
+            if (ok === false) return false;
             setIsModalOpen(false);
             setEditingIngredient(null);
+            return ok;
           }}
         />
       )}

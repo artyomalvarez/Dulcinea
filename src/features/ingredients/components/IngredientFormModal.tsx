@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,7 +31,7 @@ interface IngredientFormModalProps {
   editingIngredient: Ingredient | null;
   business: BusinessProfile;
   onClose: () => void;
-  onSave: (ingredient: Ingredient) => void;
+  onSave: (ingredient: Ingredient) => boolean | void | Promise<boolean | void>;
 }
 
 export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
@@ -90,6 +90,8 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
 
   useModalA11y(isOpen, onClose);
 
+  const [isSaving, setIsSaving] = useState(false);
+
   if (!isOpen) return null;
 
   const purchasePackageQuantity = watch('purchasePackageQuantity') || 0;
@@ -101,7 +103,8 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
   const baseUnitDisplay =
     liveBase.baseType === 'mass' ? '1 gramo' : liveBase.baseType === 'volume' ? '1 ml' : '1 unidad';
 
-  const onSubmit = (values: IngredientFormValues) => {
+  const onSubmit = async (values: IngredientFormValues) => {
+    if (isSaving) return;
     const newIngredient: Ingredient = {
       id: editingIngredient?.id || `ing-${Date.now()}`,
       name: values.name,
@@ -113,7 +116,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
       minStockAlert: values.minStockAlert,
       notes: values.notes?.trim() || '',
     };
-    onSave(newIngredient);
+    setIsSaving(true);
+    const ok = await onSave(newIngredient);
+    setIsSaving(false);
+    if (ok === false) return;
     onClose();
   };
 
@@ -307,9 +313,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-dc-surface text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-dc-surface disabled:opacity-50 text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
-              Guardar Insumo
+              {isSaving ? 'Guardando...' : 'Guardar Insumo'}
             </button>
           </div>
         </form>
