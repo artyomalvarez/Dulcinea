@@ -413,7 +413,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                     className="flex-1 h-10 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs active:scale-98 transition-all cursor-pointer"
                   >
                     <Timer className="w-4 h-4" />
-                    <span>+ Hornear Lote</span>
+                    <span>+ Hornear tanda</span>
                   </button>
                   {onOpenBakerConversion && (
                     <button

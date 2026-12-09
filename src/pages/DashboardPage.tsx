@@ -6,6 +6,7 @@ import {
   isAfter,
   subDays,
   isSameMonth,
+  differenceInCalendarDays,
 } from 'date-fns';
 import {
   ArrowRight,
@@ -14,12 +15,16 @@ import {
   CheckCircle2,
   ChefHat,
   ChevronRight,
+  Clock,
   CloudCheck,
   Flame,
   Lightbulb,
+  MessageCircle,
   PackageCheck,
   PieChart,
+  Receipt,
   RefreshCw,
+  Share2,
   ShoppingBag,
   TrendingUp,
   TriangleAlert,
@@ -29,6 +34,7 @@ import {
 } from 'lucide-react';
 import {
   BusinessProfile,
+  Invoice,
   Product,
   ProductionBatch,
   Sale,
@@ -40,6 +46,8 @@ import {
   formatPercent,
   StockService,
   AnalyticsService,
+  buildSupplierWhatsAppUrl,
+  getExpirationAlert,
 } from '../shared/lib';
 
 type PeriodFilter = 'hoy' | 'ultimos_7_dias' | 'este_mes' | 'todos';
@@ -76,12 +84,15 @@ interface DashboardPageProps {
   sales: Sale[];
   ingredients?: Ingredient[];
   wastes?: WasteRecord[];
+  invoices?: Invoice[];
   business: BusinessProfile;
   onOpenSaleModal: () => void;
   onOpenBatchModal: () => void;
   onNavigateToIngredients: () => void;
   onNavigateToCatalog: () => void;
   onNavigateToWorkshop: () => void;
+  onNavigateToInvoices?: () => void;
+  onOpenWorkshopTools?: (tab: 'close' | 'orders' | 'timers' | 'catalog') => void;
   onOpenCalculator: () => void;
   onOpenLossSimulator: () => void;
   onOpenBakerConversion?: () => void;
@@ -136,21 +147,68 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   sales,
   ingredients = [],
   wastes = [],
+  invoices = [],
   business,
   onOpenSaleModal,
   onOpenBatchModal,
   onNavigateToIngredients,
   onNavigateToWorkshop,
+  onNavigateToInvoices,
+  onOpenWorkshopTools,
   onOpenBakerConversion,
 }) => {
   const [period, setPeriod] = useState<PeriodFilter>('este_mes');
 
   // Stock crítico siempre evaluado sobre el estado actual del inventario
-  const { items: shoppingListItems } = useMemo(
+  const { items: shoppingListItems, totalEstimatedRestockCost } = useMemo(
     () => StockService.buildShoppingList(ingredients),
     [ingredients]
   );
   const lowStockCount = shoppingListItems.length;
+
+  // Facturas emitidas pendientes de cobro con >= 3 días o vencidas
+  const agingPendingInvoices = useMemo(() => {
+    const now = new Date();
+    return invoices
+      .filter((inv) => {
+        if (inv.status !== 'Emitida') return false;
+        const issue = parseISO(inv.issueDate);
+        const due = inv.dueDate ? parseISO(inv.dueDate) : null;
+        const daysSinceIssue = isValid(issue) ? differenceInCalendarDays(now, issue) : 0;
+        const isPastDue = due && isValid(due) ? differenceInCalendarDays(now, due) > 0 : false;
+        return isPastDue || daysSinceIssue >= 3;
+      })
+      .map((inv) => {
+        const issue = parseISO(inv.issueDate);
+        const days = isValid(issue) ? Math.max(0, differenceInCalendarDays(now, issue)) : 0;
+        return { invoice: inv, days };
+      });
+  }, [invoices]);
+
+  const pendingInvoicesTotal = useMemo(
+    () => agingPendingInvoices.reduce((sum, x) => sum + x.invoice.total, 0),
+    [agingPendingInvoices]
+  );
+
+  // Ingredientes vencidos o próximos a vencer (<= 7 días)
+  const expiringIngredients = useMemo(
+    () =>
+      ingredients
+        .map((ing) => ({ ingredient: ing, alert: getExpirationAlert(ing) }))
+        .filter((x) => x.alert.status === 'expired' || x.alert.status === 'expiring_soon'),
+    [ingredients]
+  );
+
+  const handleOrderSupplierWhatsApp = () => {
+    if (shoppingListItems.length === 0) return;
+    const url = buildSupplierWhatsAppUrl(
+      shoppingListItems,
+      business.businessName || 'Dulcinea',
+      business.currencySymbol,
+      totalEstimatedRestockCost
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   // Filtrado por período seleccionado
   const { filteredSales, filteredBatches, filteredWastes } = useMemo(() => {
@@ -328,7 +386,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif]">
-              + Hornear Lote
+              + Hornear tanda
             </div>
             <p className="text-xs text-dc-accent-ochre/80 mt-0.5">Receta &amp; tiempos</p>
           </div>
@@ -348,12 +406,44 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-lg font-bold leading-tight font-['Plus_Jakarta_Sans',sans-serif] text-white">
-              Balanza &amp; %
+              Agrandar receta
             </div>
-            <p className="text-xs text-[#D4D5CC] mt-0.5">Factor de escala &amp; pesaje</p>
+            <p className="text-xs text-[#D4D5CC] mt-0.5">Escalar cantidades y pesaje</p>
           </div>
         </button>
       </section>
+
+      {/* Accesos directos a Herramientas Operativas (Bloque 5) */}
+      {onOpenWorkshopTools && (
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {(
+            [
+              { id: 'close', label: 'Cierre de caja', sub: 'Efectivo vs transf.', icon: Banknote },
+              { id: 'orders', label: 'Encargos', sub: 'Calendario entregas', icon: Calendar },
+              { id: 'timers', label: 'Horno', sub: 'Relojes en paralelo', icon: Clock },
+              { id: 'catalog', label: 'Catálogo', sub: 'WhatsApp y tienda', icon: Share2 },
+            ] as const
+          ).map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => onOpenWorkshopTools(tool.id)}
+                className="p-3 rounded-2xl bg-dc-card hover:bg-dc-elevated border border-dc-border text-left flex items-center gap-3 transition-colors cursor-pointer"
+              >
+                <div className="w-9 h-9 rounded-xl bg-dc-input text-dc-accent flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-dc-ink block truncate">{tool.label}</span>
+                  <span className="text-[11px] text-dc-ink-muted block truncate">{tool.sub}</span>
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       {/* Indicadores de Negocio (KPIs) */}
       <section className="flex flex-col gap-3">
@@ -481,7 +571,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
                 <div className="flex flex-col">
                   <h3 className="text-base font-bold text-dc-ink">
-                    Insumos bajo stock mínimo
+                    {lowStockCount === 1 && shoppingListItems[0]
+                      ? `Te queda poco ${shoppingListItems[0].ingredient.name}. ¿Se lo pedimos a tu proveedor?`
+                      : `Te quedan ${lowStockCount} ingredientes bajos. ¿Los pedimos a tu proveedor?`}
                   </h3>
                   <span className="text-xs text-dc-ink-muted">
                     {lowStockCount}{' '}
@@ -520,18 +612,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             {/* Acciones de Alerta */}
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-1.5 text-dc-ink-muted">
                 <CloudCheck className="w-4 h-4 text-dc-ok-icon" />
-                <span className="font-mono text-xs">Obrador sincronizado local</span>
+                <span className="font-mono text-xs">Reposición lista para enviar</span>
               </div>
-              <button
-                type="button"
-                onClick={onNavigateToIngredients}
-                className="px-3 py-1.5 rounded-lg bg-dc-card text-dc-accent hover:bg-dc-hover font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
-              >
-                Ver en Inventario →
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleOrderSupplierWhatsApp}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Pedir por WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateToIngredients}
+                  className="px-3 py-1.5 rounded-lg bg-dc-card text-dc-accent hover:bg-dc-hover font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+                >
+                  Ver en Inventario →
+                </button>
+              </div>
             </div>
           </div>
         ) : (
@@ -547,8 +649,72 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               onClick={onNavigateToIngredients}
               className="font-mono text-xs font-bold text-dc-ok-icon hover:underline shrink-0 cursor-pointer"
             >
-              Ver insumos →
+              Ver ingredientes →
             </button>
+          </div>
+        )}
+
+        {/* Alerta de Ingredientes próximos a vencer */}
+        {expiringIngredients.length > 0 && (
+          <div className="p-4 bg-dc-danger-bg/60 border border-dc-danger-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-full bg-dc-danger-bg text-dc-danger-text flex items-center justify-center shrink-0 mt-0.5">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-dc-ink">
+                  {expiringIngredients.length === 1
+                    ? `"${expiringIngredients[0]?.ingredient.name}" ${
+                        expiringIngredients[0]?.alert.status === 'expired'
+                          ? 'está vencido'
+                          : expiringIngredients[0]?.alert.daysLeft === 0
+                          ? 'vence hoy'
+                          : `vence en ${expiringIngredients[0]?.alert.daysLeft} días`
+                      }`
+                    : `${expiringIngredients.length} ingredientes están vencidos o vencen en los próximos 7 días`}
+                </span>
+                <span className="text-xs text-dc-ink-muted">
+                  Revisa qué usar primero para no perder mercancía.
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToIngredients}
+              className="px-3.5 py-2 rounded-xl bg-dc-card text-dc-accent hover:bg-dc-hover font-mono text-xs font-bold shadow-2xs cursor-pointer shrink-0"
+            >
+              Revisar en Ingredientes →
+            </button>
+          </div>
+        )}
+
+        {/* Alerta de Facturas Pendientes de Cobro */}
+        {agingPendingInvoices.length > 0 && (
+          <div className="p-4 bg-dc-warn-bg/70 border border-amber-300/70 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                <Receipt className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-dc-ink">
+                  {agingPendingInvoices.length === 1
+                    ? `1 factura lleva ${agingPendingInvoices[0]?.days ?? 0} días sin cobrar (${agingPendingInvoices[0]?.invoice.customerName})`
+                    : `${agingPendingInvoices.length} facturas llevan varios días sin cobrar`}
+                </span>
+                <span className="text-xs text-dc-ink-muted">
+                  Por cobrar: <strong className="font-mono">{formatCurrency(pendingInvoicesTotal, business.currencySymbol)}</strong>
+                </span>
+              </div>
+            </div>
+            {onNavigateToInvoices && (
+              <button
+                type="button"
+                onClick={onNavigateToInvoices}
+                className="px-3.5 py-2 rounded-xl bg-dc-card text-dc-accent hover:bg-dc-hover font-mono text-xs font-bold shadow-2xs cursor-pointer shrink-0"
+              >
+                Cobrar en Facturación →
+              </button>
+            )}
           </div>
         )}
       </section>

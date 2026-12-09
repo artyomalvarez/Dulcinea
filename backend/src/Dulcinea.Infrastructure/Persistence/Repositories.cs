@@ -4,6 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dulcinea.Infrastructure.Persistence;
 
+internal static class EfRepositoryExtensions
+{
+    public static Task MarkModifiedIfDetached<T>(this AppDbContext db, T entity) where T : class
+    {
+        if (db.Entry(entity).State == EntityState.Detached)
+            db.Set<T>().Update(entity);
+        return Task.CompletedTask;
+    }
+}
+
 public sealed class EfBusinessRepository(AppDbContext db) : IBusinessRepository
 {
     public Task<BusinessProfile?> GetAsync(Guid businessId, CancellationToken ct = default) =>
@@ -12,11 +22,8 @@ public sealed class EfBusinessRepository(AppDbContext db) : IBusinessRepository
     public Task AddAsync(BusinessProfile profile, CancellationToken ct = default) =>
         db.BusinessProfiles.AddAsync(profile, ct).AsTask();
 
-    public Task UpdateAsync(BusinessProfile profile, CancellationToken ct = default)
-    {
-        db.BusinessProfiles.Update(profile);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(BusinessProfile profile, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(profile);
 }
 
 public sealed class EfIngredientRepository(AppDbContext db) : IIngredientRepository
@@ -36,11 +43,8 @@ public sealed class EfIngredientRepository(AppDbContext db) : IIngredientReposit
     public Task AddAsync(Ingredient ingredient, CancellationToken ct = default) =>
         db.Ingredients.AddAsync(ingredient, ct).AsTask();
 
-    public Task UpdateAsync(Ingredient ingredient, CancellationToken ct = default)
-    {
-        db.Ingredients.Update(ingredient);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(Ingredient ingredient, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(ingredient);
 
     public Task DeleteAsync(Ingredient ingredient, CancellationToken ct = default)
     {
@@ -66,11 +70,8 @@ public sealed class EfProductRepository(AppDbContext db) : IProductRepository
     public Task AddAsync(Product product, CancellationToken ct = default) =>
         db.Products.AddAsync(product, ct).AsTask();
 
-    public Task UpdateAsync(Product product, CancellationToken ct = default)
-    {
-        db.Products.Update(product);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(Product product, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(product);
 
     public Task DeleteAsync(Product product, CancellationToken ct = default)
     {
@@ -106,11 +107,8 @@ public sealed class EfProductionBatchRepository(AppDbContext db) : IProductionBa
     public Task AddAsync(ProductionBatch batch, CancellationToken ct = default) =>
         db.ProductionBatches.AddAsync(batch, ct).AsTask();
 
-    public Task UpdateAsync(ProductionBatch batch, CancellationToken ct = default)
-    {
-        db.ProductionBatches.Update(batch);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(ProductionBatch batch, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(batch);
 
     public Task DeleteAsync(ProductionBatch batch, CancellationToken ct = default)
     {
@@ -130,11 +128,8 @@ public sealed class EfSaleRepository(AppDbContext db) : ISaleRepository
     public Task AddAsync(Sale sale, CancellationToken ct = default) =>
         db.Sales.AddAsync(sale, ct).AsTask();
 
-    public Task UpdateAsync(Sale sale, CancellationToken ct = default)
-    {
-        db.Sales.Update(sale);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(Sale sale, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(sale);
 
     public Task DeleteAsync(Sale sale, CancellationToken ct = default)
     {
@@ -154,11 +149,8 @@ public sealed class EfInvoiceRepository(AppDbContext db) : IInvoiceRepository
     public Task AddAsync(Invoice invoice, CancellationToken ct = default) =>
         db.Invoices.AddAsync(invoice, ct).AsTask();
 
-    public Task UpdateAsync(Invoice invoice, CancellationToken ct = default)
-    {
-        db.Invoices.Update(invoice);
-        return Task.CompletedTask;
-    }
+    public Task UpdateAsync(Invoice invoice, CancellationToken ct = default) =>
+        db.MarkModifiedIfDetached(invoice);
 }
 
 public sealed class EfWasteRepository(AppDbContext db) : IWasteRepository

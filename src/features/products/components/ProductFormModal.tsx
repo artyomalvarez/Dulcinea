@@ -28,7 +28,7 @@ interface ProductFormModalProps {
   business: BusinessProfile;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (product: Product) => void;
+  onSave: (product: Product) => boolean | void | Promise<boolean | void>;
 }
 
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
@@ -50,6 +50,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [targetMarginPercent, setTargetMarginPercent] = useState<number>(55);
   const [notes, setNotes] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useModalA11y(isOpen, onClose);
 
@@ -182,9 +183,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || isSaving) return;
 
     const savedProduct: Product = {
       id: product?.id || `prod-${Date.now()}`,
@@ -201,7 +202,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       imageUrl: imageUrl.trim() || undefined,
     };
 
-    onSave(savedProduct);
+    setIsSaving(true);
+    const ok = await onSave(savedProduct);
+    setIsSaving(false);
+    if (ok === false) return;
     onClose();
   };
 
@@ -316,7 +320,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 p-4 rounded-2xl border border-amber-200/70">
             <div>
               <label className="block font-bold text-amber-950 mb-1">
-                Rendimiento del Lote (Unidades / Porciones) *
+                ¿Cuántas salen por tanda? (Unidades / Porciones) *
               </label>
               <input
                 type="number"
@@ -577,19 +581,30 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               </div>
 
               {/* Profit per Unit & Total */}
-              <div className="bg-dc-card p-3 rounded-2xl border border-emerald-300 shadow-2xs">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase">
+              <div className={`bg-dc-card p-3 rounded-2xl border shadow-2xs ${profitPerUnit < 0 ? 'border-dc-danger-border bg-dc-danger-bg/30' : 'border-emerald-300'}`}>
+                <span className={`text-[10px] font-bold uppercase ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-800'}`}>
                   4. Utilidad Neta
                 </span>
-                <div className="text-lg font-bold text-emerald-700 font-mono mt-0.5">
-                  +{formatCurrency(profitPerUnit, business.currencySymbol)}
+                <div className={`text-lg font-bold font-mono mt-0.5 ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-700'}`}>
+                  {profitPerUnit >= 0 ? '+' : ''}{formatCurrency(profitPerUnit, business.currencySymbol)}
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-emerald-800 font-semibold mt-1">
+                <div className={`flex items-center justify-between text-[10px] font-semibold mt-1 ${profitPerUnit < 0 ? 'text-dc-danger-text' : 'text-emerald-800'}`}>
                   <span>Margen: {formatPercent(profitMarginPercent)}</span>
-                  <span>Lote: +{formatCurrency(totalBatchProfit, business.currencySymbol)}</span>
+                  <span>Lote: {totalBatchProfit >= 0 ? '+' : ''}{formatCurrency(totalBatchProfit, business.currencySymbol)}</span>
                 </div>
               </div>
             </div>
+
+            {costPerUnit > 0 && Number(sellingPrice) < costPerUnit && (
+              <div
+                role="alert"
+                className="p-3 rounded-2xl border border-dc-danger-border bg-dc-danger-bg text-dc-danger-text text-xs font-semibold"
+              >
+                ⚠️ Estás vendiendo este producto por menos de lo que cuesta hacerlo (
+                {formatCurrency(sellingPrice, business.currencySymbol)} &lt;{' '}
+                {formatCurrency(costPerUnit, business.currencySymbol)}). Cada unidad vendida te deja pérdida.
+              </div>
+            )}
 
             {/* Explanation box */}
             <div className="p-3 bg-dc-card/90 rounded-2xl border border-amber-200 text-[11px] text-dc-ink-muted leading-relaxed">
@@ -628,9 +643,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <button
             type="button"
             onClick={handleSubmit}
-            className="px-6 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+            disabled={isSaving}
+            className="px-6 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
-            Guardar Producto y Costeo
+            {isSaving ? 'Guardando...' : 'Guardar Producto y Costeo'}
           </button>
         </div>
       </div>

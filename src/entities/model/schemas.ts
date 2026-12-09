@@ -35,6 +35,7 @@ export const IngredientSchema = z.object({
   purchaseCost: z.number().positive('El costo debe ser mayor a 0'),
   currentStock: z.number().min(0, 'El stock no puede ser negativo').optional(),
   minStockAlert: z.number().min(0, 'El stock mínimo no puede ser negativo').optional(),
+  expirationDate: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -122,6 +123,7 @@ export const SaleSchema = z.object({
   netProfit: z.number(),
   paymentMethod: PaymentMethodSchema,
   paymentStatus: PaymentStatusSchema,
+  deliveryDate: z.string().optional(),
   notes: z.string().optional(),
   invoiceId: z.string().optional(),
 });

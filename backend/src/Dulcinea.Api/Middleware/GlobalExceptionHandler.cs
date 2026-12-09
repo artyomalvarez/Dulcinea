@@ -25,6 +25,8 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             InvalidInputException => (StatusCodes.Status400BadRequest, "Entrada inválida", "INVALID_INPUT"),
             BusinessRuleException { Code: "UNAUTHENTICATED" or "INVALID_CREDENTIALS" } rule =>
                 (StatusCodes.Status401Unauthorized, "Autenticación requerida", rule.Code),
+            BusinessRuleException { Code: "REGISTRATION_DISABLED" or "INVALID_INVITE_CODE" } rule =>
+                (StatusCodes.Status403Forbidden, "Registro restringido", rule.Code),
             BusinessRuleException { Code: "ACCOUNT_LOCKED" } rule =>
                 (StatusCodes.Status423Locked, "Cuenta bloqueada", rule.Code),
             BusinessRuleException rule =>

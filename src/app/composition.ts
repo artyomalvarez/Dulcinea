@@ -7,6 +7,8 @@
  */
 import { createLocalStorageAdapters, LocalStorageAdapters } from '../adapters/driven/local-storage';
 import { createHttpAdapters } from '../adapters/driven/http';
+import { HttpClient } from '../adapters/driven/http/HttpClient';
+import { AuthApi } from '../adapters/driven/http/AuthApi';
 import {
   RegisterProductionBatch,
   CancelBatch,
@@ -141,4 +143,28 @@ export function getUseCases(source?: DataSource): AppUseCases {
 export function resetApp(): void {
   currentAdapters = null;
   useCasesCache = null;
+}
+
+export interface RemoteServices {
+  /** Cliente HTTP compartido (cookies HttpOnly, manejo de 401). */
+  http: HttpClient;
+  /** Repositorios que hablan con la API. */
+  adapters: LocalStorageAdapters;
+  /** Inicio y cierre de sesión. */
+  auth: AuthApi;
+}
+
+let remoteServices: RemoteServices | null = null;
+
+/** Servicios del modo servidor (VITE_DATA_SOURCE=http), creados una vez. */
+export function getRemoteServices(): RemoteServices {
+  if (!remoteServices) {
+    const http = new HttpClient();
+    remoteServices = {
+      http,
+      adapters: createHttpAdapters(http),
+      auth: new AuthApi(http),
+    };
+  }
+  return remoteServices;
 }

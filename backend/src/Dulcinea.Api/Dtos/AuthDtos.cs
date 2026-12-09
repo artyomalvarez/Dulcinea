@@ -6,7 +6,8 @@ public sealed record RegisterRequest(
     [Required, EmailAddress] string Email,
     [Required, MinLength(8)] string Password,
     [Required] string DisplayName,
-    [Required] string BusinessName);
+    [Required] string BusinessName,
+    string? InviteCode = null);
 
 public sealed record LoginRequest(
     [Required, EmailAddress] string Email,

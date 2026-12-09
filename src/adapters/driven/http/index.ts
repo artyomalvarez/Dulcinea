@@ -16,8 +16,7 @@ import {
 } from './Repositories';
 import { HttpSaleRepository } from './SaleRepository';
 
-export function createHttpAdapters(): LocalStorageAdapters {
-  const http = new HttpClient();
+export function createHttpAdapters(http: HttpClient = new HttpClient()): LocalStorageAdapters {
   const ingredients = new HttpIngredientRepository(http);
 
   return {

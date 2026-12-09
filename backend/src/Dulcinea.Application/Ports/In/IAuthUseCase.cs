@@ -4,7 +4,8 @@ public sealed record RegisterAccountInput(
     string Email,
     string Password,
     string DisplayName,
-    string BusinessName);
+    string BusinessName,
+    string? InviteCode = null);
 
 public sealed record LoginInput(
     string Email,

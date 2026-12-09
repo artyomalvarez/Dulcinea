@@ -13,13 +13,14 @@ interface SalesListProps {
   products: Product[];
   batches: ProductionBatch[];
   business: BusinessProfile;
-  onSaveSale: (sale: Sale) => void;
+  onSaveSale: (sale: Sale) => boolean | void | Promise<boolean | void>;
   onDeleteSale: (id: string) => void;
   onGenerateInvoiceFromSale: (sale: Sale) => void;
   isOpenModal?: boolean;
   onCloseModal?: () => void;
   onOpenNewModal: () => void;
   preselectedProduct?: Product | null;
+  stockConflictSeq?: number;
 }
 
 export const SalesList: React.FC<SalesListProps> = ({
@@ -34,6 +35,7 @@ export const SalesList: React.FC<SalesListProps> = ({
   onCloseModal,
   onOpenNewModal,
   preselectedProduct,
+  stockConflictSeq = 0,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [saleToDelete, setSaleToDelete] = useState<Sale | null>(null);
@@ -146,6 +148,7 @@ export const SalesList: React.FC<SalesListProps> = ({
           salesCount={sales.length}
           business={business}
           preselectedProduct={preselectedProduct}
+          stockConflictSeq={stockConflictSeq}
           onSaveSale={onSaveSale}
         />
       )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { format } from 'date-fns';
 import {
   ChefHat,
@@ -18,7 +18,7 @@ interface ProductionListProps {
   batches: ProductionBatch[];
   products: Product[];
   business: BusinessProfile;
-  onSaveBatch: (batch: ProductionBatch) => void;
+  onSaveBatch: (batch: ProductionBatch) => boolean | void | Promise<boolean | void>;
   onDeleteBatch: (id: string) => void;
   onOpenSaleModalForProduct?: (product: Product, batch?: ProductionBatch) => void;
   preselectedProduct?: Product | null;
@@ -35,7 +35,7 @@ interface ProductionBatchModalProps {
   business: BusinessProfile;
   preselectedProduct?: Product | null;
   initialTargetYield?: number | null;
-  onSaveBatch: (batch: ProductionBatch) => void;
+  onSaveBatch: (batch: ProductionBatch) => boolean | void | Promise<boolean | void>;
 }
 
 export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
@@ -142,13 +142,17 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
     suggestedMarginPercent: currentProduct?.suggestedMarginPercent || 50,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Mismo id en los reintentos: el servidor lo usa como clave de idempotencia.
+  const batchIdRef = useRef(`batch-${Date.now()}`);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedProductId || totalUnitsProduced <= 0) return;
+    if (!selectedProductId || totalUnitsProduced <= 0 || isSaving) return;
 
     const prod = products.find((p) => p.id === selectedProductId);
     const newBatch: ProductionBatch = {
-      id: `batch-${Date.now()}`,
+      id: batchIdRef.current,
       batchCode: `LOTE-${new Date().getFullYear()}-${String(batchesCount + 1).padStart(3, '0')}`,
       date,
       productId: selectedProductId,
@@ -163,7 +167,11 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
       status: 'completado',
     };
 
-    onSaveBatch(newBatch);
+    setIsSaving(true);
+    const ok = await onSaveBatch(newBatch);
+    setIsSaving(false);
+    if (ok === false) return; // se queda abierto para reintentar
+    batchIdRef.current = `batch-${Date.now()}`;
     onClose();
   };
 
@@ -341,7 +349,7 @@ export const ProductionBatchModal: React.FC<ProductionBatchModalProps> = ({
               type="submit"
               className="px-5 py-2 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
-              Registrar Lote
+              Registrar Tanda
             </button>
           </div>
         </form>
@@ -381,10 +389,10 @@ export const ProductionList: React.FC<ProductionListProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dc-card p-5 rounded-2xl border border-dc-border shadow-xs">
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-dc-ink font-serif">
-            Producción y Lotes Horneados
+            Horneadas y Tandas
           </h2>
           <p className="text-xs text-dc-ink-muted mt-0.5">
-            Controla los lotes elaborados, las unidades disponibles en vitrina y el costo real de cada tanda.
+            Controla las tandas horneadas, cuánto queda disponible en vitrina y el costo real de cada tanda.
           </p>
         </div>
 
@@ -393,7 +401,7 @@ export const ProductionList: React.FC<ProductionListProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 text-dc-accent" />
-          <span>+ Nuevo lote</span>
+          <span>+ Nueva tanda</span>
         </button>
       </div>
 
@@ -401,7 +409,7 @@ export const ProductionList: React.FC<ProductionListProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="bg-dc-card p-4 rounded-2xl border border-dc-border shadow-xs">
           <span className="text-[11px] font-bold text-dc-ink-muted uppercase tracking-wider block">
-            Lotes Activos
+            Tandas Activas
           </span>
           <span className="text-xl font-bold font-mono text-dc-ink mt-1 block">
             {activeBatchesCount} de {batches.length}

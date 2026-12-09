@@ -29,6 +29,7 @@ export interface Sale {
   netProfit: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  deliveryDate?: string; // optional YYYY-MM-DD delivery date for scheduled orders
   notes?: string;
   invoiceId?: string; // Linked invoice if created
 }

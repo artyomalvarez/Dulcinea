@@ -23,5 +23,6 @@ export interface Ingredient {
   purchaseCost: number; // e.g. $35.00 for 1000g
   currentStock?: number; // current stock in purchasePackageUnit
   minStockAlert?: number; // minimum stock threshold to trigger low stock purchase alert
+  expirationDate?: string; // optional YYYY-MM-DD expiration date
   notes?: string;
 }

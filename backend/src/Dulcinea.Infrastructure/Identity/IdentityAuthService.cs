@@ -1,11 +1,16 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Dulcinea.Application.Ports.In;
 using Dulcinea.Application.Ports.Out;
 using Dulcinea.Domain.Entities;
 using Dulcinea.Domain.Exceptions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 
 namespace Dulcinea.Infrastructure.Identity;
+
+public sealed record RegistrationPolicy(bool AllowOpenRegistration);
 
 public sealed class IdentityAuthService(
     UserManager<ApplicationUser> userManager,
@@ -13,10 +18,14 @@ public sealed class IdentityAuthService(
     IBusinessRepository businessRepository,
     IUnitOfWork unitOfWork,
     ICurrentBusiness currentBusiness,
-    Microsoft.AspNetCore.Http.IHttpContextAccessor httpContextAccessor) : IAuthUseCase
+    Microsoft.AspNetCore.Http.IHttpContextAccessor httpContextAccessor,
+    IConfiguration configuration,
+    RegistrationPolicy registrationPolicy) : IAuthUseCase
 {
     public async Task<AuthenticatedUser> RegisterAsync(RegisterAccountInput input, CancellationToken ct = default)
     {
+        EnsureRegistrationAllowed(input.InviteCode);
+
         if (string.IsNullOrWhiteSpace(input.Email))
             throw new InvalidInputException(nameof(input.Email), "El correo electrónico es obligatorio.");
         if (string.IsNullOrWhiteSpace(input.Password))
@@ -112,5 +121,36 @@ public sealed class IdentityAuthService(
             ?? throw new BusinessRuleException("UNAUTHENTICATED", "Usuario no encontrado.");
 
         return new AuthenticatedUser(user.Id, currentBusiness.BusinessId, user.Email ?? string.Empty, user.DisplayName);
+    }
+
+    private void EnsureRegistrationAllowed(string? inviteCode)
+    {
+        if (registrationPolicy.AllowOpenRegistration)
+            return;
+
+        var expectedCode = configuration["Auth:RegistrationInviteCode"];
+        if (string.IsNullOrWhiteSpace(expectedCode))
+        {
+            throw new BusinessRuleException(
+                "REGISTRATION_DISABLED",
+                "El registro público está deshabilitado en este entorno.");
+        }
+
+        if (string.IsNullOrWhiteSpace(inviteCode))
+        {
+            throw new BusinessRuleException(
+                "INVALID_INVITE_CODE",
+                "Se requiere un código de invitación válido para registrar una cuenta.");
+        }
+
+        var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(expectedCode.Trim()));
+        var providedHash = SHA256.HashData(Encoding.UTF8.GetBytes(inviteCode.Trim()));
+
+        if (!CryptographicOperations.FixedTimeEquals(expectedHash, providedHash))
+        {
+            throw new BusinessRuleException(
+                "INVALID_INVITE_CODE",
+                "Código de invitación inválido.");
+        }
     }
 }

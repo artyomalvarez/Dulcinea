@@ -25,7 +25,13 @@ import {
   ProductionBatch,
   WasteRecord,
 } from '../entities';
-import { formatCurrency, StockService, normalizeCategoryName } from '../shared/lib';
+import {
+  formatCurrency,
+  StockService,
+  normalizeCategoryName,
+  buildSupplierWhatsAppUrl,
+  getExpirationAlert,
+} from '../shared/lib';
 import { ConfirmDialog, PRODUCT_FALLBACK_SVG } from '../shared/ui';
 import { IngredientFormModal } from '../features/ingredients/components/IngredientFormModal';
 import { CATEGORY_DEFINITIONS } from '../features/ingredients/components/ingredientCategories';
@@ -37,7 +43,7 @@ interface InventoryPageProps {
   wastes: WasteRecord[];
   business: BusinessProfile;
   initialSubTab?: 'existencias' | 'reposicion' | 'movimientos';
-  onSaveIngredient: (ingredient: Ingredient) => void;
+  onSaveIngredient: (ingredient: Ingredient) => boolean | void | Promise<boolean | void>;
   onDeleteIngredient: (id: string) => void;
   onUpdateIngredientStock: (id: string, newStock: number) => void;
   onOpenLossSimulator: () => void;
@@ -165,12 +171,13 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       toast.info('No hay insumos por reponer actualmente.');
       return;
     }
-    let text = `*LISTA DE COMPRAS - ${business.businessName || 'Dulcinea'}*\n\n`;
-    shoppingListItems.forEach((item, idx) => {
-      text += `${idx + 1}. *${item.ingredient.name}* -> ${item.packagesNeeded} paq. (${item.ingredient.purchasePackageUnit})\n`;
-    });
-    text += `\n*Presupuesto total estimado:* ${formatCurrency(totalEstimatedRestockCost, business.currencySymbol)}`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    const url = buildSupplierWhatsAppUrl(
+      shoppingListItems,
+      business.businessName || 'Dulcinea',
+      business.currencySymbol,
+      totalEstimatedRestockCost
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleRestockEntry = (
@@ -197,15 +204,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-dc-ink tracking-tight">
-                Inventario de Insumos
+                Ingredientes
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dc-ok-bg text-dc-ok-text text-xs font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#6C855E] animate-pulse" />
-                Sincronizado local
+                Cuánto tengo
               </span>
             </div>
             <p className="text-sm text-dc-ink-muted">
-              Control de existencias, stock mínimo y lista inteligente de reposición
+              Cuánto tienes hoy, alertas mínimas y lista de compras
             </p>
           </div>
 
@@ -466,6 +473,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {filteredIngredients.map((ing) => {
                 const status = getStatusOfIngredient(ing);
+                const expAlert = getExpirationAlert(ing);
                 const currentStock = ing.currentStock ?? 0;
                 const minStock = ing.minStockAlert ?? 0;
                 const percent = minStock > 0 ? Math.min(100, Math.round((currentStock / minStock) * 100)) : 100;
@@ -497,7 +505,23 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                        {(expAlert.status === 'expired' || expAlert.status === 'expiring_soon') && (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              expAlert.status === 'expired'
+                                ? 'bg-dc-danger-bg text-dc-danger-text border border-dc-danger-border'
+                                : 'bg-amber-100 text-amber-900 border border-amber-300'
+                            }`}
+                            title={`Vencimiento: ${expAlert.date}`}
+                          >
+                            {expAlert.status === 'expired'
+                              ? 'Vencido'
+                              : expAlert.daysLeft === 0
+                              ? 'Vence hoy'
+                              : `Vence en ${expAlert.daysLeft}d`}
+                          </span>
+                        )}
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             status === 'critico'
@@ -731,10 +755,12 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             setIsModalOpen(false);
             setEditingIngredient(null);
           }}
-          onSave={(ing) => {
-            onSaveIngredient(ing);
+          onSave={async (ing) => {
+            const ok = await onSaveIngredient(ing);
+            if (ok === false) return false;
             setIsModalOpen(false);
             setEditingIngredient(null);
+            return ok;
           }}
         />
       )}

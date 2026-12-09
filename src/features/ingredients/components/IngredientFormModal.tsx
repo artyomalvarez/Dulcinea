@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,7 +9,14 @@ import {
   IngredientCategorySchema,
   UnitOfMeasureSchema,
 } from '../../../entities';
-import { formatCurrency, CostCalculator, normalizeCategoryName } from '../../../shared/lib';
+import {
+  formatCurrency,
+  CostCalculator,
+  normalizeCategoryName,
+  getIngredientExpirationDate,
+  stripTag,
+  upsertTagDate,
+} from '../../../shared/lib';
 import { useModalA11y } from '../../../shared/ui';
 import { CATEGORY_DEFINITIONS } from './ingredientCategories';
 
@@ -21,6 +28,7 @@ const IngredientFormSchema = z.object({
   purchaseCost: z.number().positive('El costo debe ser mayor a 0'),
   currentStock: z.number().min(0, 'No puede ser negativo'),
   minStockAlert: z.number().min(0, 'No puede ser negativo'),
+  expirationDate: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -31,7 +39,7 @@ interface IngredientFormModalProps {
   editingIngredient: Ingredient | null;
   business: BusinessProfile;
   onClose: () => void;
-  onSave: (ingredient: Ingredient) => void;
+  onSave: (ingredient: Ingredient) => boolean | void | Promise<boolean | void>;
 }
 
 export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
@@ -57,6 +65,7 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
       purchaseCost: 30,
       currentStock: 1000,
       minStockAlert: 500,
+      expirationDate: '',
       notes: '',
     },
   });
@@ -72,7 +81,8 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
         purchaseCost: editingIngredient.purchaseCost,
         currentStock: editingIngredient.currentStock ?? editingIngredient.purchasePackageQuantity,
         minStockAlert: editingIngredient.minStockAlert ?? 500,
-        notes: editingIngredient.notes ?? '',
+        expirationDate: getIngredientExpirationDate(editingIngredient) ?? '',
+        notes: stripTag(editingIngredient.notes, 'Vence'),
       });
     } else {
       reset({
@@ -83,12 +93,15 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
         purchaseCost: 30,
         currentStock: 1000,
         minStockAlert: 500,
+        expirationDate: '',
         notes: '',
       });
     }
   }, [isOpen, editingIngredient, reset]);
 
   useModalA11y(isOpen, onClose);
+
+  const [isSaving, setIsSaving] = useState(false);
 
   if (!isOpen) return null;
 
@@ -101,7 +114,9 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
   const baseUnitDisplay =
     liveBase.baseType === 'mass' ? '1 gramo' : liveBase.baseType === 'volume' ? '1 ml' : '1 unidad';
 
-  const onSubmit = (values: IngredientFormValues) => {
+  const onSubmit = async (values: IngredientFormValues) => {
+    if (isSaving) return;
+    const cleanExpiration = values.expirationDate?.trim() || undefined;
     const newIngredient: Ingredient = {
       id: editingIngredient?.id || `ing-${Date.now()}`,
       name: values.name,
@@ -111,9 +126,13 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
       purchaseCost: values.purchaseCost,
       currentStock: values.currentStock,
       minStockAlert: values.minStockAlert,
-      notes: values.notes?.trim() || '',
+      expirationDate: cleanExpiration,
+      notes: upsertTagDate(values.notes, 'Vence', cleanExpiration),
     };
-    onSave(newIngredient);
+    setIsSaving(true);
+    const ok = await onSave(newIngredient);
+    setIsSaving(false);
+    if (ok === false) return;
     onClose();
   };
 
@@ -285,16 +304,29 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </div>
           </div>
 
-          <div>
-            <label className="block font-bold text-dc-accent mb-1">
-              Notas / Marca / Proveedor (Opcional)
-            </label>
-            <input
-              type="text"
-              placeholder="Ej: Proveedor Central de Abastos, marca Lurpak, color dorado"
-              {...register('notes')}
-              className="w-full px-3.5 py-2 rounded-xl border border-dc-border focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-dc-accent mb-1">
+                Fecha de vencimiento (Opcional)
+              </label>
+              <input
+                type="date"
+                {...register('expirationDate')}
+                className="w-full px-3.5 py-2 rounded-xl border border-dc-border bg-dc-card focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-dc-accent mb-1">
+                Notas / Marca / Proveedor (Opcional)
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: Proveedor Central, marca Lurpak"
+                {...register('notes')}
+                className="w-full px-3.5 py-2 rounded-xl border border-dc-border focus:outline-none focus:ring-2 focus:ring-dulcinea-copper/30 focus:border-dulcinea-copper"
+              />
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-dc-border-soft">
@@ -307,9 +339,10 @@ export const IngredientFormModal: React.FC<IngredientFormModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-dc-surface text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-2xl bg-dulcinea-midnight hover:bg-dc-surface disabled:opacity-50 text-dulcinea-cream font-bold shadow-sm cursor-pointer transition-all active:scale-95"
             >
-              Guardar Insumo
+              {isSaving ? 'Guardando...' : 'Guardar Insumo'}
             </button>
           </div>
         </form>

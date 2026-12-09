@@ -1,5 +1,16 @@
 import { DomainError } from '../../../domain/errors';
 
+type UnauthorizedListener = () => void;
+let unauthorizedListener: UnauthorizedListener | null = null;
+
+/**
+ * Registra un oyente que se invoca cuando una petición (que no sea de /auth)
+ * responde 401: la sesión terminó y la UI debe volver a pedir el acceso.
+ */
+export function setUnauthorizedListener(listener: UnauthorizedListener | null): void {
+  unauthorizedListener = listener;
+}
+
 /**
  * Cliente HTTP centralizado.
  * Lee VITE_API_BASE_URL, envía cookies HttpOnly (credentials: 'include')
@@ -14,13 +25,22 @@ export class HttpClient {
 
   private async request<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
     const url = typeof input === 'string' ? this.baseUrl + input : input.toString();
-    const res = await fetch(url, {
-      credentials: 'include',
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        credentials: 'include',
+        ...init,
+        headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      });
+    } catch {
+      // fetch solo lanza cuando no hay red o el servidor no responde.
+      throw new DomainError('NETWORK', 'No pudimos conectar con el servidor.');
+    }
     if (!res.ok) {
       const payload = await res.json().catch(() => ({}));
+      if (res.status === 401 && !url.includes('/api/v1/auth/')) {
+        unauthorizedListener?.();
+      }
       throw mapHttpError(res.status, payload);
     }
     if (res.status === 204) return undefined as T;
@@ -73,6 +93,8 @@ export class HttpClient {
 
 export interface ProblemDetails {
   type?: string;
+  /** Extensión del backend (GlobalExceptionHandler): código estable del error. */
+  code?: string;
   title?: string;
   status?: number;
   detail?: string;
@@ -85,7 +107,12 @@ export interface ProblemDetails {
  * no conozca detalles HTTP.
  */
 export function mapHttpError(status: number, payload: ProblemDetails): DomainError {
-  const code = payload?.type ?? `HTTP_${status}`;
+  // Errores de validación de ASP.NET (400 con diccionario `errors`).
+  const firstValidation = payload?.errors ? Object.values(payload.errors).flat()[0] : undefined;
+  if (firstValidation && !payload?.code) {
+    return new DomainError('VALIDATION_ERROR', firstValidation);
+  }
+  const code = payload?.code ?? payload?.type ?? `HTTP_${status}`;
   const message = payload?.detail ?? payload?.title ?? `Error HTTP ${status}`;
   return new DomainError(code, message);
 }
