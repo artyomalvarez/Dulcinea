@@ -1,0 +1,56 @@
+name: Frontend CI (React + Vite + Vitest)
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'prueba-yolo'
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - 'render.yaml'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check (lint)
+        run: npm run lint
+
+      - name: Run unit tests (Vitest)
+        run: npm test
+
+      - name: Build production bundle (local demo mode)
+        run: npm run build
+
+      - name: Build production bundle (http backend mode)
+        env:
+          VITE_DATA_SOURCE: http
+          VITE_API_BASE_URL: https://dulcinea-api.onrender.com
+        run: npm run build
