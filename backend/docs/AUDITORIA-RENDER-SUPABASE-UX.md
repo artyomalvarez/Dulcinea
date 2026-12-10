@@ -37,7 +37,7 @@
 - [x] **2.2 Conectar `Ventas` a `composition.ts` HTTP**: `useWorkshop()` / `remoteWorkshop.ts` conecta ventas al backend con `Idempotency-Key`, FIFO delegado al servidor, espera de respuesta en `SaleFormModal`, manejo `401`, offline y diálogo contextual *"Solo quedan X. ¿Vendemos X?"* con ajuste al máximo ante `409 INSUFFICIENT_STOCK`.
 - [x] **2.3 Conectar resto de módulos**: `useRemoteWorkshop` conecta Ingredientes, Productos, Horneadas, Facturación, Mermas, Perfil y Respaldos; todos los modales (`ProductFormModal`, `IngredientFormModal`, `ProductionBatchModal`, `SaleFormModal`, `InvoiceModal` con `Idempotency-Key` y `LossSimulatorModal`) esperan confirmación y quedan abiertos si falla la API.
 - [x] **2.4 Retirar datos demo automáticos ("Mariana Valenzuela") en cuentas reales**: el modo `http` inicia limpio con los datos de la cuenta registrada (`BLANK_BUSINESS` antes de cargar) y el modo `local` queda etiquetado explícitamente como **Modo Demostración** en `SettingsModal`.
-- [ ] **2.5 Limpiar doble estructura (`useAppStore` + reglas duplicadas en `shared/lib`)**: queda opcional para una refactorización final una vez validado el uso en producción (hoy `useLocalWorkshop` mantiene `useAppStore` para el modo demo).
+- [x] **2.5 Unificar reglas duplicadas (`shared/lib` → `domain/services`) + CI hacia Render**: `CostCalculator`, `BakerMathService`, `SalesService` y `StockService` en `src/shared/lib/` delegan ahora a una sola fuente de verdad en `src/domain/services/`, y el workflow obsoleto de Azure fue reemplazado por `frontend-ci.yml` + `DEPLOY.md` actualizado para Render + Supabase *(el wrapper `useLocalWorkshop` conserva `useAppStore` únicamente para modo demostración local)*.
 
 ---
 
