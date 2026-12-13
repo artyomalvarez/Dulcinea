@@ -9,8 +9,10 @@ import {
   Moon,
   Sparkles,
   Lock,
+  Timer,
 } from 'lucide-react';
 import { BusinessProfile } from '../entities';
+import { formatMMSS } from '../features/operations/ovenTimers';
 import { useTheme } from '../shared/lib/theme';
 import { DulcineaLogoIcon } from '../shared/ui';
 
@@ -67,6 +69,8 @@ interface HeaderProps {
   lowStockCount?: number;
   isEasyMode?: boolean;
   hasPinProtection?: boolean;
+  runningOvenTimer?: { label: string; remainingSeconds: number; runningCount: number } | null;
+  onOpenOvenTimers?: () => void;
   onToggleEasyMode?: () => void;
   onNavigateToInventory?: () => void;
   onOpenSettings: () => void;
@@ -82,6 +86,8 @@ export const Header: React.FC<HeaderProps> = ({
   lowStockCount = 0,
   isEasyMode = false,
   hasPinProtection = false,
+  runningOvenTimer = null,
+  onOpenOvenTimers,
   onToggleEasyMode,
   onNavigateToInventory,
   onOpenSettings,
@@ -168,8 +174,26 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
 
-        {/* Right: Modo Fácil, Theme Toggle, Notifications, Backup & Profile */}
+        {/* Right: Oven Timer, Modo Fácil, Theme Toggle, Notifications, Backup & Profile */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {runningOvenTimer && onOpenOvenTimers && (
+            <button
+              type="button"
+              onClick={onOpenOvenTimers}
+              title={`Horno activo: ${runningOvenTimer.label} (${formatMMSS(runningOvenTimer.remainingSeconds)}). Toca para ver relojes.`}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold transition-colors cursor-pointer shrink-0"
+            >
+              <Timer className="w-3.5 h-3.5 text-amber-700 animate-pulse shrink-0" />
+              <span className="hidden md:inline max-w-[110px] truncate">{runningOvenTimer.label}</span>
+              <span className="font-mono">{formatMMSS(runningOvenTimer.remainingSeconds)}</span>
+              {runningOvenTimer.runningCount > 1 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-800 text-white text-[10px] font-mono leading-none">
+                  +{runningOvenTimer.runningCount - 1}
+                </span>
+              )}
+            </button>
+          )}
+
           {onToggleEasyMode && (
             <button
               type="button"

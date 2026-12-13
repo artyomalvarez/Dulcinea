@@ -37,45 +37,21 @@ import {
   extractScheduledOrders,
 } from './operationsUtils';
 
+import {
+  OvenTimerItem,
+  formatMMSS,
+} from './ovenTimers';
+
 export type WorkshopToolTab = 'close' | 'orders' | 'timers' | 'catalog';
+export type { OvenTimerItem };
 
-export interface OvenTimerItem {
-  id: string;
-  label: string;
-  totalSeconds: number;
-  remainingSeconds: number;
-  running: boolean;
-}
-
-const TIMERS_KEY = 'dulcinea_oven_timers_v1';
-
-function playOvenBell() {
-  if (typeof window === 'undefined') return;
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    [880, 1174].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      osc.type = 'sine';
-      gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.35);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.22);
-      osc.stop(ctx.currentTime + idx * 0.22 + 0.35);
-    });
-  } catch {
-    // Web Audio bloqueado por políticas de reproducción
-  }
-}
-
-function formatMMSS(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+export interface OvenTimerControls {
+  timers: OvenTimerItem[];
+  onAddTimer: (label: string, minutes: number) => void;
+  onToggleTimer: (id: string) => void;
+  onAddMinute: (id: string) => void;
+  onResetTimer: (id: string) => void;
+  onRemoveTimer: (id: string) => void;
 }
 
 interface WorkshopToolsModalProps {
@@ -85,6 +61,7 @@ interface WorkshopToolsModalProps {
   business: BusinessProfile;
   products: Product[];
   sales: Sale[];
+  ovenTimers: OvenTimerControls;
 }
 
 export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
@@ -94,6 +71,7 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
   business,
   products,
   sales,
+  ovenTimers,
 }) => {
   const [tab, setTab] = useState<WorkshopToolTab>(initialTab);
 
@@ -104,15 +82,15 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
   // 5.2 Encargos calendario
   const [selectedDay, setSelectedDay] = useState(() => new Date());
 
-  // 5.3 Temporizadores de horno
-  const [timers, setTimers] = useState<OvenTimerItem[]>(() => {
-    try {
-      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(TIMERS_KEY) : null;
-      return raw ? (JSON.parse(raw) as OvenTimerItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  // 5.3 Temporizadores de horno (vigilados en App.tsx para que sigan en segundo plano)
+  const {
+    timers,
+    onAddTimer,
+    onToggleTimer,
+    onAddMinute,
+    onResetTimer,
+    onRemoveTimer,
+  } = ovenTimers;
   const [newTimerLabel, setNewTimerLabel] = useState('');
   const [newTimerMinutes, setNewTimerMinutes] = useState(15);
 
@@ -128,32 +106,6 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
     });
     setSelectedCatalogIds(initialMap);
   }, [isOpen, initialTab, products]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(TIMERS_KEY, JSON.stringify(timers));
-    } catch {
-      // Almacenamiento restringido
-    }
-  }, [timers]);
-
-  useEffect(() => {
-    if (!timers.some((t) => t.running)) return;
-    const interval = window.setInterval(() => {
-      setTimers((prev) =>
-        prev.map((t) => {
-          if (!t.running) return t;
-          if (t.remainingSeconds <= 1) {
-            playOvenBell();
-            toast.warning(`¡Horno listo! Terminó "${t.label}".`, { duration: 10000 });
-            return { ...t, remainingSeconds: 0, running: false };
-          }
-          return { ...t, remainingSeconds: t.remainingSeconds - 1 };
-        })
-      );
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [timers]);
 
   useModalA11y(isOpen, onClose);
 
@@ -192,17 +144,7 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
   if (!isOpen) return null;
 
   const addTimer = (label: string, minutes: number) => {
-    const secs = Math.max(1, Math.round(minutes)) * 60;
-    setTimers((prev) => [
-      ...prev,
-      {
-        id: `timer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        label: label.trim() || `Horneada (${minutes} min)`,
-        totalSeconds: secs,
-        remainingSeconds: secs,
-        running: true,
-      },
-    ]);
+    onAddTimer(label.trim() || `Horneada (${minutes} min)`, minutes);
     setNewTimerLabel('');
   };
 
@@ -608,13 +550,7 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() =>
-                              setTimers((prev) =>
-                                prev.map((x) =>
-                                  x.id === t.id ? { ...x, running: !x.running } : x
-                                )
-                              )
-                            }
+                            onClick={() => onToggleTimer(t.id)}
                             className="px-3 py-1.5 rounded-xl bg-dc-brand text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                           >
                             {t.running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -622,30 +558,14 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              setTimers((prev) =>
-                                prev.map((x) =>
-                                  x.id === t.id
-                                    ? { ...x, remainingSeconds: x.remainingSeconds + 60 }
-                                    : x
-                                )
-                              )
-                            }
+                            onClick={() => onAddMinute(t.id)}
                             className="px-2.5 py-1.5 rounded-xl border border-dc-border text-xs font-bold text-dc-ink cursor-pointer"
                           >
                             +1m
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              setTimers((prev) =>
-                                prev.map((x) =>
-                                  x.id === t.id
-                                    ? { ...x, remainingSeconds: x.totalSeconds, running: false }
-                                    : x
-                                )
-                              )
-                            }
+                            onClick={() => onResetTimer(t.id)}
                             aria-label="Reiniciar"
                             className="p-1.5 rounded-xl border border-dc-border text-dc-ink-muted cursor-pointer"
                           >
@@ -654,7 +574,7 @@ export const WorkshopToolsModal: React.FC<WorkshopToolsModalProps> = ({
                         </div>
                         <button
                           type="button"
-                          onClick={() => setTimers((prev) => prev.filter((x) => x.id !== t.id))}
+                          onClick={() => onRemoveTimer(t.id)}
                           aria-label="Eliminar reloj"
                           className="p-1.5 rounded-xl text-dc-danger-text hover:bg-dc-danger-bg cursor-pointer"
                         >

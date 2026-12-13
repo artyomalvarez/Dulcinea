@@ -18,7 +18,8 @@ import {
 import { useWorkshop, useOfflineSalesQueue, describeError } from '../adapters/driving/react/workshop';
 import { useSession } from '../adapters/driving/react/auth';
 import { DomainError } from '../domain/errors';
-import { StockService } from '../shared/lib';
+import { StockService, getBackupReminderStatus, readLastBackupAt } from '../shared/lib';
+import { useOvenTimers } from '../features/operations/useOvenTimers';
 import {
   computeTopSellingProducts,
   readEasyModeEnabled,
@@ -219,6 +220,8 @@ export default function App() {
     saveBusiness,
   } = useWorkshop();
   const session = useSession();
+  const ovenTimers = useOvenTimers();
+  const [lastBackupIso, setLastBackupIso] = useState<string | null>(() => readLastBackupAt());
   const offlineSales = useOfflineSalesQueue(
     mode === 'remote',
     session.user?.businessId ?? '',
@@ -340,18 +343,24 @@ export default function App() {
 
   const handleDeleteProduct = (id: string) => {
     const snapshot = products.find((p) => p.id === id);
-    return run(
-      () => deleteProduct(id),
+    withPinGuard(
+      'Eliminar receta',
+      `Ingresa el PIN de la dueña para eliminar ${snapshot ? `"${snapshot.name}"` : 'esta receta'}.`,
       () => {
-        if (snapshot) {
-          notifyWithUndo(
-            `Producto "${snapshot.name}" eliminado.`,
-            () => saveProduct(snapshot),
-            `Producto "${snapshot.name}" restaurado.`
-          );
-        } else {
-          toast.info('Producto eliminado del catálogo.');
-        }
+        void run(
+          () => deleteProduct(id),
+          () => {
+            if (snapshot) {
+              notifyWithUndo(
+                `Producto "${snapshot.name}" eliminado.`,
+                () => saveProduct(snapshot),
+                `Producto "${snapshot.name}" restaurado.`
+              );
+            } else {
+              toast.info('Producto eliminado del catálogo.');
+            }
+          }
+        );
       }
     );
   };
@@ -361,18 +370,24 @@ export default function App() {
 
   const handleDeleteIngredient = (id: string) => {
     const snapshot = ingredients.find((i) => i.id === id);
-    return run(
-      () => deleteIngredient(id),
+    withPinGuard(
+      'Eliminar ingrediente',
+      `Ingresa el PIN de la dueña para eliminar ${snapshot ? `"${snapshot.name}"` : 'este ingrediente'}.`,
       () => {
-        if (snapshot) {
-          notifyWithUndo(
-            `Insumo "${snapshot.name}" eliminado.`,
-            () => saveIngredient(snapshot),
-            `Insumo "${snapshot.name}" restaurado.`
-          );
-        } else {
-          toast.info('Insumo eliminado.');
-        }
+        void run(
+          () => deleteIngredient(id),
+          () => {
+            if (snapshot) {
+              notifyWithUndo(
+                `Insumo "${snapshot.name}" eliminado.`,
+                () => saveIngredient(snapshot),
+                `Insumo "${snapshot.name}" restaurado.`
+              );
+            } else {
+              toast.info('Insumo eliminado.');
+            }
+          }
+        );
       }
     );
   };
@@ -388,22 +403,28 @@ export default function App() {
 
   const handleDeleteBatch = (id: string) => {
     const snapshot = batches.find((b) => b.id === id);
-    return run(
-      () => deleteBatch(id),
+    withPinGuard(
+      'Eliminar tanda de horno',
+      'Ingresa el PIN de la dueña para eliminar esta tanda y restaurar sus ingredientes.',
       () => {
-        if (snapshot) {
-          const restored: ProductionBatch = {
-            ...snapshot,
-            id: mode === 'remote' ? `batch-undo-${Date.now()}` : snapshot.id,
-          };
-          notifyWithUndo(
-            'Lote eliminado y stock de insumos restaurado.',
-            () => saveBatch(restored),
-            'Lote restaurado.'
-          );
-        } else {
-          toast.info('Lote eliminado y stock de insumos restaurado.');
-        }
+        void run(
+          () => deleteBatch(id),
+          () => {
+            if (snapshot) {
+              const restored: ProductionBatch = {
+                ...snapshot,
+                id: mode === 'remote' ? `batch-undo-${Date.now()}` : snapshot.id,
+              };
+              notifyWithUndo(
+                'Lote eliminado y stock de insumos restaurado.',
+                () => saveBatch(restored),
+                'Lote restaurado.'
+              );
+            } else {
+              toast.info('Lote eliminado y stock de insumos restaurado.');
+            }
+          }
+        );
       }
     );
   };
@@ -432,22 +453,28 @@ export default function App() {
 
   const handleDeleteSale = (id: string) => {
     const snapshot = sales.find((s) => s.id === id);
-    return run(
-      () => deleteSale(id),
+    withPinGuard(
+      'Eliminar venta',
+      'Ingresa el PIN de la dueña para eliminar esta venta y devolver las unidades al inventario.',
       () => {
-        if (snapshot) {
-          const restored: Sale = {
-            ...snapshot,
-            id: mode === 'remote' ? `sale-undo-${Date.now()}` : snapshot.id,
-          };
-          notifyWithUndo(
-            'Venta eliminada y stock restaurado.',
-            () => saveSale(restored),
-            'Venta restaurada.'
-          );
-        } else {
-          toast.info('Venta eliminada y stock restaurado.');
-        }
+        void run(
+          () => deleteSale(id),
+          () => {
+            if (snapshot) {
+              const restored: Sale = {
+                ...snapshot,
+                id: mode === 'remote' ? `sale-undo-${Date.now()}` : snapshot.id,
+              };
+              notifyWithUndo(
+                'Venta eliminada y stock restaurado.',
+                () => saveSale(restored),
+                'Venta restaurada.'
+              );
+            } else {
+              toast.info('Venta eliminada y stock restaurado.');
+            }
+          }
+        );
       }
     );
   };
@@ -458,11 +485,18 @@ export default function App() {
       () => toast.success(mode === 'remote' ? 'Factura generada.' : `Factura ${inv.invoiceNumber} generada.`)
     );
 
-  const handleDeleteInvoice = (id: string) =>
-    run(
-      () => deleteInvoice(id),
-      () => toast.info(deleteInvoiceMeansVoid ? 'Factura anulada.' : 'Factura eliminada.')
+  const handleDeleteInvoice = (id: string) => {
+    withPinGuard(
+      deleteInvoiceMeansVoid ? 'Anular factura' : 'Eliminar factura',
+      'Ingresa el PIN de la dueña para confirmar esta operación sobre la factura.',
+      () => {
+        void run(
+          () => deleteInvoice(id),
+          () => toast.info(deleteInvoiceMeansVoid ? 'Factura anulada.' : 'Factura eliminada.')
+        );
+      }
     );
+  };
 
   const handleUpdateInvoiceStatus = (id: string, status: Invoice['status']) =>
     run(
@@ -480,22 +514,28 @@ export default function App() {
 
   const handleDeleteWaste = (id: string) => {
     const snapshot = wastes.find((w) => w.id === id);
-    return run(
-      () => deleteWaste(id),
+    withPinGuard(
+      'Eliminar registro de pérdida',
+      'Ingresa el PIN de la dueña para eliminar este registro de merma.',
       () => {
-        if (snapshot) {
-          const restored: WasteRecord = {
-            ...snapshot,
-            id: mode === 'remote' ? `waste-undo-${Date.now()}` : snapshot.id,
-          };
-          notifyWithUndo(
-            'Registro de merma eliminado.',
-            () => saveWaste(restored),
-            'Registro de merma restaurado.'
-          );
-        } else {
-          toast.info('Registro de merma eliminado.');
-        }
+        void run(
+          () => deleteWaste(id),
+          () => {
+            if (snapshot) {
+              const restored: WasteRecord = {
+                ...snapshot,
+                id: mode === 'remote' ? `waste-undo-${Date.now()}` : snapshot.id,
+              };
+              notifyWithUndo(
+                'Registro de merma eliminado.',
+                () => saveWaste(restored),
+                'Registro de merma restaurado.'
+              );
+            } else {
+              toast.info('Registro de merma eliminado.');
+            }
+          }
+        );
       }
     );
   };
@@ -512,6 +552,16 @@ export default function App() {
     [batches]
   );
   const topProducts = useMemo(() => computeTopSellingProducts(products, sales, 4), [products, sales]);
+  const backupReminder = useMemo(
+    () =>
+      getBackupReminderStatus({
+        isLocalMode: mode === 'local',
+        lastBackupIso,
+        hasAnyData:
+          products.length > 0 || ingredients.length > 0 || sales.length > 0 || batches.length > 0,
+      }),
+    [mode, lastBackupIso, products.length, ingredients.length, sales.length, batches.length]
+  );
 
   return (
     <div className="min-h-screen bg-dulcinea-dots text-dulcinea-text flex flex-col font-sans selection:bg-dulcinea-copper/30 selection:text-dulcinea-midnight">
@@ -522,6 +572,19 @@ export default function App() {
         lowStockCount={lowStockCount}
         isEasyMode={isEasyMode}
         hasPinProtection={Boolean(ownerPinHash)}
+        runningOvenTimer={
+          ovenTimers.primaryRunning
+            ? {
+                label: ovenTimers.primaryRunning.timer.label,
+                remainingSeconds: ovenTimers.primaryRunning.remainingSeconds,
+                runningCount: ovenTimers.primaryRunning.runningCount,
+              }
+            : null
+        }
+        onOpenOvenTimers={() => {
+          setToolsInitialTab('timers');
+          setIsToolsOpen(true);
+        }}
         onToggleEasyMode={toggleEasyMode}
         onOpenMobileDrawer={() => setIsMobileDrawerOpen((prev) => !prev)}
         isDesktopSidebarOpen={isDesktopSidebarOpen}
@@ -697,6 +760,17 @@ export default function App() {
                 }}
                 onOpenLossSimulator={() => setIsLossSimulatorOpen(true)}
                 onOpenBakerConversion={() => handleOpenBakerConversion(null, 'factor')}
+                backupReminder={backupReminder}
+                onOpenBackup={() =>
+                  withPinGuard(
+                    'Abrir Respaldos',
+                    'Ingresa el PIN de la dueña para ver o restaurar respaldos.',
+                    () => {
+                      setSettingsInitialTab('backup');
+                      setIsSettingsOpen(true);
+                    }
+                  )
+                }
               />
             )}
 
@@ -939,6 +1013,7 @@ export default function App() {
             business={business}
             onSaveBusiness={handleSaveBusiness}
             initialTab={settingsInitialTab}
+            onBackupDownloaded={(iso) => setLastBackupIso(iso)}
           />
         )}
 
@@ -973,6 +1048,14 @@ export default function App() {
             business={business}
             products={products}
             sales={sales}
+            ovenTimers={{
+              timers: ovenTimers.timers,
+              onAddTimer: ovenTimers.addTimer,
+              onToggleTimer: ovenTimers.toggleTimer,
+              onAddMinute: ovenTimers.addMinute,
+              onResetTimer: ovenTimers.resetTimer,
+              onRemoveTimer: ovenTimers.removeTimer,
+            }}
           />
         )}
       </Suspense>

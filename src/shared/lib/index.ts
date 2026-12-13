@@ -6,3 +6,4 @@ export * from './BakerMathService';
 export * from './formatters';
 export * from './whatsappOrders';
 export * from './operationalTags';
+export * from './backupReminder';

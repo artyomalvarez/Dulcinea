@@ -12,6 +12,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { BusinessProfile } from '../entities';
+import { recordBackupTimestamp } from '../shared/lib';
 import { useWorkshop, describeError } from '../adapters/driving/react/workshop';
 import { useSession } from '../adapters/driving/react/auth';
 import { DulcineaBrand, ConfirmDialog, useModalA11y } from '../shared/ui';
@@ -22,6 +23,7 @@ interface SettingsModalProps {
   business: BusinessProfile;
   onSaveBusiness: (profile: BusinessProfile) => void;
   initialTab?: 'settings' | 'backup';
+  onBackupDownloaded?: (isoTimestamp: string) => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -30,6 +32,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   business,
   onSaveBusiness,
   initialTab = 'settings',
+  onBackupDownloaded,
 }) => {
   const [activeTab, setActiveTab] = useState<'settings' | 'backup'>(initialTab);
   const [confirmAction, setConfirmAction] = useState<'reset' | 'clear' | null>(null);
@@ -119,6 +122,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     a.download = `dulcinea_backup_${format(new Date(), 'yyyy-MM-dd')}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    const ts = recordBackupTimestamp();
+    onBackupDownloaded?.(ts);
     toast.success('Respaldo JSON descargado.');
   };
 

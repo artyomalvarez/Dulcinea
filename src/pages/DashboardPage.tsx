@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Clock,
   CloudCheck,
+  DatabaseBackup,
   Flame,
   Lightbulb,
   MessageCircle,
@@ -48,6 +49,7 @@ import {
   AnalyticsService,
   buildSupplierWhatsAppUrl,
   getExpirationAlert,
+  type BackupReminderStatus,
 } from '../shared/lib';
 
 type PeriodFilter = 'hoy' | 'ultimos_7_dias' | 'este_mes' | 'todos';
@@ -96,6 +98,8 @@ interface DashboardPageProps {
   onOpenCalculator: () => void;
   onOpenLossSimulator: () => void;
   onOpenBakerConversion?: () => void;
+  backupReminder?: BackupReminderStatus | null;
+  onOpenBackup?: () => void;
 }
 
 function matchesPeriod(dateStr: string, period: PeriodFilter, now: Date): boolean {
@@ -152,10 +156,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenSaleModal,
   onOpenBatchModal,
   onNavigateToIngredients,
+  onNavigateToCatalog,
   onNavigateToWorkshop,
   onNavigateToInvoices,
   onOpenWorkshopTools,
   onOpenBakerConversion,
+  backupReminder = null,
+  onOpenBackup,
 }) => {
   const [period, setPeriod] = useState<PeriodFilter>('este_mes');
 
@@ -442,6 +449,114 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </button>
             );
           })}
+        </section>
+      )}
+
+      {/* Guía rápida de primeros 3 pasos para cuentas nuevas o vacías */}
+      {(ingredients.length === 0 || products.length === 0) && (
+        <section
+          aria-label="Primeros 3 pasos"
+          className="p-4 sm:p-5 bg-dc-card border-2 border-dc-accent/35 rounded-2xl shadow-xs space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-dc-accent">
+                Primeros 3 pasos
+              </span>
+              <h2 className="text-base sm:text-lg font-bold text-dc-ink">
+                Prepara tu taller en un par de minutos
+              </h2>
+            </div>
+            <span className="text-xs text-dc-ink-muted font-medium">
+              {[ingredients.length > 0, products.length > 0, batches.length > 0].filter(Boolean).length} de 3 listos
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {[
+              {
+                step: '1',
+                title: 'Agrega tu primer ingrediente',
+                sub: 'Harina, azúcar, mantequilla…',
+                done: ingredients.length > 0,
+                onClick: onNavigateToIngredients,
+              },
+              {
+                step: '2',
+                title: 'Crea tu primera receta',
+                sub: 'Calcula el costo real por unidad',
+                done: products.length > 0,
+                onClick: onNavigateToCatalog,
+              },
+              {
+                step: '3',
+                title: 'Hornea tu primera tanda',
+                sub: 'Descuenta insumos y carga vitrina',
+                done: batches.length > 0,
+                onClick: onOpenBatchModal,
+              },
+            ].map((item) => (
+              <button
+                key={item.step}
+                type="button"
+                onClick={item.onClick}
+                className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
+                  item.done
+                    ? 'bg-dc-ok-bg/40 border-[#b2cfa2] hover:bg-dc-ok-bg/60'
+                    : 'bg-dc-elevated border-dc-border hover:border-dc-accent/50 hover:bg-dc-hover'
+                }`}
+              >
+                <div
+                  className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-0.5 ${
+                    item.done ? 'bg-[#6C855E] text-white' : 'bg-dc-brand text-white'
+                  }`}
+                >
+                  {item.done ? <CheckCircle2 className="w-4 h-4" /> : item.step}
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-dc-ink block leading-snug">
+                    {item.title}
+                  </span>
+                  <span className="text-[11px] text-dc-ink-muted block mt-0.5">
+                    {item.done ? 'Completado · Toca para ver' : item.sub}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Aviso amable de respaldo antiguo (> 7 días) en modo local */}
+      {backupReminder?.shouldRemind && (
+        <section
+          role="status"
+          className="p-4 bg-dc-warn-bg/80 border border-amber-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+              <DatabaseBackup className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-bold text-dc-ink">
+                {backupReminder.reason === 'never'
+                  ? 'Guarda tu primer respaldo en este equipo'
+                  : `Llevas ${backupReminder.daysSince} días sin respaldar tus datos`}
+              </span>
+              <span className="text-xs text-dc-ink-muted">
+                En modo local los datos viven solo en este navegador. Descarga un archivo JSON para estar tranquila.
+              </span>
+            </div>
+          </div>
+          {onOpenBackup && (
+            <button
+              type="button"
+              onClick={onOpenBackup}
+              className="px-3.5 py-2 rounded-xl bg-dc-brand hover:bg-dc-brand-hover text-white font-mono text-xs font-bold shadow-2xs cursor-pointer shrink-0"
+            >
+              Descargar respaldo →
+            </button>
+          )}
         </section>
       )}
 
